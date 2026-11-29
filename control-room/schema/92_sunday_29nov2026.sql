@@ -11,7 +11,7 @@
 -- SCRIPTURE: Sister Kemi Ajayi: Mark 16:15-18 (position 100), KJV.
 -- FLAGS: offering not in the order of service; Welcome Bible reading has no passage; "Dr Robert Johnson" read as
 --   last week's Dr Robert Abdullahi Johnson; "Pastor Gbenga" read as Pastor Gbenga Adebanjo;
---   thumbnail is a text-only placeholder (v=1) until the ChatGPT final.
+--   thumbnail is the ChatGPT final (v=2).
 -- ============================================================
 
 -- clear any previous seed for this date
@@ -52,10 +52,10 @@ select p.id, s.pos, 'song', s.title,
        s.section
 from p, s;
 
--- sermon image (text-only placeholder, v=1)
+-- sermon image (ChatGPT final, v=2)
 insert into control_room_images (name, category, data_url, width, height, media_type)
 values ('Sermon · 29 Nov 2026 · Go Ye Therefore (with the Full Gospel) (Dr Robert Johnson)', 'sermon',
-        'https://calvaryhephzibah.co.uk/sermon-thumbnail-29-nov-2026.jpg?v=1', 1280, 720, 'image');
+        'https://calvaryhephzibah.co.uk/sermon-thumbnail-29-nov-2026.jpg?v=2', 1280, 720, 'image');
 
 -- speakers
 with p as (select id from control_room_plans where service_date = '2026-11-29'),
@@ -86,8 +86,8 @@ values ('2026-11-29', null, 'Dr Robert Johnson', 'Go Ye Therefore', 'with the Fu
  'Mark 16:15-18', null,
  '[{"n": 1, "item": "Welcome & Bible Reading", "type": "normal", "assigned": "Pastor Kayode Ogungbenro"}, {"n": 2, "item": "Opening Prayer", "type": "normal", "assigned": "Deaconess Janet Oviri"}, {"n": 3, "item": "Worship", "type": "normal", "assigned": "Worship Team"}, {"n": 4, "item": "Communion", "type": "normal", "assigned": "Pastor Shade Olatoye"}, {"n": 5, "item": "Media Awareness", "type": "normal", "assigned": "Pastor Gbenga Adebanjo"}, {"n": 6, "item": "Announcements", "type": "normal", "assigned": "Pastor Kayode Ogungbenro"}, {"n": 7, "item": "Bible Reading", "type": "highlight", "assigned": "Sister Kemi Ajayi", "notes": "Mark 16:15-18"}, {"n": 8, "item": "Sermon · Go Ye Therefore (with the Full Gospel)", "type": "sermon", "assigned": "Dr Robert Johnson"}, {"n": 9, "item": "Closing Prayer", "type": "normal", "assigned": "Deacon Labi Sokoya"}, {"n": 10, "item": "Benediction", "type": "normal", "assigned": "Pastor Funke Adebanjo"}]'::jsonb,
  '[{"title": "Take All the Praise (Eben)", "lyrics": null, "section": "Praise"}, {"title": "While I''m Waiting (Travis Greene)", "lyrics": null, "section": "Praise"}, {"title": "See a Victory (Elevation Worship)", "lyrics": null, "section": "Praise"}, {"title": "Be Lifted Medley (MOG Music): Oh Be Lifted / Elohim / Hallelujah", "lyrics": null, "section": "Worship"}]'::jsonb, '[]'::jsonb,
- 'New set; praise lyrics pending; keys TBC. No offering listed; no offering or closing song. Welcome Bible reading passage not given. Thumbnail is a text-only placeholder (v=1).',
- 'https://calvaryhephzibah.co.uk/sermon-thumbnail-29-nov-2026.jpg?v=1');
+ 'New set; praise lyrics pending; keys TBC. No offering listed; no offering or closing song. Welcome Bible reading passage not given. Thumbnail is the ChatGPT final (v=2).',
+ 'https://calvaryhephzibah.co.uk/sermon-thumbnail-29-nov-2026.jpg?v=2');
 
 notify pgrst, 'reload schema';
 
