@@ -4,33 +4,31 @@
   "version": "1.0.0",
   "name": "Calvary Standard",
   "kind": "standard",
-  "description": "The everyday Calvary Hephzibah broadcast look: obsidian plates, Calvary Red cloud, Anton display with Instrument Serif italic.",
-  "author": "Calvary media",
-  "fonts": ["https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@500;600;700;800&display=swap"],
-  "fontFaces": ["64px Anton", "italic 34px 'Instrument Serif'", "800 22px 'Inter Tight'", "600 30px 'Inter Tight'"],
-  "css": "system.css",
-  "tokens": {
-    "--red": "#C41E2A",
-    "--red-deep": "#96121C",
-    "--obsidian": "#0B0B0E",
-    "--bone": "#F5F0E8",
-    "--in-ms": "520ms",
-    "--out-ms": "360ms"
+  "status": "provisional",
+  "description": "Default Calvary Hephzibah broadcast look. Bone on obsidian, clean motion. Provisional.",
+  "fonts": ["https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@600;700;800&display=swap"],
+  "palette": {
+    "plate": "#0B0B0E",
+    "title": "#F5F0E8",
+    "sub": "#F5F0E8",
+    "accent": "#F5F0E8",
+    "badge": "#C9C2B6"
   },
+  "typography": {
+    "title": { "family": "Anton", "weight": 400, "size": 56, "case": "upper", "tracking": 0.01 },
+    "sub":   { "family": "Inter Tight", "weight": 600, "size": 28, "case": "none", "tracking": 0.01 },
+    "badge": { "family": "Inter Tight", "weight": 800, "size": 17, "case": "upper", "tracking": 0.28 }
+  },
+  "layout": {
+    "treatment": "bar",
+    "defaultPosition": "left",
+    "logo": true,
+    "plateOpacity": 0.92,
+    "maxWidth": 1200,
+    "bottom": 80
+  },
+  "motion": { "style": "clean", "inMs": 450, "outMs": 320 },
   "assets": {
     "logo": "../../../../../assets/calvary-logo-roundel.png"
-  },
-  "templates": {
-    "name":       { "logo": true },
-    "sermon":     { "logo": true },
-    "title":      {},
-    "song":       {},
-    "scripture":  {},
-    "info":       { "logo": true },
-    "fullscreen": { "logo": true }
-  },
-  "defaults": [
-    { "id": "welcome", "type": "fullscreen", "fields": { "eyebrow": "Welcome to", "title": "Calvary Hephzibah", "sub": "Full Gospel Church · Manchester" } },
-    { "id": "online",  "type": "title",      "fields": { "eyebrow": "Watching online?", "title": "You're with us", "sub": "Say hello in the chat" } }
-  ]
+  }
 }

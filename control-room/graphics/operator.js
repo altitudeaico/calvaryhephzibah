@@ -115,6 +115,7 @@ const SHEET_HTML = `
             <button class="gx-clear" id="gx-clear">Clear</button>
           </div>
           <div class="gx-err" id="gx-err"></div>
+          <div class="gx-err" id="gx-warn"></div>
         </div>
         <div>
           <div class="gx-new" id="gx-new"></div>
@@ -175,7 +176,7 @@ export async function mountGraphics(bridge) {
   // ---- production persistence
   function presetFor(d) {
     const p = (lib.manifest && lib.manifest.productions && lib.manifest.productions[d]) || {};
-    return { service_date: d, title: p.title || '', system: p.system || ((lib.manifest && lib.manifest.default) || E.DEFAULT_SYSTEM), overrides: {}, custom: [] };
+    return { service_date: d, title: p.title || '', system: p.system || lib.defaultKey(), overrides: {}, custom: [] };
   }
   function readLocal(d) { try { const v = localStorage.getItem(LS_KEY(d)); return v ? JSON.parse(v) : null; } catch (_) { return null; } }
   function writeLocal(p) { try { localStorage.setItem(LS_KEY(p.service_date), JSON.stringify({ ...p, saved_at: new Date().toISOString() })); } catch (_) {} }
@@ -226,11 +227,21 @@ export async function mountGraphics(bridge) {
   }
 
   // ---- library / theme
-  const sysLabel = (s) => `${s.name} · v${s.version}${s.kind === 'event' ? ' · event' : ''}`;
+  const sysLabel = (s) => `${s.name} · v${s.version}${s.status === 'provisional' ? ' · provisional' : ''}`;
   function renderThemeSelect() {
     const sel = $('gx-theme');
-    const cur = lib.resolve(production.system);
-    sel.innerHTML = lib.list().map(s => `<option value="${esc(s.key)}" ${cur && cur.key === s.key ? 'selected' : ''}>${esc(sysLabel(s))}</option>`).join('');
+    const r = lib.resolve(production.system);
+    let html = lib.list().map(s => `<option value="${esc(s.key)}" ${r.pinned && r.sys.key === s.key ? 'selected' : ''}>${esc(sysLabel(s))}</option>`).join('');
+    if (!r.pinned) html = `<option value="${esc(r.wanted)}" selected>${esc(r.wanted)} · not available, showing ${esc(r.sys ? r.sys.name : 'default')}</option>` + html;
+    sel.innerHTML = html;
+    renderLibraryWarnings();
+  }
+  function renderLibraryWarnings() {
+    const msgs = [];
+    lib.rejected.forEach(x => msgs.push(`Design system ${x.ref} was rejected: ${x.errors.slice(0, 2).join('; ')}`));
+    const r = production ? lib.resolve(production.system) : null;
+    if (r && !r.pinned) msgs.push(`This service is pinned to ${r.wanted}, which isn't in the library. Graphics will use ${r.sys ? r.sys.name : 'the default'} until it is.`);
+    const el = $('gx-warn'); el.innerHTML = msgs.map(esc).join('<br>'); el.classList.toggle('show', msgs.length > 0);
   }
   $('gx-theme').addEventListener('change', (e) => {
     production.system = e.target.value;
@@ -239,30 +250,30 @@ export async function mountGraphics(bridge) {
     if (selectedId && list.find(g => g.id === selectedId)) select(selectedId); else { selectedId = null; selectFirst(); }
   });
 
-  const keyFor = (g) => { const s = lib.resolve(E.effectiveSystem(g, production)); return s ? s.key : null; };
+  const keyFor = (g) => { const s = lib.get(E.effectiveSystem(g, production, lib)); return s ? s.key : null; };
+  const posFor = (g) => g.position || ((lib.get(E.effectiveSystem(g, production, lib)) || {}).layout || {}).defaultPosition || 'left';
 
   // ---- list building
   function rebuild() {
     if (!production) return;
-    const sys = lib.resolve(production.system);
-    const derived = E.deriveGraphics({ oos: bridge.oos() || [], planItems: bridge.planItems() || [], system: sys });
+    const derived = E.deriveCues({ oos: bridge.oos() || [], planItems: bridge.planItems() || [] });
     list = E.applyProduction(derived, production);
     renderRundown();
   }
 
   const GROUPS = [
-    ['system', 'Theme graphics'], ['oos', 'From the order of service'], ['setlist', 'From the set list'], ['custom', 'Made live'],
+    ['oos', 'From the running order'], ['setlist', 'From the set list'], ['custom', 'Made live'],
   ];
   function renderRundown() {
     const liveId = liveState && liveState.show && liveState.graphic ? liveState.graphic.id : null;
     const visible = list.filter(g => !g.hidden), hidden = list.filter(g => g.hidden);
     const rowHtml = (g) => {
-      const t = E.TYPES[g.type] || E.TYPES.title;
-      const sub = [g.fields.eyebrow, g.fields.sub].filter(Boolean).join(' · ') || (Array.isArray(g.fields.lines) ? g.fields.lines[0] : '');
-      const own = g.system ? lib.resolve(g.system) : null;
+      const t = E.TYPES[E.normType(g.type)];
+      const sub = [g.fields.sub, g.position === 'right' ? 'right' : ''].filter(Boolean).join(' · ');
+      const own = g.system ? lib.get(g.system) : null;
       const isLive = liveId === g.id;
       return `<div class="gx-row ${g.id === selectedId ? 'sel' : ''} ${isLive ? 'live' : ''} ${g.hidden ? 'hidden' : ''}" data-id="${esc(g.id)}">
-        <span class="gx-tag">${esc(t.label.split(' ')[0])}</span>
+        <span class="gx-tag">${esc(t.label)}</span>
         <div class="gx-row-txt">
           <div class="gx-row-t">${esc(g.fields.title || '(untitled)')}</div>
           ${sub ? `<div class="gx-row-s">${esc(sub)}</div>` : ''}
@@ -277,7 +288,7 @@ export async function mountGraphics(bridge) {
       if (!items.length) return;
       html += `<div class="gx-group"><div class="gx-group-h">${esc(label)}</div>${items.map(rowHtml).join('')}</div>`;
     });
-    if (!visible.length) html += `<div class="gx-group"><div class="gx-empty">No graphics yet for this date. The order of service and set list feed this list automatically; use the buttons above to make one now.</div></div>`;
+    if (!visible.length) html += `<div class="gx-group"><div class="gx-empty">No cues yet for this date. The running order and set list feed this list automatically once they're loaded; use the buttons above to make one now.</div></div>`;
     if (hidden.length) html += `<div class="gx-group"><div class="gx-group-h">Hidden</div>${hidden.map(rowHtml).join('')}</div>`;
     $('gx-rundown').innerHTML = html;
   }
@@ -308,7 +319,7 @@ export async function mountGraphics(bridge) {
     if (!g) return;
     selectedId = id;
     draft = clone(g);
-    if (draft.fields && Array.isArray(draft.fields.lines)) draft.fields.lines = draft.fields.lines.join('\n');
+    draft.type = E.normType(draft.type);
     renderEditor();
     renderPreview();
     renderRundown();
@@ -318,32 +329,38 @@ export async function mountGraphics(bridge) {
 
   function renderPreview() {
     if (!draft) { prevLayer.clear({ animate: false }); return; }
-    prevLayer.show({ ...draft, fields: { ...draft.fields }, system: keyFor(draft) });
+    prevLayer.show({ ...draft, fields: { ...draft.fields }, position: posFor(draft), system: keyFor(draft) });
   }
 
   function renderEditor() {
     const body = $('gx-ed-body');
     $('gx-ed-sel').textContent = draft ? (draft.fields.title || '(untitled)') : 'nothing selected';
     if (!draft) { body.innerHTML = '<div class="gx-empty">Pick a graphic below, or make a new one.</div>'; return; }
-    const t = E.TYPES[draft.type] || E.TYPES.title;
+    const t = E.TYPES[draft.type];
     const curSys = draft.system || '';
-    const prodSys = lib.resolve(production.system);
+    const prodSys = lib.get(production.system);
+    const pos = posFor(draft);
     body.innerHTML = `
       <div class="gx-types">${Object.entries(E.TYPES).map(([k, v]) => `<button class="gx-type ${k === draft.type ? 'on' : ''}" data-type="${k}">${esc(v.label)}</button>`).join('')}</div>
-      ${t.fields.map(f => f === 'lines'
-        ? `<label class="gx-field"><span>Lines (one per row)</span><textarea class="gx-input" data-f="lines" placeholder="${esc(t.ph.lines || '')}">${esc(draft.fields.lines || '')}</textarea></label>`
-        : `<label class="gx-field"><span>${esc(f === 'sub' ? 'Second line' : f)}</span><input class="gx-input" data-f="${f}" value="${esc(draft.fields[f] || '')}" placeholder="${esc(t.ph[f] || '')}" autocomplete="off"></label>`).join('')}
-      <label class="gx-field"><span>Design system for this graphic</span>
+      <label class="gx-field"><span>Main line</span><input class="gx-input" data-f="title" value="${esc(draft.fields.title || '')}" placeholder="${esc(t.ph.title)}" autocomplete="off"></label>
+      <label class="gx-field"><span>Second line</span><input class="gx-input" data-f="sub" value="${esc(draft.fields.sub || '')}" placeholder="${esc(t.ph.sub)}" autocomplete="off"></label>
+      <label class="gx-field"><span>Label above${t.badge ? ` (blank shows "${esc(t.badge)}", - hides it)` : ' (optional)'}</span><input class="gx-input" data-f="eyebrow" value="${esc(draft.fields.eyebrow || '')}" placeholder="${esc(t.badge || 'None')}" autocomplete="off"></label>
+      <div class="gx-field"><span>Position</span>
+        <div class="gx-types">
+          <button class="gx-type ${pos === 'left' ? 'on' : ''}" data-pos="left">Left</button>
+          <button class="gx-type ${pos === 'right' ? 'on' : ''}" data-pos="right">Right</button>
+        </div></div>
+      <label class="gx-field"><span>Design system for this cue</span>
         <select class="gx-select" data-sys style="width:100%">
           <option value="" ${!curSys ? 'selected' : ''}>Production theme (${esc(prodSys ? prodSys.name : '—')})</option>
-          ${lib.list().map(s => `<option value="${esc(s.key)}" ${curSys && lib.resolve(curSys) && lib.resolve(curSys).key === s.key ? 'selected' : ''}>${esc(sysLabel(s))}</option>`).join('')}
+          ${lib.list().map(s2 => `<option value="${esc(s2.key)}" ${curSys === s2.key ? 'selected' : ''}>${esc(sysLabel(s2))}</option>`).join('')}
         </select></label>
       <div class="gx-ed-row">
         <button class="gx-btn" data-act="dup">Duplicate</button>
         <button class="gx-btn" data-act="hide">${draft.hidden ? 'Unhide' : 'Hide from list'}</button>
         ${draft.source === 'custom'
           ? '<button class="gx-btn danger" data-act="del">Delete</button>'
-          : (draft.edited || draft.system ? '<button class="gx-btn" data-act="reset">Reset to original</button>' : '')}
+          : (draft.edited ? '<button class="gx-btn" data-act="reset">Reset to running order</button>' : '')}
       </div>`;
   }
 
@@ -362,18 +379,18 @@ export async function mountGraphics(bridge) {
   $('gx-ed-body').addEventListener('click', (e) => {
     const tb = e.target.closest('[data-type]');
     if (tb && draft) { draft.type = tb.dataset.type; commitDraft(); renderEditor(); renderPreview(); return; }
+    const pb = e.target.closest('[data-pos]');
+    if (pb && draft) { draft.position = pb.dataset.pos; commitDraft(); renderEditor(); renderPreview(); return; }
     const ab = e.target.closest('[data-act]'); if (!ab || !draft) return;
     const act = ab.dataset.act;
-    if (act === 'dup') { const id = 'custom:' + uid(); production.custom.push({ id, type: draft.type, fields: fieldsOut(draft.fields), system: draft.system || null }); scheduleSave(); rebuild(); select(id, { keepOpen: true }); }
+    if (act === 'dup') { const id = 'custom:' + uid(); production.custom.push({ id, type: draft.type, fields: fieldsOut(draft.fields), position: draft.position || null, system: draft.system || null }); scheduleSave(); rebuild(); select(id, { keepOpen: true }); }
     if (act === 'hide') { draft.hidden = !draft.hidden; commitDraft(); renderEditor(); }
     if (act === 'reset') { delete production.overrides[draft.id]; scheduleSave(); rebuild(); select(draft.id, { keepOpen: true }); }
     if (act === 'del') { production.custom = production.custom.filter(c => c.id !== draft.id); scheduleSave(); rebuild(); selectedId = null; selectFirst(); }
   });
 
   function fieldsOut(f) {
-    const out = { ...f };
-    if (typeof out.lines === 'string') out.lines = out.lines.split('\n').map(s => s.trim()).filter(Boolean);
-    return out;
+    return { eyebrow: String(f.eyebrow || ''), title: String(f.title || ''), sub: String(f.sub || '') };
   }
 
   // Persist the draft into the production (override for derived graphics, in place for custom ones).
@@ -381,25 +398,25 @@ export async function mountGraphics(bridge) {
     if (!draft) return;
     if (draft.source === 'custom') {
       const c = production.custom.find(x => x.id === draft.id);
-      if (c) { c.type = draft.type; c.fields = fieldsOut(draft.fields); c.system = draft.system || null; c.hidden = !!draft.hidden; }
+      if (c) { c.type = draft.type; c.fields = fieldsOut(draft.fields); c.position = draft.position || null; c.system = draft.system || null; c.hidden = !!draft.hidden; }
     } else {
-      production.overrides[draft.id] = { type: draft.type, fields: fieldsOut(draft.fields), system: draft.system || null, hidden: !!draft.hidden };
+      production.overrides[draft.id] = { type: draft.type, fields: fieldsOut(draft.fields), position: draft.position || null, system: draft.system || null, hidden: !!draft.hidden };
       draft.edited = true;
     }
     scheduleSave();
     const i = list.findIndex(x => x.id === draft.id);
-    if (i >= 0) list[i] = { ...list[i], type: draft.type, fields: fieldsOut(draft.fields), system: draft.system || null, hidden: !!draft.hidden, edited: draft.source !== 'custom' };
+    if (i >= 0) list[i] = { ...list[i], type: draft.type, fields: fieldsOut(draft.fields), position: draft.position || null, system: draft.system || null, hidden: !!draft.hidden, edited: draft.source !== 'custom' };
     renderRundown();
     updateTakeBtn();
   }
 
   // ---- new graphics, made live
-  $('gx-new').innerHTML = ['name', 'title', 'song', 'scripture', 'info', 'fullscreen']
+  $('gx-new').innerHTML = Object.keys(E.TYPES)
     .map(k => `<button class="gx-btn" data-new="${k}">+ ${esc(E.TYPES[k].label)}</button>`).join('');
   $('gx-new').addEventListener('click', (e) => {
     const b = e.target.closest('[data-new]'); if (!b) return;
     const id = 'custom:' + uid();
-    production.custom.push({ id, type: b.dataset.new, fields: { eyebrow: '', title: '', sub: '', lines: [] }, system: null });
+    production.custom.push({ id, type: b.dataset.new, fields: { eyebrow: '', title: '', sub: '' }, position: null, system: null });
     scheduleSave(); rebuild(); select(id, { keepOpen: true });
     const inp = $('gx-ed-body').querySelector('[data-f="title"]'); if (inp) inp.focus();
   });
@@ -414,7 +431,7 @@ export async function mountGraphics(bridge) {
     btn.disabled = !ok;
     if (isDraftLive()) {
       const lg = liveState.graphic;
-      const changed = JSON.stringify(fieldsOut(draft.fields)) !== JSON.stringify(lg.fields) || lg.type !== draft.type || lg.system !== keyFor(draft);
+      const changed = JSON.stringify(fieldsOut(draft.fields)) !== JSON.stringify(fieldsOut(lg.fields || {})) || lg.type !== draft.type || lg.system !== keyFor(draft) || (lg.position || 'left') !== posFor(draft);
       btn.textContent = changed ? 'Update on air' : 'On air';
       btn.classList.toggle('update', changed);
       btn.disabled = !ok || !changed;
@@ -452,7 +469,7 @@ export async function mountGraphics(bridge) {
       taken_at: new Date().toISOString(),
       by: (bridge.user() || {}).name || null,
       production: date,
-      graphic: { id: draft.id, type: draft.type, fields: fieldsOut(draft.fields), system: keyFor(draft) },
+      graphic: { id: draft.id, type: draft.type, fields: fieldsOut(draft.fields), position: posFor(draft), system: keyFor(draft) },
     };
     await pushState(state);
   }
@@ -473,9 +490,9 @@ export async function mountGraphics(bridge) {
     const g = E.liveGraphic(liveState);
     if (g) progLayer.show(g); else progLayer.clear();
     $('gx-mon-prog').classList.toggle('onair', !!g);
-    const sys = g ? lib.resolve(g.system) : null;
+    const sys = g ? lib.get(g.system) : null;
     $('gx-onair').innerHTML = g
-      ? `On air: <b>${esc(g.fields.title)}</b>${g.fields.sub ? ' · ' + esc(g.fields.sub) : ''}${sys ? ' · ' + esc(sys.name) : ''}`
+      ? `On air: <b>${esc((g.fields || {}).title)}</b>${(g.fields || {}).sub ? ' · ' + esc(g.fields.sub) : ''} · ${esc(g.position || 'left')}${sys ? ' · ' + esc(sys.name) : ''}`
       : 'Nothing on air';
     $('gx-clear').disabled = !g;
     renderRundown();
