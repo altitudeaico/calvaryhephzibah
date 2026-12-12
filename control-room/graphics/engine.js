@@ -381,9 +381,10 @@ export function liveGraphic(state) {
 }
 
 // ---- Preload cues from the approved running order ------------------------------
-const REF_RE = /\b([1-3]\s?)?[A-Z][a-z]+(\s(of\s)?[A-Z][a-z]+)?\.?\s\d{1,3}(:\d{1,3}([\-–]\d{1,3})?)?\b/;
+const REF_RE = /\b([1-3]\s?)?[A-Z][a-z]+(\s(of\s)?[A-Z][a-z]+)?\.?\s\d{1,3}(:\s?\d{1,3}(\s?[\-–]\s?\d{1,3})?(\s?,\s?\d{1,3}(\s?[\-–]\s?\d{1,3})?)*)?/;
+const bookChapter = (ref) => { const m = clean(ref).match(/^(([1-3]\s?)?[A-Za-z]+(\s(of\s)?[A-Za-z]+)?)\.?\s(\d{1,3})/); return m ? (m[1] + ' ' + m[5]).toLowerCase() : ''; };
 const READING_ROLE = /read|lesson|scripture|bible/i;
-const PERFORMANCE_ROLE = /perform|choir|special (item|number)|presentation|drama|poem|recital|solo|dance|nativity|children'?s? (item|ministry)|youth (item|presentation)/i;
+const PERFORMANCE_ROLE = /perform|choir|special (item|number)|presentation|drama|poem|recital|solo|dance|nativity|sunday school|children'?s? (item|ministry)|youth (item|presentation)/i;
 const ANNOUNCE_ROLE = /announce|notice/i;
 const SONG_ROLE = /^(carol|hymn|song)\b/i;
 
@@ -401,6 +402,7 @@ export function deriveCues({ oos = [], planItems = [] } = {}) {
     const o = { source: 'oos', origin: row.position };
     if (/^sermon$/i.test(role)) {
       if (named) add({ ...o, type: 'speaker', fields: { eyebrow: '', title: name, sub: notes || 'Sermon' } });
+      else if (notes) add({ ...o, type: 'announcement', fields: { eyebrow: 'Sermon', title: notes, sub: '' } });
       return;
     }
     if (SONG_ROLE.test(role)) {
@@ -410,7 +412,8 @@ export function deriveCues({ oos = [], planItems = [] } = {}) {
     }
     const ref = notes.match(REF_RE);
     if (READING_ROLE.test(role) && ref) {
-      add({ ...o, type: 'reading', fields: { eyebrow: '', title: ref[0], sub: named ? name : '' } });
+      const eyebrow = /^(bible )?reading$/i.test(role) ? '' : role;   // e.g. "1st Lesson"
+      add({ ...o, type: 'reading', fields: { eyebrow, title: ref[0].replace(/\s+/g, ' ').replace(/:\s/, ':').replace(/\s?([\-–])\s?/g, '-'), sub: named ? name : '' } });
       if (named && !/^bible reading$/i.test(role) && /welcome/i.test(role)) add({ ...o, type: 'speaker', fields: { eyebrow: '', title: name, sub: role } });
       return;
     }
@@ -425,9 +428,11 @@ export function deriveCues({ oos = [], planItems = [] } = {}) {
     }
     if (named) add({ ...o, type: 'speaker', fields: { eyebrow: '', title: name, sub: role } });
   });
+  // set-list scripture slides already covered by a running-order reading (same book + chapter) aren't repeated
+  const covered = new Set(out.filter(c => c.type === 'reading').map(c => bookChapter(c.fields.title)));
   planItems.forEach(item => {
     const title = clean(item.title); if (!title) return;
-    if (item.kind === 'scripture') add({ type: 'reading', fields: { eyebrow: '', title, sub: '' }, source: 'setlist' });
+    if (item.kind === 'scripture') { if (!covered.has(bookChapter(title))) add({ type: 'reading', fields: { eyebrow: '', title, sub: '' }, source: 'setlist' }); }
     else if (item.kind === 'song' || !item.kind) add({ type: 'song', fields: { eyebrow: '', title, sub: '' }, source: 'setlist' });
   });
   return out;
