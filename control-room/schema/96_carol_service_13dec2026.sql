@@ -88,3 +88,7 @@ from control_room_plans p
 where p.id = s.plan_id and p.service_date = '2026-12-13' and (s.role = 'Sermon' or s.name = 'Rev Shade Olatoye');
 update control_room_plans set notes = replace(notes, '(preacher not named in the order of service)', '(preacher: Rev Dr. Shade Olatoye)')
 where service_date = '2026-12-13';
+
+-- Also applied 12 Dec 2026 (migrations 99-101): plan notes marked "references as written (confirmed 12 Dec)";
+-- sermon thumbnail added to control_room_images and linked to the Sermon item; cos_services row for 2026-12-13
+-- (badge Christmas Carol Service, 22-item order, 4 songs, thumbnail v=2).
