@@ -96,3 +96,6 @@ where service_date = '2026-12-13';
 -- Applied 12 Dec 2026 (migration 102): "Receive My Worship" and "All of My Worship" are one song, My Worship
 -- (Phil Thompson; lyrics supplied by Bolaji, repeats collapsed, 7 slides). Plan item 1 renamed and filled,
 -- item 2 removed, song added to control_room_songs, OoS row 5 and cos_services updated to match.
+
+-- Applied 12 Dec 2026 (migrations 103-104): at her request, displayed as "Pastor Shade Olatoye" (Welcome, Sermon,
+-- plan notes, image name, cos_services). Thumbnail name line replaced; image URLs bumped to ?v=3.
