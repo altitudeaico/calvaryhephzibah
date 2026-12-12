@@ -92,3 +92,7 @@ where service_date = '2026-12-13';
 -- Also applied 12 Dec 2026 (migrations 99-101): plan notes marked "references as written (confirmed 12 Dec)";
 -- sermon thumbnail added to control_room_images and linked to the Sermon item; cos_services row for 2026-12-13
 -- (badge Christmas Carol Service, 22-item order, 4 songs, thumbnail v=2).
+
+-- Applied 12 Dec 2026 (migration 102): "Receive My Worship" and "All of My Worship" are one song, My Worship
+-- (Phil Thompson; lyrics supplied by Bolaji, repeats collapsed, 7 slides). Plan item 1 renamed and filled,
+-- item 2 removed, song added to control_room_songs, OoS row 5 and cos_services updated to match.
