@@ -625,6 +625,9 @@
   </div>
 </div>
 
+<!-- Broadcast graphics layer — rendered by graphics/engine.js, sits above everything -->
+<div id="bg-layer" class="bg-layer"></div>
+
 </div><!-- /canvas -->
 
 <script type="module">
@@ -673,6 +676,23 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   realtime: { params: { eventsPerSecond: 10 } }
 });
+
+// ============================================================
+// BROADCAST GRAPHICS (control_room_live.graphics) — loaded as an isolated
+// dynamic import, so a problem in the graphics engine can never stop the
+// lyric / verse / lower-third overlay from working. ?graphics=off disables it.
+// ============================================================
+let gfx = null;
+let gfxPending;
+function renderGraphics(state) {
+  if (gfx) gfx.apply(state); else gfxPending = state;
+}
+if (new URLSearchParams(location.search).get('graphics') !== 'off') {
+  import('./graphics/live.js')
+    .then(m => m.attachLiveGraphics({ client, container: document.getElementById('bg-layer'), baseUrl: './graphics/' }))
+    .then(g => { gfx = g; if (gfxPending !== undefined) g.apply(gfxPending); })
+    .catch(e => console.error('[graphics] disabled:', e));
+}
 
 // ============================================================
 // HUD (status indicator — hidden with ?hud=off in OBS)
@@ -1024,7 +1044,7 @@ function showBackdropItem(item) {
 async function fetchCurrent() {
   const { data, error } = await client
     .from('control_room_live')
-    .select('mode, payload, lower_third, backdrop')
+    .select('*')   // all live columns (giving + graphics included; a fixed list silently dropped giving on every 30s re-sync)
     .eq('id', 1)
     .single();
 
@@ -1037,6 +1057,7 @@ async function fetchCurrent() {
   renderLowerThird(data.lower_third);
   renderGiving(data.giving);
   renderBackdrop(data.backdrop);
+  renderGraphics(data.graphics);
   setStatus('connected', 'live');
 }
 
@@ -1050,6 +1071,7 @@ function subscribe() {
         renderLowerThird(row.lower_third);
         renderGiving(row.giving);
         renderBackdrop(row.backdrop);
+        renderGraphics(row.graphics);
       })
     .subscribe((status) => {
       if (status === 'SUBSCRIBED') setStatus('connected', 'live');

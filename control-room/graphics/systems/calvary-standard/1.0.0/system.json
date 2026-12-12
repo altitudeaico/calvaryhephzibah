@@ -1,0 +1,36 @@
+{
+  "schema": "calvary.design-system/1",
+  "id": "calvary-standard",
+  "version": "1.0.0",
+  "name": "Calvary Standard",
+  "kind": "standard",
+  "description": "The everyday Calvary Hephzibah broadcast look: obsidian plates, Calvary Red cloud, Anton display with Instrument Serif italic.",
+  "author": "Calvary media",
+  "fonts": ["https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@500;600;700;800&display=swap"],
+  "fontFaces": ["64px Anton", "italic 34px 'Instrument Serif'", "800 22px 'Inter Tight'", "600 30px 'Inter Tight'"],
+  "css": "system.css",
+  "tokens": {
+    "--red": "#C41E2A",
+    "--red-deep": "#96121C",
+    "--obsidian": "#0B0B0E",
+    "--bone": "#F5F0E8",
+    "--in-ms": "520ms",
+    "--out-ms": "360ms"
+  },
+  "assets": {
+    "logo": "../../../../../assets/calvary-logo-roundel.png"
+  },
+  "templates": {
+    "name":       { "logo": true },
+    "sermon":     { "logo": true },
+    "title":      {},
+    "song":       {},
+    "scripture":  {},
+    "info":       { "logo": true },
+    "fullscreen": { "logo": true }
+  },
+  "defaults": [
+    { "id": "welcome", "type": "fullscreen", "fields": { "eyebrow": "Welcome to", "title": "Calvary Hephzibah", "sub": "Full Gospel Church · Manchester" } },
+    { "id": "online",  "type": "title",      "fields": { "eyebrow": "Watching online?", "title": "You're with us", "sub": "Say hello in the chat" } }
+  ]
+}

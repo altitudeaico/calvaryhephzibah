@@ -148,3 +148,11 @@ By default, the overlay shows a small status pill in the top-right corner — us
 ---
 
 *Built by Bolaji Olatoye · Calvary Hephzibah Full Gospel Church*
+
+---
+
+## Broadcast graphics (Graphics Engine V1)
+
+Name supers, section/song/scripture titles, sermon titles, info cards and full-screen cards, with switchable design systems (Calvary Standard, Christmas at Calvary 2026). Console → **Broadcast Graphics**: Preview, **Take live**, **Clear**. Rendered by the existing overlay, so no OBS change is needed.
+
+One-off setup: run `schema/95_broadcast_graphics.sql` in the Supabase SQL editor. Full guide: [`graphics/README.md`](graphics/README.md).

@@ -1817,6 +1817,8 @@
   .tool-chip[data-accent="tags"]   { --chip: #E0554E; }  /* warm red */
   .tool-chip[data-accent="order"]  { --chip: #D98A2B; }  /* amber */
   .tool-chip[data-accent="slides"] { --chip: #3B82F6; }  /* blue */
+  .tool-chip[data-accent="graphics"] { --chip: #A855F7; } /* violet — broadcast graphics */
+  .tool-chip-wide { grid-column: 1 / -1; }
   .tool-chip {
     border-color: color-mix(in srgb, var(--chip) 55%, transparent);
     background: color-mix(in srgb, var(--chip) 14%, var(--surface));
@@ -1986,6 +1988,7 @@
     <button class="tool-chip" data-accent="tags" onclick="openSheet('banner')">Name Tags</button>
     <button class="tool-chip" data-accent="order" onclick="openSheet('order')">Order of Service</button>
     <button class="tool-chip" data-accent="slides" onclick="openSheet('images')">Announcements</button>
+    <button class="tool-chip tool-chip-wide" data-accent="graphics" id="gfx-chip" onclick="openSheet('graphics')">Broadcast Graphics</button>
   </div>
 
   <!-- Transport (pinned to the bottom of the viewport) -->
@@ -2547,6 +2550,7 @@ async function enterApp() {
   // Today wins if there's a plan for it; otherwise the next upcoming one.
   const startDate = await findCurrentOrNextPlanDate();
   await loadPlan(startDate);
+  mountBroadcastGraphics();   // non-blocking; isolated from the rest of the console
 
   // The rest isn't needed in the first second. Load it all in parallel instead
   // of six sequential round-trips stacked end to end on venue wifi.
@@ -3660,6 +3664,8 @@ function parseBriefingOrder(html, serviceDate) {
 }
 
 function renderOrderOfService(items) {
+  // Broadcast graphics are derived from the order of service + set list.
+  queueMicrotask(() => { if (window.__crGraphics) window.__crGraphics.refresh(); });
   const list = document.getElementById('oos-list');
   const dateLabel = document.getElementById('oos-date-label');
   dateLabel.textContent = formatPlanDate(currentPlanDate);
@@ -4405,12 +4411,13 @@ function subscribeLive() {
 
   // Fetch current state (runs on first connect and on every reconnect, so the
   // console re-syncs to whatever is actually live after a dropout).
-  client.from('control_room_live').select('mode, payload, lower_third, backdrop').eq('id', 1).single()
+  client.from('control_room_live').select('*').eq('id', 1).single()
     .then(({ data }) => {
       if (!data) return;
       renderNowPlaying(data.mode, data.payload);
       renderLowerThirdCurrent(data.lower_third);
       syncCardFromRow(data.giving);
+      syncBroadcastGraphics(data.graphics);
       currentBackdropOnLive = data.backdrop || null;
       renderBackdropTransport();
       renderBackdropList();
@@ -4426,6 +4433,7 @@ function subscribeLive() {
         renderNowPlaying(row.mode, row.payload);
         renderLowerThirdCurrent(row.lower_third);
         syncCardFromRow(row.giving);
+        syncBroadcastGraphics(row.graphics);
         currentBackdropOnLive = row.backdrop || null;
         renderBackdropTransport();
         renderBackdropList();
@@ -4661,6 +4669,36 @@ window.closeSheet = () => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeSheet();
 });
+
+// ============================================================
+// BROADCAST GRAPHICS — graphics/operator.js (engine + design systems).
+// Loaded as an isolated dynamic import: if it fails, the rest of the
+// console is untouched and the chip says so.
+// ============================================================
+let gfxMounting = null;
+let gfxLastState;
+function syncBroadcastGraphics(state) {
+  gfxLastState = state;
+  if (window.__crGraphics) window.__crGraphics.sync(state);
+}
+function mountBroadcastGraphics() {
+  if (gfxMounting) return gfxMounting;
+  gfxMounting = import('./graphics/operator.js')
+    .then(m => m.mountGraphics({
+      client,
+      user: () => currentUser,
+      date: () => currentPlanDate,
+      oos: () => orderOfService,
+      planItems: () => (plan && Array.isArray(plan.items)) ? plan.items : [],
+    }))
+    .then(api => { window.__crGraphics = api; if (gfxLastState !== undefined) api.sync(gfxLastState); })
+    .catch(e => {
+      console.error('[graphics] failed to load', e);
+      const chip = document.getElementById('gfx-chip');
+      if (chip) { chip.textContent = 'Broadcast Graphics unavailable'; chip.onclick = () => alert('Broadcast graphics failed to load: ' + (e && e.message || e)); }
+    });
+  return gfxMounting;
+}
 </script>
 
 </body>

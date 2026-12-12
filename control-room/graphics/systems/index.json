@@ -1,0 +1,22 @@
+{
+  "engine": "1.0.0",
+  "default": "calvary-standard",
+  "systems": [
+    {
+      "id": "calvary-standard",
+      "version": "1.0.0",
+      "path": "calvary-standard/1.0.0/"
+    },
+    {
+      "id": "christmas-2026",
+      "version": "1.0.0",
+      "path": "christmas-2026/1.0.0/"
+    }
+  ],
+  "productions": {
+    "2026-12-13": {
+      "title": "Christmas Carol Service",
+      "system": "christmas-2026@1.0.0"
+    }
+  }
+}

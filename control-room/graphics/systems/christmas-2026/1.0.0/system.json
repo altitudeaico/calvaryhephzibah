@@ -1,0 +1,56 @@
+{
+  "schema": "calvary.design-system/1",
+  "id": "christmas-2026",
+  "version": "1.0.0",
+  "name": "Christmas at Calvary 2026",
+  "kind": "event",
+  "description": "Special-event system built from the approved V2 Christmas at Calvary kit: textured magenta/orange plate, yellow crown and brushstroke, white star, stripes and dots, the original heading lockup.",
+  "author": "Calvary media",
+  "valid": { "from": "2026-12-01", "to": "2027-01-06" },
+  "fonts": ["https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@600;700;800;900&display=swap"],
+  "fontFaces": ["64px Anton", "800 22px 'Inter Tight'", "700 30px 'Inter Tight'"],
+  "css": "system.css",
+  "tokens": {
+    "--magenta": "#E90078",
+    "--yellow": "#FFDF00",
+    "--cyan": "#00CFFF",
+    "--orange": "#FF6A00",
+    "--blue": "#003DE0",
+    "--ink": "#17151B",
+    "--bone": "#F5F0E8",
+    "--in-ms": "480ms",
+    "--out-ms": "320ms"
+  },
+  "assets": {
+    "logo": "../../../../../assets/calvary-logo-roundel.png",
+    "lockup": "../../../../../christmas/assets/heading.png",
+    "plate": "../../../../../christmas/assets/plate.webp",
+    "crown": "../../../../../christmas/assets/crown.png",
+    "underline": "../../../../../christmas/assets/underline.png",
+    "stripes": "../../../../../christmas/assets/top-left-stripes.png",
+    "dotsTR": "../../../../../christmas/assets/top-right-dots.png",
+    "dotsBL": "../../../../../christmas/assets/bottom-left-dots.png",
+    "star": "star-clean.png"
+  },
+  "templates": {
+    "name":      { "decor": [ { "asset": "crown", "class": "x-crown" } ] },
+    "sermon":    { "decor": [ { "asset": "crown", "class": "x-crown" } ] },
+    "title":     { "decor": [ { "asset": "star", "class": "x-star" }, { "asset": "underline", "class": "x-underline" } ] },
+    "song":      { "decor": [ { "asset": "star", "class": "x-star" }, { "asset": "underline", "class": "x-underline" } ] },
+    "scripture": { "decor": [ { "asset": "star", "class": "x-star" }, { "asset": "underline", "class": "x-underline" } ] },
+    "info":      { "logo": true, "decor": [ { "asset": "dotsTR", "class": "x-dots" } ] },
+    "fullscreen":{ "logo": true, "lockup": "lockup", "decor": [
+      { "asset": "stripes", "class": "x-stripes" },
+      { "asset": "dotsTR", "class": "x-dots-tr" },
+      { "asset": "dotsBL", "class": "x-dots-bl" },
+      { "asset": "star", "class": "x-star-big" },
+      { "asset": "crown", "class": "x-crown-big" }
+    ] }
+  },
+  "defaults": [
+    { "id": "carol-opener", "type": "fullscreen", "fields": { "eyebrow": "", "title": "Carol Service", "sub": "Sunday 13 December" } },
+    { "id": "carol-welcome", "type": "title", "fields": { "eyebrow": "Christmas at Calvary", "title": "Welcome to our Carol Service", "sub": "" } },
+    { "id": "christmas-dates", "type": "info", "fields": { "eyebrow": "Christmas at Calvary", "title": "Join us this Christmas", "lines": ["Christmas Day · Online on Zoom · 10:30 to 11:30am", "Sunday 27 Dec · 10:30am · in person", "New Year's Eve · 9:30pm · in person"] } },
+    { "id": "merry-christmas", "type": "fullscreen", "fields": { "eyebrow": "", "title": "Merry Christmas", "sub": "From all of us at Calvary Hephzibah" } }
+  ]
+}
