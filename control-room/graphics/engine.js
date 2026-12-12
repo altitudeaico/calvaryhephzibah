@@ -402,7 +402,7 @@ export function deriveCues({ oos = [], planItems = [] } = {}) {
     const o = { source: 'oos', origin: row.position };
     if (/^sermon$/i.test(role)) {
       if (named) add({ ...o, type: 'speaker', fields: { eyebrow: '', title: name, sub: notes || 'Sermon' } });
-      else if (notes) add({ ...o, type: 'announcement', fields: { eyebrow: 'Sermon', title: notes, sub: '' } });
+      if (notes) add({ ...o, type: 'announcement', fields: { eyebrow: 'Sermon', title: notes, sub: named ? name : '' } });
       return;
     }
     if (SONG_ROLE.test(role)) {

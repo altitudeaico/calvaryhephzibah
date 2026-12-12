@@ -3,7 +3,7 @@
 -- Christmas Carol Service · Sunday 13 December 2026. Applied 12 Dec 2026 via the Supabase connector (insert-only).
 -- Kept here as the record; re-running would duplicate rows unless the 2026-12-13 plan is removed first.
 --
--- Commandant: Ps Kayode Ogungbenro. Sermon: CHRISTMAS: Also A Story of Hope and Devotion (no preacher named).
+-- Commandant: Ps Kayode Ogungbenro. Sermon: CHRISTMAS: Also A Story of Hope and Devotion, Rev Dr. Shade Olatoye (see end).
 -- Reserve readers: Sis Bukky, Sis Tinu, Sis Folake Shokoya, Sis Pauline (in plan notes only).
 -- Readings KJV, references as sent. To confirm: 4th Lesson Luke 2:18-26 and 5th Lesson Luke 2:17-20 overlap;
 --   the order of service header said 2025.
@@ -81,3 +81,10 @@ select cr_add_scripture_to_plan(p_service_date => '2026-12-13'::date, p_position
 select cr_add_scripture_to_plan(p_service_date => '2026-12-13'::date, p_position => 108, p_book => 'John', p_chapter => 1, p_verse_start => 10, p_verse_end => 14, p_section => 'reading', p_version => 'KJV');
 
 notify pgrst, 'reload schema';
+
+-- Applied afterwards (12 Dec 2026, migrations 97 and 98): Welcome and Sermon both by Rev Dr. Shade Olatoye.
+update control_room_plan_speakers s set name = 'Rev Dr. Shade Olatoye'
+from control_room_plans p
+where p.id = s.plan_id and p.service_date = '2026-12-13' and (s.role = 'Sermon' or s.name = 'Rev Shade Olatoye');
+update control_room_plans set notes = replace(notes, '(preacher not named in the order of service)', '(preacher: Rev Dr. Shade Olatoye)')
+where service_date = '2026-12-13';
