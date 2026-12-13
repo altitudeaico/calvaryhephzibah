@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lyrics and scripture lab · Calvary Control Room (prototype)</title>
+<style>
+@font-face{font-family:'Inter Tight';font-weight:400 500;src:url(fonts/inter-tight-500.ttf)}
+@font-face{font-family:'Inter Tight';font-weight:600;src:url(fonts/inter-tight-600.ttf)}
+@font-face{font-family:'Inter Tight';font-weight:700 900;src:url(fonts/inter-tight-700.ttf)}
+@font-face{font-family:'Anton';src:url(fonts/anton-400.ttf)}
+@font-face{font-family:'Instrument Serif';font-style:normal;src:url(fonts/InstrumentSerif-Regular.ttf)}
+@font-face{font-family:'Instrument Serif';font-style:italic;src:url(fonts/InstrumentSerif-Italic.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0A0A0A;color:#F5F0E8;font-family:'Inter Tight',system-ui,sans-serif;font-size:15px}
+.top{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid #25252b;flex-wrap:wrap}
+.top h1{font-size:15px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.badge{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#fcd58a;border:1px solid #5a4a20;border-radius:100px;padding:4px 10px}
+.wrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;padding:18px}
+.ctl{display:flex;flex-direction:column;gap:12px}
+.ctl label{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8a857e;display:block;margin-bottom:5px}
+select,button{font:inherit;background:#17171b;color:#F5F0E8;border:1px solid #34343c;border-radius:10px;padding:9px 11px;min-height:40px;width:100%}
+button{cursor:pointer;font-weight:700}
+.row{display:flex;gap:8px}.row>*{flex:1}
+button.on{background:#C41E2A;border-color:#C41E2A}
+.info{font-size:13px;color:#a8a39b;background:#131316;border:1px solid #25252b;border-radius:10px;padding:10px 12px;line-height:1.5}
+.info b{color:#F5F0E8}
+.mons{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.mon{position:relative;background:#000;border-radius:12px;overflow:hidden;border:1px solid #34343c}
+.mon .tag{position:absolute;top:10px;left:10px;z-index:5;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;background:rgba(0,0,0,.7);padding:4px 8px;border-radius:6px}
+.frame{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.frame .still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame .bg-layer{position:absolute;inset:0;pointer-events:none}
+.subs{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;align-items:start}
+.phone{width:240px;border:6px solid #1d1d22;border-radius:22px;padding:60px 0;background:#000}
+.phone .mon{border:0;border-radius:0}
+.stage{background:#000;border:1px solid #34343c;border-radius:12px;padding:18px 22px;min-height:200px;font-family:'Inter Tight'}
+.stage .sm{display:flex;justify-content:space-between;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#7c7c84}
+.stage .cur{font-size:var(--stage-size,34px);font-weight:700;line-height:1.2;margin:12px 0;color:#fff}
+.stage .nxt{font-size:calc(var(--stage-size,34px)*.62);font-weight:600;line-height:1.25;color:#6e6e76}
+.stage .nxt::before{content:'NEXT  ';font-size:12px;letter-spacing:.14em;color:#E0554E;font-weight:800}
+body.present .top,body.present .ctl,body.present .subs,body.present .mon .tag{display:none}
+body.present .wrap{display:block;padding:0}
+body.present .mon{border:0;border-radius:0}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}.subs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top"><h1>Lyrics and scripture lab</h1><span class="badge">Prototype · not connected to the live overlay</span></div>
+<div class="wrap">
+  <div class="ctl">
+    <div><label for="t">Treatment</label><select id="t"></select></div>
+    <div><label for="still">Camera still</label><select id="still"></select></div>
+    <div><label for="content">Content</label><select id="content"></select></div>
+    <div class="row"><button id="prev" type="button">Prev</button><button id="next" type="button">Next</button></div>
+    <div class="row"><button id="lt" type="button">Lower third</button><button id="clear" type="button">Clear</button></div>
+    <div><label for="ss">Stage display text size</label><select id="ss"><option value="28">Small</option><option value="34" selected>Medium</option><option value="44">Large</option></select></div>
+    <div class="info" id="info"></div>
+  </div>
+  <div class="mons">
+    <div class="mon" id="m-main"><span class="tag">Program · 1920×1080</span><div class="frame" id="f-main"><img class="still" alt=""><div class="ts"></div><div class="bg-layer"></div></div></div>
+    <div class="subs">
+      <div><label style="font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8a857e;display:block;margin-bottom:6px">Phone viewer (actual size)</label>
+        <div class="phone"><div class="mon" id="m-phone"><div class="frame" id="f-phone"><img class="still" alt=""><div class="ts"></div><div class="bg-layer"></div></div></div></div></div>
+      <div><label style="font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8a857e;display:block;margin-bottom:6px">Stage display (independent settings, not themed)</label>
+        <div class="stage" id="stage"><div class="sm"><span id="st-title"></span><span id="st-pos"></span></div><div class="cur" id="st-cur"></div><div class="nxt" id="st-nxt"></div></div></div>
+    </div>
+  </div>
+</div>
+<script type="module">
+import { TextStage } from '../textstage.js';
+import * as E from '../engine.js';
+const q = new URLSearchParams(location.search);
+if (q.get('present') === '1') document.body.classList.add('present');
+const $ = id => document.getElementById(id);
+const [T, C] = await Promise.all([fetch('treatments.json').then(r => r.json()), fetch('content.json').then(r => r.json())]);
+const lib = new E.Library({ baseUrl: '../' }); await lib.loadBuiltIn();
+
+const items = [...C.songs.map((s, i) => ({ key: 's' + i, kind: 'lyric', label: 'Song · ' + s.title, data: s })), ...C.scripture.map((s, i) => ({ key: 'v' + i, kind: 'verse', label: 'Scripture · ' + s.reference + (s.note ? ' (stress test)' : ''), data: s }))];
+$('t').innerHTML = T.treatments.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+$('still').innerHTML = C.stills.map(s => `<option value="${s.id}">${s.label}</option>`).join('') + '<option value="none">No camera (transparent check)</option>';
+$('content').innerHTML = items.map(i => `<option value="${i.key}">${i.label}</option>`).join('');
+['t', 'still', 'content'].forEach(k => { if (q.get(k)) $(k).value = q.get(k); });
+
+const mons = ['main', 'phone'].map(n => {
+  const f = $('f-' + n);
+  return { n, f, mon: $('m-' + n), stage: new TextStage(f.querySelector('.ts')), layer: new E.Layer(f.querySelector('.bg-layer'), lib) };
+});
+function size() { mons.forEach(m => { const w = m.mon.clientWidth; m.mon.style.height = (w * 9 / 16) + 'px'; m.f.style.transform = `scale(${w / 1920})`; }); }
+window.addEventListener('resize', size); size();
+
+let slide = +(q.get('slide') || 0), lt = q.get('lt') === '1';
+const tr = () => T.treatments.find(t => t.id === $('t').value);
+const item = () => items.find(i => i.key === $('content').value);
+const slidesOf = it => it.kind === 'lyric' ? it.data.slides : [it.data];
+
+function render() {
+  const t = tr(), it = item(), sl = slidesOf(it); slide = Math.max(0, Math.min(slide, sl.length - 1));
+  const s = sl[slide];
+  const payload = it.kind === 'lyric' ? { song_title: it.data.title.replace(/ \(.*\)$/, ''), line1: s.line1, line2: s.line2 } : { reference: s.reference, version: s.version, verses: s.verses };
+  let info;
+  mons.forEach(m => {
+    m.f.querySelector('.still').src = $('still').value === 'none' ? '' : `stills/${$('still').value}.jpg`;
+    m.f.querySelector('.still').style.display = $('still').value === 'none' ? 'none' : '';
+    m.f.style.background = $('still').value === 'none' ? 'repeating-conic-gradient(#222 0 25%,#333 0 50%) 0 0/40px 40px' : '#000';
+    m.stage.lt = lt;
+    m.stage.root.querySelectorAll('img').forEach(i => {}); m.stage.assetBase = t.assetBase;
+    const r = m.stage.show(it.kind, payload, t); if (m.n === 'main') info = r;
+    if (lt) m.layer.show({ id: 'lab-lt', type: 'reading', fields: { eyebrow: '1st Lesson', title: 'Genesis 3:8-15', sub: 'Bro Ernest Omoriege' }, position: 'left', system: t.system }, { animate: false });
+    else m.layer.clear({ animate: false });
+  });
+  // stage display: independent of the treatment
+  $('st-title').textContent = it.kind === 'lyric' ? it.data.title : s.reference;
+  $('st-pos').textContent = `${slide + 1} / ${sl.length}`;
+  $('st-cur').textContent = it.kind === 'lyric' ? [s.line1, s.line2].filter(Boolean).join(' / ') : s.verses.map(v => v.n + ' ' + v.text).join(' ');
+  const n = sl[slide + 1];
+  $('st-nxt').textContent = n ? (it.kind === 'lyric' ? [n.line1, n.line2].filter(Boolean).join(' / ') : n.reference) : 'End of item';
+  $('stage').style.setProperty('--stage-size', $('ss').value + 'px');
+  setTimeout(() => {
+    const st = mons[0].stage; const px = st.box.querySelector('.ts-line, .ts-body');
+    const fs = px ? parseFloat(getComputedStyle(px).fontSize) : 0;
+    $('info').innerHTML = `<b>${t.name}</b><br>${it.label}, slide ${slide + 1} of ${sl.length}<br>Text size used: <b>${Math.round(fs)}px</b> at 1080p, about <b>${(fs * 390 / 1920).toFixed(1)}px</b> on a 390px-wide phone.` + (st.box.querySelectorAll('.ts-line').length > 2 ? '<br>A long line was split to keep it readable.' : '') + (lt ? '<br>Lower third on: the text is lifted clear of it.' : '');
+    window.__labReady = true;
+  }, Math.max(t.motion.swapOut, 0) + 80);
+}
+$('prev').onclick = () => { slide--; render(); };
+$('next').onclick = () => { slide++; render(); };
+$('lt').onclick = () => { lt = !lt; $('lt').classList.toggle('on', lt); render(); };
+$('clear').onclick = () => mons.forEach(m => { m.stage.clear(); m.layer.clear(); });
+['t', 'still', 'content'].forEach(k => $(k).onchange = () => { if (k === 'content') slide = 0; mons.forEach(m => { m.stage.treatment = null; }); render(); });
+$('ss').onchange = render;
+$('lt').classList.toggle('on', lt);
+document.fonts.ready.then(() => { size(); render(); });
+window.__lab = { next: () => { slide++; render(); }, render, set: (o) => { for (const k in o) { if (k === 'slide') slide = o[k]; else if (k === 'lt') lt = o[k]; else $(k).value = o[k]; } mons.forEach(m => m.stage.treatment = null); render(); } };
+</script>
+</body>
+</html>

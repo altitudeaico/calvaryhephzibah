@@ -1,0 +1,117 @@
+{
+ "songs": [
+  {
+   "title": "Away in a Manger",
+   "source": "control_room_plan_items, 13 Dec 2026",
+   "slides": [
+    {
+     "line1": "Away in a manger, no crib for a bed,",
+     "line2": "The little LORD JESUS laid down HIS sweet head."
+    },
+    {
+     "line1": "The stars in the sky looked down where HE lay,",
+     "line2": "The little LORD JESUS asleep on the hay."
+    },
+    {
+     "line1": "The cattle are lowing, the Baby awakes,",
+     "line2": "But little LORD JESUS, no crying HE makes;"
+    },
+    {
+     "line1": "I love Thee, LORD JESUS, look down from the sky,",
+     "line2": "And stay by my cradle till morning is nigh."
+    }
+   ]
+  },
+  {
+   "title": "The Newborn King",
+   "source": "lyrics supplied by the media lead, 13 Dec 2026",
+   "slides": [
+    {
+     "line1": "Hark! The herald angels sing",
+     "line2": "\"Glory to the new born king"
+    },
+    {
+     "line1": "Peace on earth and mercy mild",
+     "line2": "God and sinners reconciled\""
+    },
+    {
+     "line1": "Hail the heaven born Prince of Peace!",
+     "line2": "Hail the Sun of Righteousness!"
+    },
+    {
+     "line1": "The new born king",
+     "line2": ""
+    },
+    {
+     "line1": "Gloria in excelsis Deo!",
+     "line2": "Gloria in excelsis Deo!"
+    }
+   ]
+  },
+  {
+   "title": "Stress test (one long line)",
+   "source": "two Newborn King lines joined, 56 characters, near the library maximum of 57",
+   "slides": [
+    {
+     "line1": "Hark! The herald angels sing, Glory to the new born King",
+     "line2": "Peace on earth and mercy mild, God and sinners reconciled"
+    }
+   ]
+  }
+ ],
+ "scripture": [
+  {
+   "reference": "Isaiah 9:6",
+   "version": "KJV",
+   "verses": [
+    {
+     "n": 6,
+     "text": "For unto us a child is born, unto us a son is given: and the government shall be upon his shoulder: and his name shall be called Wonderful, Counsellor, The mighty God, The everlasting Father, The Prince of Peace."
+    }
+   ]
+  },
+  {
+   "reference": "Luke 2:10-11",
+   "version": "KJV",
+   "verses": [
+    {
+     "n": 10,
+     "text": "And the angel said unto them, Fear not: for, behold, I bring you good tidings of great joy, which shall be to all people."
+    },
+    {
+     "n": 11,
+     "text": "For unto you is born this day in the city of David a Saviour, which is Christ the Lord."
+    }
+   ]
+  },
+  {
+   "reference": "Esther 8:9",
+   "version": "KJV",
+   "note": "longest verse in the KJV (528 characters), stress test",
+   "verses": [
+    {
+     "n": 9,
+     "text": "Then were the king's scribes called at that time in the third month, that is, the month Sivan, on the three and twentieth day thereof; and it was written according to all that Mordecai commanded unto the Jews, and to the lieutenants, and the deputies and rulers of the provinces which are from India unto Ethiopia, an hundred twenty and seven provinces, unto every province according to the writing thereof, and unto every people after their language, and to the Jews according to their writing, and according to their language."
+    }
+   ]
+  }
+ ],
+ "stills": [
+  {
+   "id": "stage-wide",
+   "label": "Sermon, wide stage (6 Sep 2026)"
+  },
+  {
+   "id": "bright-stage",
+   "label": "Bright stage with projector (30 Aug 2026)"
+  },
+  {
+   "id": "congregation",
+   "label": "Congregation, busy frame (30 Aug 2026)"
+  },
+  {
+   "id": "worship-floor",
+   "label": "Worship floor, mid shot (30 Aug 2026)"
+  }
+ ]
+}
