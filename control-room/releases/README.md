@@ -19,10 +19,11 @@ releases/
 
 - **One folder per release, named `YYYY-MM-<slug>`.** Never rename or delete one after it's published; links are shared with the team.
 - **Release id** is `YYYY.MM` (add `.2` for a second release in the same month). Put it in the eyebrow, the top bar, `<meta name="release:id">` and the archive card.
-- **Document only what is built.** Anything planned goes in "What's next" with the `Not built yet` tag. Every guide has a "What's been checked" section that separates *verified live*, *tested in a test copy* and *not yet seen live*.
+- **Document only what is built.** Anything planned goes in "What's next" with the `Not built yet` tag. Anything not yet tried for real gets a one-line "Still being tested" note.
 - **Genuine screenshots only.** Capture from the real Control Room. Use a test copy (simulated database) so nothing goes on the live broadcast. Never use mock-ups or AI images of the interface. Say in the caption where a capture came from.
 - **Annotations** are numbered yellow circles on the image, with a matching `<ol class="legend">` underneath.
-- **Plain UK English** for volunteers: what it does, why it helps, how to use it. No em dashes.
+- **Write for a 12-year-old.** Short sentences, everyday words, explain any TV word the first time ("lower third" means name card). Say what the feature is, then how to use it. No filler, no em dashes.
+- Keep the honest bits short: one line on anything not yet tested, and "Coming later" for anything not built.
 - **Official logo** `assets/calvary-logo-roundel.png`, unchanged.
 - Campaign styling is opt-in (for example `.xmas`). Don't change the shared tokens for one release.
 
