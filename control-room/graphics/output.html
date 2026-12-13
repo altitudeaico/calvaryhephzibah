@@ -20,7 +20,7 @@
 </head>
 <body>
 <div id="hud" class="hud">connecting…</div>
-<div id="canvas"><div id="bg-layer" class="bg-layer"></div></div>
+<div id="canvas"><div id="bg-layer" class="bg-layer"></div><div id="ident-layer" class="ident-layer"></div></div>
 
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -44,18 +44,19 @@ if (new URLSearchParams(location.search).get('hud') === 'off') hud.classList.add
   go(); addEventListener('resize', go); if (window.ResizeObserver) new ResizeObserver(go).observe(document.documentElement);
 })();
 
-const gfx = await attachLiveGraphics({ client, container: document.getElementById('bg-layer'), baseUrl: './' });
+const gfx = await attachLiveGraphics({ client, container: document.getElementById('bg-layer'), identContainer: document.getElementById('ident-layer'), baseUrl: './' });
 
 async function fetchCurrent() {
   const { data, error } = await client.from('control_room_live').select('*').eq('id', 1).single();
   if (error) { hud.textContent = 'fetch failed'; return; }
   gfx.apply(data.graphics);
+  gfx.applyIdent(data.ident);
   hud.textContent = 'live';
 }
 function subscribe() {
   const ch = client.channel('control-room-graphics-output')
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'control_room_live', filter: 'id=eq.1' },
-        ({ new: row }) => gfx.apply(row.graphics))
+        ({ new: row }) => { gfx.apply(row.graphics); gfx.applyIdent(row.ident); })
     .subscribe(status => {
       if (status === 'SUBSCRIBED') hud.textContent = 'live';
       else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {

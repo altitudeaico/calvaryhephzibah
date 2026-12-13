@@ -41,3 +41,54 @@ Test cases passed: long names (auto-fit, stays in safe area), empty subtitles (c
 - Final textured lower thirds and logo integration for Christmas. The Christmas system is marked `provisional`. It uses the campaign plate texture and crown from `christmas/assets/` and no logo.
 - The original prototype, original binary artwork and the approved silent V3 ident were not in this branch and have not been located in the repo. Campaign assets used are the ones already in `christmas/assets/`.
 - Extensions: full-screen graphics, lyrics, scripture, stingers, sound, visual editor.
+
+
+## Idents and transition stingers (engine 1.1.0)
+
+Each design system registers its own idents in its `system.json` under `idents`. The engine
+core does not change when a system adds or replaces one.
+
+| Kind | Purpose | Christmas 2026 | Calvary Standard |
+|------|---------|----------------|------------------|
+| opening | start of the broadcast | 10 s, approved ident (media) | 6 s, awaiting approval |
+| stinger | covers a cut | 1.0 s, cut at 0.5 s, awaiting approval | 0.8 s, cut at 0.4 s, awaiting approval |
+| section | carols, readings, performances, sermon; editable eyebrow and title | 2.6 s, awaiting approval | 2.4 s, awaiting approval |
+| closing | end of the broadcast; editable message | 5 s, awaiting approval | 5 s, awaiting approval |
+
+Two renderers:
+
+- `timeline`: declarative layers (image, text, rect) with keyframes `{t,x,y,s,sx,sy,r,o,ease}`.
+  `fps` quantises time and `boil` adds a deterministic jitter, which gives the stepped
+  stop-motion look. Text layers can split into letters with stagger.
+- `media`: a pre-rendered video (`media.asset`, optional `media.fallback`, `audio`).
+
+Sound cues (`sound: [{asset, at, gain}]`) play only when the operator turns Sound on.
+
+### Operating
+
+Broadcast Graphics sheet, **Idents & transitions**: cues are preloaded from the running order.
+Preview plays in the preview monitor only. Play writes `control_room_live.ident` and broadcasts
+the `ident` event; the overlay plays it once and clears itself when it ends, and the console
+records completion. Stop clears at once; Replay restarts. Blank also stops any ident.
+An overlay that loads or refreshes mid-ident does not replay it.
+
+The ident layer sits above lyrics, scripture and lower thirds and never changes them: when it
+ends, whatever was underneath is still there.
+
+### OBS
+
+The Control Room has **no OBS WebSocket integration**. OBS only loads `overlay.html` as a
+Browser Source, so playing an ident draws it over the current scene and does **not** switch
+scenes. For a real scene change with a stinger, use OBS's native Stinger transition:
+
+1. Scene Transitions, add Stinger.
+2. Video file: `systems/<system>/<version>/idents/stinger-obs.webm` (download it; VP9 with alpha).
+3. Transition point: 500 ms (Christmas 2026) or 400 ms (Calvary Standard), time based.
+4. Audio monitoring as preferred (the Christmas file carries its whoosh and hit).
+
+Re-render after changing a stinger: step the preview page clock frame by frame (`idents.html?output=1`), screenshot with transparency, and encode VP9 `yuva420p` with `alpha_mode=1`.
+
+### Preview
+
+`graphics/idents.html?system=<key>&ident=<id>` with Play, Stop, Loop, Sound, volume and
+background choice. `&output=1` gives a bare transparent page.

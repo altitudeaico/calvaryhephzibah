@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calvary Broadcast Graphics · Ident preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0b0b0e; color: #f5f0e8; font: 15px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  html.output, body.output { background: transparent !important; overflow: hidden; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 18px 16px 40px; }
+  h1 { font-size: 20px; margin-bottom: 4px; }
+  .meta { color: #a8a29e; font-size: 13px; margin-bottom: 12px; }
+  .status { display: inline-block; padding: 2px 8px; border-radius: 100px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; margin-left: 6px; }
+  .status.approved { background: #14532d; color: #86efac; }
+  .status.provisional { background: #713f12; color: #fde68a; }
+  .mon { position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; border-radius: 10px; border: 1px solid #333;
+    background-color: #1a1a1f; background-image: linear-gradient(45deg,#26262c 25%,transparent 25%),linear-gradient(-45deg,#26262c 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#26262c 75%),linear-gradient(-45deg,transparent 75%,#26262c 75%);
+    background-size: 24px 24px; background-position: 0 0,0 12px,12px -12px,-12px 0; }
+  .mon.camera { background: #222 url('../../christmas/assets/crowd.webp') center/cover; }
+  .mon.black { background: #000; }
+  .frame { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: top left; }
+  body.output .frame { position: fixed; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+  button, select, input { font: inherit; }
+  button { padding: 10px 16px; border-radius: 10px; border: 1px solid #444; background: #1f1f24; color: #fff; font-weight: 700; cursor: pointer; }
+  button.primary { background: #C41E2A; border-color: #C41E2A; }
+  input[type=text] { padding: 9px 11px; border-radius: 10px; border: 1px solid #444; background: #111; color: #fff; min-width: 220px; }
+  .prog { height: 4px; background: #222; border-radius: 4px; margin-top: 10px; overflow: hidden; }
+  .prog > div { height: 100%; width: 0; background: #A855F7; }
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; margin-top: 18px; }
+  .list a { display: block; padding: 10px 12px; border: 1px solid #333; border-radius: 10px; color: #f5f0e8; text-decoration: none; background: #141418; }
+  .list a.on { border-color: #A855F7; }
+  .list small { color: #a8a29e; display: block; }
+  .note { margin-top: 14px; font-size: 13px; color: #a8a29e; }
+</style>
+</head>
+<body>
+<div class="wrap" id="ui">
+  <h1 id="title">Ident preview</h1>
+  <div class="meta" id="meta"></div>
+  <div class="mon" id="mon"><div class="frame" id="frame"><div class="ident-layer" id="layer"></div></div></div>
+  <div class="prog"><div id="prog"></div></div>
+  <div class="bar">
+    <button class="primary" id="play">▶ Play</button>
+    <button id="stop">■ Stop</button>
+    <label><input type="checkbox" id="loop"> Loop</label>
+    <label><input type="checkbox" id="snd"> Sound</label>
+    <input type="range" id="vol" min="0" max="1" step="0.05" value="0.8" aria-label="Volume">
+    <select id="bg" aria-label="Background"><option value="checker">Transparent (checker)</option><option value="camera">Over a picture</option><option value="black">Black</option></select>
+  </div>
+  <div class="bar" id="fields"></div>
+  <div class="list" id="list"></div>
+  <p class="note">Preview only. Nothing here touches the live overlay. Sound starts muted; tick Sound after the first click so the browser allows audio. Add <code>&amp;output=1</code> to get a bare transparent 1920×1080 page for OBS testing.</p>
+</div>
+<script type="module">
+import { Library } from './engine.js';
+import { IdentPlayer, identsOf } from './idents.js';
+
+const q = new URLSearchParams(location.search);
+const output = q.get('output') === '1';
+const lib = new Library({ baseUrl: './' });
+await lib.loadBuiltIn();
+const sysKey = q.get('system') || 'christmas-2026@1.0.0';
+const sys = lib.get(sysKey);
+const def = identsOf(sys).find(d => d.id === (q.get('ident') || 'opening')) || identsOf(sys)[0];
+const $ = (id) => document.getElementById(id);
+const player = new IdentPlayer($('layer'), lib);
+const texts = {};
+['eyebrow', 'title', 'sub'].forEach(k => { if (q.get(k)) texts[k] = q.get(k); });
+
+if (output) {
+  document.documentElement.classList.add('output'); document.body.classList.add('output'); $('ui').style.display = 'contents';
+  document.querySelectorAll('.wrap > :not(.mon)').forEach(n => n.style.display = 'none');
+  $('mon').style.cssText = 'position:fixed;inset:0;border:0;border-radius:0;background:transparent;aspect-ratio:auto';
+}
+
+function fit() {
+  const m = $('mon'); const s = output ? Math.min(innerWidth / 1920, innerHeight / 1080) : m.clientWidth / 1920;
+  $('frame').style.transform = `scale(${s})`;
+}
+fit(); addEventListener('resize', fit);
+
+$('title').innerHTML = `${def.label} <span class="status ${def.status}">${def.status === 'approved' ? 'Approved' : 'Awaiting approval'}</span>`;
+$('meta').textContent = `${sys.name} · v${sys.version} · ${(def.duration / 1000).toFixed(1)} s · ${def.renderer === 'media' ? 'pre-rendered video' : 'rendered live, ' + def.fps + ' fps stepped'}${def.cut ? ' · cut point ' + def.cut + ' ms' : ''}`;
+
+Object.entries(def.fields || {}).forEach(([k, f]) => {
+  const i = document.createElement('input'); i.type = 'text'; i.value = texts[k] || f.default || ''; i.placeholder = f.label; i.title = f.label;
+  i.addEventListener('input', () => { texts[k] = i.value; });
+  $('fields').appendChild(i);
+});
+
+$('list').innerHTML = lib.list().flatMap(s => identsOf(lib.get(s.key)).map(d => {
+  const u = `?system=${encodeURIComponent(s.key)}&ident=${d.id}`;
+  const on = s.key === sys.key && d.id === def.id;
+  return `<a href="${u}" class="${on ? 'on' : ''}">${d.label}<small>${s.name} · ${(d.duration/1000).toFixed(1)} s · ${d.status === 'approved' ? 'approved' : 'awaiting approval'}</small></a>`;
+})).join('');
+
+$('bg').addEventListener('change', e => { $('mon').className = 'mon ' + (e.target.value === 'checker' ? '' : e.target.value); });
+async function run() {
+  do {
+    const r = await player.play(def, sys, { texts, sound: { on: $('snd').checked, volume: +$('vol').value }, onProgress: p => { $('prog').style.width = (p * 100) + '%'; } });
+    if (r !== 'completed') return;
+    await new Promise(r => setTimeout(r, 700));
+  } while ($('loop').checked || output);
+}
+$('play').addEventListener('click', run);
+$('stop').addEventListener('click', () => { $('loop').checked = false; player.stop(); $('prog').style.width = '0'; });
+window.__identReady = true; window.__player = player; window.__def = def; window.__sys = sys;
+if (q.get('autoplay') === '1' || output) run();
+</script>
+</body>
+</html>

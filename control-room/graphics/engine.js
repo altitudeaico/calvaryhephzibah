@@ -17,7 +17,9 @@
 // graphics/operator.js (preview + program monitors). No dependencies.
 // ============================================================
 
-export const ENGINE_VERSION = '1.0.0';
+import { validateIdents } from './idents.js';
+
+export const ENGINE_VERSION = '1.1.0';
 export const MANIFEST_SCHEMA = 'calvary.design-system/1';
 export const DEFAULT_SYSTEM = 'calvary-standard@1.0.0';
 export const FRAME = { w: 1920, h: 1080 };
@@ -40,7 +42,7 @@ const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const SEMVER = /^\d+\.\d+\.\d+$/;
 const ID = /^[a-z0-9][a-z0-9-]{1,40}$/;
 const FONT_HOSTS = ['fonts.googleapis.com'];
-const ASSET_EXT = /\.(png|webp|jpe?g|svg)(\?.*)?$/i;
+const ASSET_EXT = /\.(png|webp|jpe?g|svg|mp4|webm|wav|mp3|m4a)(\?.*)?$/i;
 const FAMILY = /^[A-Za-z0-9 '\-]{1,60}$/;
 const PALETTE_KEYS = ['plate', 'title', 'sub', 'subPlate', 'accent', 'accent2', 'badge', 'badgeText', 'shadow'];
 const TREATMENTS = ['bar', 'slab'];
@@ -81,9 +83,9 @@ export function validateManifest(m) {
   });
   const a = m.assets || {};
   Object.entries(a).forEach(([k, v]) => {
-    need(/^[a-zA-Z][a-zA-Z0-9]{0,30}$/.test(k), `assets.${k}: invalid key`);
+    need(/^[a-zA-Z][a-zA-Z0-9-]{0,30}$/.test(k), `assets.${k}: invalid key`);
     need(typeof v === 'string' && ASSET_EXT.test(v) && !/^[a-z][a-z0-9+.-]*:/i.test(v) && !v.startsWith('//'),
-      `assets.${k}: relative path to a png/webp/jpg/svg in this site`);
+      `assets.${k}: relative path to an image, video or audio file in this site`);
   });
   const L = m.layout || {};
   need(TREATMENTS.includes(L.treatment), `layout.treatment: ${TREATMENTS.join(' | ')}`);
@@ -107,6 +109,7 @@ export function validateManifest(m) {
   need(num(mo.inMs, 100, 2000), 'motion.inMs: 100-2000');
   need(num(mo.outMs, 80, 1500), 'motion.outMs: 80-1500');
   need(mo.stagger == null || (Array.isArray(mo.stagger) && mo.stagger.length <= 12 && mo.stagger.every(x => num(x, 0, 1200))), 'motion.stagger: up to 12 delays 0-1200 ms');
+  validateIdents(m).errors.forEach(e => errors.push(e));
   return { ok: errors.length === 0, errors };
 }
 

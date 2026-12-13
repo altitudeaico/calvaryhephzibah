@@ -2979,16 +2979,17 @@ window.blank = async () => {
   currentImageId = null;
   currentAnnouncementKey = null;
   // Blank clears everything on screen in one write: the foreground content, the
-  // name-tag lower third, the corner card (giving / prayer / Bible study) and any
-  // broadcast graphic. (Backdrop is intentional background scenery with its own
+  // name-tag lower third, the corner card (giving / prayer / Bible study), any
+  // broadcast graphic and any ident or stinger that is playing. (Backdrop is intentional background scenery with its own
   // Stop control, so it stays.)
   const now = new Date().toISOString();
   const gfxClear = { show: false, cleared_at: now, by: currentUser ? currentUser.name : null };
-  let ok = await pushLive('blank', {}, { lower_third: null, giving: { show: false }, graphics: gfxClear });
-  if (!ok) ok = await pushLive('blank', {}, { lower_third: null, giving: { show: false } });   // older schema without graphics
+  const identStop = { play: false, stopped_at: now, by: gfxClear.by };
+  let ok = await pushLive('blank', {}, { lower_third: null, giving: { show: false }, graphics: gfxClear, ident: identStop });
+  if (!ok) ok = await pushLive('blank', {}, { lower_third: null, giving: { show: false } });   // older schema without graphics/ident
   if (ok) {
     cardLive = false; cardLivePreset = null; renderCardBtn();
-    if (window.__crGraphics) window.__crGraphics.sync(gfxClear);
+    if (window.__crGraphics) { window.__crGraphics.sync(gfxClear); if (window.__crGraphics.syncIdent) window.__crGraphics.syncIdent(identStop); }
   }
   renderSetlist();
 };
@@ -4427,6 +4428,7 @@ function subscribeLive() {
       renderLowerThirdCurrent(data.lower_third);
       syncCardFromRow(data.giving);
       syncBroadcastGraphics(data.graphics);
+      syncBroadcastIdent(data.ident);
       currentBackdropOnLive = data.backdrop || null;
       renderBackdropTransport();
       renderBackdropList();
@@ -4443,6 +4445,7 @@ function subscribeLive() {
         renderLowerThirdCurrent(row.lower_third);
         syncCardFromRow(row.giving);
         syncBroadcastGraphics(row.graphics);
+        syncBroadcastIdent(row.ident);
         currentBackdropOnLive = row.backdrop || null;
         renderBackdropTransport();
         renderBackdropList();
@@ -4690,6 +4693,11 @@ function syncBroadcastGraphics(state) {
   gfxLastState = state;
   if (window.__crGraphics) window.__crGraphics.sync(state);
 }
+let identLastState;
+function syncBroadcastIdent(state) {
+  identLastState = state;
+  if (window.__crGraphics && window.__crGraphics.syncIdent) window.__crGraphics.syncIdent(state);
+}
 function mountBroadcastGraphics() {
   if (gfxMounting) return gfxMounting;
   gfxMounting = import('./graphics/operator.js')
@@ -4700,7 +4708,7 @@ function mountBroadcastGraphics() {
       oos: () => orderOfService,
       planItems: () => (plan && Array.isArray(plan.items)) ? plan.items : [],
     }))
-    .then(api => { window.__crGraphics = api; if (gfxLastState !== undefined) api.sync(gfxLastState); })
+    .then(api => { window.__crGraphics = api; if (gfxLastState !== undefined) api.sync(gfxLastState); if (identLastState !== undefined) api.syncIdent(identLastState); })
     .catch(e => {
       console.error('[graphics] failed to load', e);
       const chip = document.getElementById('gfx-chip');

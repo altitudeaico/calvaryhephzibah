@@ -6,8 +6,9 @@
 // where the `graphics` column has not been added yet.
 // ============================================================
 import { Library, Layer, liveGraphic } from './engine.js';
+import { IdentPlayer, findIdent } from './idents.js';
 
-export async function attachLiveGraphics({ client, container, baseUrl }) {
+export async function attachLiveGraphics({ client, container, identContainer, baseUrl }) {
   const lib = new Library({ baseUrl });
   try { await lib.loadBuiltIn(); } catch (e) { console.error('[graphics] library failed to load', e); }
   await lib.loadFromDb(client);
@@ -23,12 +24,31 @@ export async function attachLiveGraphics({ client, container, baseUrl }) {
     if (g) layer.show(g); else layer.clear();
   }
 
+  // ---- idents & transitions (control_room_live.ident) ----
+  const idents = identContainer ? new IdentPlayer(identContainer, lib) : null;
+  let lastIdent = null, firstIdent = true;
+  function applyIdent(state) {
+    if (state === undefined || !idents) return;
+    const sig = state && state.play ? 'play:' + state.play_id : 'stop:' + ((state && (state.stopped_at || state.completed_at)) || '');
+    const initial = firstIdent; firstIdent = false;
+    if (sig === lastIdent) return;
+    lastIdent = sig;
+    if (!state || !state.play) { if (!(state && state.completed_at && !state.stopped_at)) idents.stop(); return; }
+    // Never start an ident just because the overlay was (re)loaded: only live plays run.
+    if (initial) return;
+    const sys = lib.get(state.system);
+    const def = findIdent(sys, state.ident);
+    if (!def) { console.warn('[idents] not found', state.system, state.ident); return; }
+    idents.play(def, sys, { texts: state.texts || {}, sound: state.sound || { on: false, volume: 0.8 } });
+  }
+
   // Fallback channel (operator broadcasts the same state object here).
   try {
     client.channel('control-room-graphics')
       .on('broadcast', { event: 'state' }, ({ payload }) => apply(payload))
+      .on('broadcast', { event: 'ident' }, ({ payload }) => applyIdent(payload))
       .subscribe();
   } catch (_) { /* optional */ }
 
-  return { apply, library: lib, layer };
+  return { apply, applyIdent, library: lib, layer, idents };
 }

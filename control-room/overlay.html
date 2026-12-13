@@ -627,6 +627,8 @@
 
 <!-- Broadcast graphics layer — rendered by graphics/engine.js, sits above everything -->
 <div id="bg-layer" class="bg-layer"></div>
+<!-- Idents & transition stingers — graphics/idents.js, above everything -->
+<div id="ident-layer" class="ident-layer"></div>
 
 </div><!-- /canvas -->
 
@@ -683,14 +685,17 @@ const client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
 // lyric / verse / lower-third overlay from working. ?graphics=off disables it.
 // ============================================================
 let gfx = null;
-let gfxPending;
+let gfxPending, identPending;
 function renderGraphics(state) {
   if (gfx) gfx.apply(state); else gfxPending = state;
 }
+function renderIdent(state) {
+  if (gfx) gfx.applyIdent(state); else identPending = state;
+}
 if (new URLSearchParams(location.search).get('graphics') !== 'off') {
   import('./graphics/live.js')
-    .then(m => m.attachLiveGraphics({ client, container: document.getElementById('bg-layer'), baseUrl: './graphics/' }))
-    .then(g => { gfx = g; if (gfxPending !== undefined) g.apply(gfxPending); })
+    .then(m => m.attachLiveGraphics({ client, container: document.getElementById('bg-layer'), identContainer: document.getElementById('ident-layer'), baseUrl: './graphics/' }))
+    .then(g => { gfx = g; if (gfxPending !== undefined) g.apply(gfxPending); if (identPending !== undefined) g.applyIdent(identPending); })
     .catch(e => console.error('[graphics] disabled:', e));
 }
 
@@ -1058,6 +1063,7 @@ async function fetchCurrent() {
   renderGiving(data.giving);
   renderBackdrop(data.backdrop);
   renderGraphics(data.graphics);
+  renderIdent(data.ident);
   setStatus('connected', 'live');
 }
 
@@ -1072,6 +1078,7 @@ function subscribe() {
         renderGiving(row.giving);
         renderBackdrop(row.backdrop);
         renderGraphics(row.graphics);
+        renderIdent(row.ident);
       })
     .subscribe((status) => {
       if (status === 'SUBSCRIBED') setStatus('connected', 'live');

@@ -14,6 +14,7 @@
 //   graphics/systems/index.json    — design system library + production presets
 // ============================================================
 import * as E from './engine.js';
+import { IdentPlayer, identsOf, findIdent, deriveSectionCues } from './idents.js';
 
 const BASE = new URL('./', import.meta.url).href;
 const LS_KEY = (date) => 'cr-gfx-production-' + date;
@@ -78,6 +79,21 @@ textarea.gx-input{min-height:84px;resize:vertical}
 .gx-row-sys{font-size:10px;color:#C9A2FF}
 .gx-row-go{flex:none;padding:8px 12px;border:none;border-radius:100px;background:var(--red);color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
 .gx-row.live .gx-row-go{background:#fff;color:#000}
+.gx-idents{margin:14px 0 4px;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.gx-id-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:13px;color:var(--text-muted)}
+.gx-id-top input[type=range]{width:110px}
+.gx-id-status{margin-left:auto;font-weight:800;color:#fff}
+.gx-id-prog{height:4px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin-bottom:10px}
+.gx-id-prog>div{height:100%;width:0;background:#A855F7}
+.gx-id-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;background:var(--bg);border:1px solid var(--border);margin-bottom:6px}
+.gx-id-row.live{border-color:var(--red);box-shadow:inset 3px 0 0 var(--red)}
+.gx-id-row .gx-row-txt{min-width:140px}
+.gx-id-row input{flex:1 1 140px;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font:inherit;font-size:13px}
+.gx-id-btns{display:flex;gap:6px;margin-left:auto}
+.gx-id-btns button{padding:8px 12px;border-radius:100px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.gx-id-btns button.play{background:var(--red);border-color:var(--red);color:#fff}
+.gx-id-btns button.stop{background:#fff;color:#000}
+.gx-appr{font-size:10px;color:#fde68a}
 .gx-empty{padding:14px;border:1px dashed var(--border-strong);border-radius:12px;color:var(--text-muted);font-size:13px;text-align:center}
 /* Wide screens: monitors + Take/Clear stay pinned beside the rundown.
    Phones: everything scrolls (each rundown row has its own Take button). */
@@ -106,8 +122,8 @@ const SHEET_HTML = `
             <span class="gx-store" id="gx-store">…</span>
           </div>
           <div class="gx-mons">
-            <div class="gx-mon" id="gx-mon-prev"><span class="gx-mon-tag">Preview</span><div class="gx-frame"><div class="bg-layer"></div></div></div>
-            <div class="gx-mon program" id="gx-mon-prog"><span class="gx-mon-tag">On air</span><div class="gx-frame"><div class="bg-layer"></div></div></div>
+            <div class="gx-mon" id="gx-mon-prev"><span class="gx-mon-tag">Preview</span><div class="gx-frame"><div class="bg-layer"></div><div class="ident-layer"></div></div></div>
+            <div class="gx-mon program" id="gx-mon-prog"><span class="gx-mon-tag">On air</span><div class="gx-frame"><div class="bg-layer"></div><div class="ident-layer"></div></div></div>
           </div>
           <div class="gx-onair" id="gx-onair">Nothing on air</div>
           <div class="gx-actions">
@@ -118,6 +134,16 @@ const SHEET_HTML = `
           <div class="gx-err" id="gx-warn"></div>
         </div>
         <div>
+          <div class="gx-idents" id="gx-idents">
+            <div class="gx-group-h">Idents &amp; transitions</div>
+            <div class="gx-id-top">
+              <label><input type="checkbox" id="gx-snd"> Sound</label>
+              <input type="range" id="gx-vol" min="0" max="1" step="0.05" value="0.8" aria-label="Ident volume">
+              <span class="gx-id-status" id="gx-id-status">Idle</span>
+            </div>
+            <div class="gx-id-prog"><div id="gx-id-prog"></div></div>
+            <div id="gx-id-list"></div>
+          </div>
           <div class="gx-new" id="gx-new"></div>
           <details class="gx-ed" id="gx-ed">
             <summary>Edit selected <span class="gx-ed-sel" id="gx-ed-sel">nothing selected</span></summary>
@@ -148,6 +174,8 @@ export async function mountGraphics(bridge) {
 
   const prevLayer = new E.Layer($('gx-mon-prev').querySelector('.bg-layer'), lib);
   const progLayer = new E.Layer($('gx-mon-prog').querySelector('.bg-layer'), lib);
+  const prevIdent = new IdentPlayer($('gx-mon-prev').querySelector('.ident-layer'), lib);
+  const progIdent = new IdentPlayer($('gx-mon-prog').querySelector('.ident-layer'), lib);
 
   // ---- monitor scaling
   const fitMon = (mon) => { const f = mon.querySelector('.gx-frame'); f.style.transform = `scale(${mon.clientWidth / 1920})`; };
@@ -171,6 +199,7 @@ export async function mountGraphics(bridge) {
   const gch = client.channel('control-room-graphics', { config: { broadcast: { self: false } } });
   // Fallback channel echoes (e.g. a second operator device while the column is missing)
   gch.on('broadcast', { event: 'state' }, ({ payload }) => applyLive(payload));
+  gch.on('broadcast', { event: 'ident' }, ({ payload }) => applyIdentLive(payload));
   try { gch.subscribe(); } catch (_) {}
 
   // ---- production persistence
@@ -259,6 +288,7 @@ export async function mountGraphics(bridge) {
     const derived = E.deriveCues({ oos: bridge.oos() || [], planItems: bridge.planItems() || [] });
     list = E.applyProduction(derived, production);
     renderRundown();
+    renderIdents();
   }
 
   const GROUPS = [
@@ -498,6 +528,125 @@ export async function mountGraphics(bridge) {
     renderRundown();
     updateTakeBtn();
   }
+
+  // ---- idents & transitions -------------------------------------------------
+  let identLive = null;          // current control_room_live.ident
+  let identFirst = true;
+  let identTimer = null, identRaf = 0, identStart = 0, identDur = 0, identLocalId = null;
+  const prodSys = () => lib.get(production.system);
+  const sectionLabel = { praise: 'Praise', worship: 'Worship', offering: 'Offering', carol: 'Carol', carols: 'Carol', end: 'Closing song', closing: 'Closing song' };
+  function identCues() {
+    const sys = prodSys(); if (!sys) return [];
+    const out = [];
+    const ord = ['opening', 'stinger', 'section', 'closing'];
+    identsOf(sys).filter(d => d.kind !== 'section').sort((a, b) => ord.indexOf(a.kind) - ord.indexOf(b.kind))
+      .forEach(d => out.push({ id: 'ident:' + d.id, ident: d.id, texts: {} }));
+    const songs = {};
+    (bridge.planItems() || []).forEach(i => { if (i.kind === 'song') songs[String(i.title || '').trim().toLowerCase()] = sectionLabel[String(i.section || '').toLowerCase()] || 'Song'; });
+    deriveSectionCues(list.filter(g => !g.hidden), sys).forEach(c => {
+      if (c.texts.eyebrow === 'Carol') c.texts.eyebrow = songs[String(c.texts.title).toLowerCase()] || 'Carol';
+      out.splice(out.length - 1, 0, c);   // sections before the closing ident
+    });
+    return out.map(c => {
+      const o = (production.overrides || {})[c.id];
+      const def = findIdent(sys, c.ident);
+      const base = Object.fromEntries(Object.entries((def && def.fields) || {}).map(([k, f]) => [k, f.default || '']));
+      return { ...c, def, texts: { ...base, ...c.texts, ...((o && o.texts) || {}) } };
+    }).filter(c => c.def);
+  }
+  function renderIdents() {
+    if (!production) return;
+    const liveId = identLive && identLive.play ? identLive.cue : null;
+    const sys = prodSys();
+    const cues = identCues();
+    $('gx-idents').hidden = !cues.length;
+    $('gx-id-list').innerHTML = cues.map(c => {
+      const d = c.def;
+      const fields = Object.entries(d.fields || {}).map(([k, f]) => `<input data-cue="${esc(c.id)}" data-k="${k}" value="${esc(c.texts[k] || '')}" placeholder="${esc(f.label)}" aria-label="${esc(f.label)}">`).join('');
+      const on = liveId === c.id;
+      return `<div class="gx-id-row ${on ? 'live' : ''}" data-cue="${esc(c.id)}">
+        <span class="gx-tag">${esc(d.kind)}</span>
+        <div class="gx-row-txt"><div class="gx-row-t">${esc(d.kind === 'section' ? (c.texts.eyebrow || 'Section') : d.label)}</div>
+          <div class="gx-row-s">${(d.duration / 1000).toFixed(1)} s${d.renderer === 'media' ? ' · video' : ''}${d.cut ? ' · cut at ' + (d.cut / 1000).toFixed(1) + ' s' : ''} <span class="gx-appr">${d.status === 'approved' ? '' : '· awaiting approval'}</span></div></div>
+        ${fields}
+        <div class="gx-id-btns"><button data-act="prev">Preview</button>${on ? '<button class="stop" data-act="stop">Stop</button><button data-act="play">Replay</button>' : '<button class="play" data-act="play">Play</button>'}</div>
+      </div>`;
+    }).join('') || '';
+    void sys;
+  }
+  $('gx-id-list').addEventListener('input', (e) => {
+    const k = e.target.dataset.k, id = e.target.dataset.cue; if (!k || !id) return;
+    const o = production.overrides[id] || { texts: {} };
+    o.texts = { ...(o.texts || {}), [k]: e.target.value };
+    production.overrides[id] = o; scheduleSave();
+  });
+  $('gx-id-list').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const row = b.closest('.gx-id-row'); const c = identCues().find(x => x.id === row.dataset.cue); if (!c) return;
+    if (b.dataset.act === 'prev') { prevLayer.clear({ animate: false }); prevIdent.play(c.def, prodSys(), { texts: c.texts, sound: soundState() }).then(() => renderPreview()); }
+    if (b.dataset.act === 'play') playIdent(c);
+    if (b.dataset.act === 'stop') stopIdent();
+  });
+  const soundState = () => ({ on: $('gx-snd').checked, volume: +$('gx-vol').value });
+
+  async function pushIdent(state) {
+    try { gch.send({ type: 'broadcast', event: 'ident', payload: state }); } catch (_) {}
+    const { error } = await client.from('control_room_live')
+      .update({ ident: state, updated_at: new Date().toISOString(), updated_by: (bridge.user() || {}).name || null }).eq('id', 1);
+    if (error) {
+      $('gx-err').textContent = "The ident didn't save to the database (" + (error.message || 'network') + '). It may still play via realtime.';
+      $('gx-err').classList.add('show'); return false;
+    }
+    return true;
+  }
+  async function playIdent(c) {
+    const sys = prodSys();
+    const state = { play: true, play_id: uid(), started_at: new Date().toISOString(), by: (bridge.user() || {}).name || null,
+      system: sys.key, ident: c.def.id, cue: c.id, texts: c.texts, sound: soundState() };
+    identLocalId = state.play_id;
+    await pushIdent(state);
+    applyIdentLive(state);
+  }
+  async function stopIdent() {
+    const st = { play: false, stopped_at: new Date().toISOString(), by: (bridge.user() || {}).name || null };
+    identLocalId = null;
+    await pushIdent(st);
+    applyIdentLive(st);
+  }
+  // mirror what's on air: program monitor, progress, auto-completion
+  function applyIdentLive(state) {
+    if (state === undefined) return;
+    const prevPlay = identLive && identLive.play ? identLive.play_id : null;
+    identLive = state || null;
+    clearTimeout(identTimer); cancelAnimationFrame(identRaf);
+    if (!state || !state.play) {
+      progIdent.stop(); $('gx-id-prog').style.width = '0'; $('gx-id-status').textContent = 'Idle';
+      renderIdents(); return;
+    }
+    const sys = lib.get(state.system); const def = findIdent(sys, state.ident);
+    if (!def) return;
+    if (state.play_id !== prevPlay) {
+      identDur = def.duration; identStart = performance.now();
+      progIdent.play(def, sys, { texts: state.texts || {}, sound: { on: false } });
+    }
+    $('gx-id-status').textContent = 'Playing: ' + (def.kind === 'section' ? (state.texts && state.texts.eyebrow) || def.label : def.label);
+    const tick = () => {
+      const p = Math.min(1, (performance.now() - identStart) / identDur);
+      $('gx-id-prog').style.width = (p * 100) + '%';
+      if (p < 1) identRaf = requestAnimationFrame(tick);
+    };
+    tick();
+    identTimer = setTimeout(async () => {
+      // automatic completion: the overlay clears itself; record it so every device returns to idle
+      if (identLive && identLive.play_id === state.play_id) {
+        const done = { play: false, completed_at: new Date().toISOString(), play_id: state.play_id };
+        if (identLocalId === state.play_id) { identLocalId = null; await pushIdent(done); }
+        applyIdentLive(done);
+      }
+    }, Math.max(0, identDur - (performance.now() - identStart)) + 250);
+    renderIdents();
+  }
+
   // ---- date / plan changes from the console
   function refresh() {
     const d = bridge.date();
@@ -512,6 +661,13 @@ export async function mountGraphics(bridge) {
 
   return {
     sync: applyLive,
+    syncIdent: (state) => {
+      if (!state) return;
+      const first = identFirst; identFirst = false;
+      if (first && state.play) { identLive = { ...state, play: false }; renderIdents(); return; }   // stale on load: don't replay
+      if (identLive && state.play && identLive.play_id === state.play_id) return;
+      applyIdentLive(state);
+    },
     refresh: () => { refresh(); try { $('gx-date').textContent = new Date(bridge.date() + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); } catch (_) {} },
     library: lib,
     _state: () => ({ date, production, list, selectedId, draft, liveState, store }),   // for tests
