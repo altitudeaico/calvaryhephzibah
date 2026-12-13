@@ -627,7 +627,7 @@
 </div>
 
 <!-- Broadcast graphics layer — rendered by graphics/engine.js, sits above everything -->
-<!-- Engine text stage (lyrics + scripture) — only with ?text=engine -->
+<!-- Engine text stage (lyrics + scripture); ?text=legacy turns it off -->
 <div id="text-layer" style="position:absolute;inset:0;pointer-events:none"></div>
 <div id="bg-layer" class="bg-layer"></div>
 <!-- Idents & transition stingers — graphics/idents.js, above everything -->
@@ -719,10 +719,10 @@ function reflowStages() {
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(reflowStages);
 
-// Engine text stage: opt-in per OBS source with ?text=engine. If it fails to
+// Engine text stage: on by default. ?text=legacy turns it off. If it fails to
 // load, the original lyric and scripture renderer carries on.
 let textPending = null;
-if (new URLSearchParams(location.search).get('text') === 'engine') {
+if (new URLSearchParams(location.search).get('text') !== 'legacy') {   // engine is the default; ?text=legacy restores the original renderer
   import('./graphics/textlive.js')
     .then(m => m.attachTextEngine({ container: document.getElementById('text-layer'), baseUrl: './graphics/' }))
     .then(t => { textEngine = t; t.setLowerThird(bgLowerThirdOn); if (textPending) render(textPending.mode, textPending.payload); })

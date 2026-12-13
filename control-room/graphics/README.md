@@ -141,20 +141,19 @@ manifests reference.
 - **Console:** Broadcast Graphics → *Lyrics & scripture*: lyrics and scripture style, per-song
   style, Preview, and *Check text fit* over every slide in the plan. Every lyric or verse push
   carries `payload.text = { system, treatment }`, plus `slideIdx`, `slideCount` and `next`.
-- **Renderer:** `textlive.js` (in the overlay only with `?text=engine`). Fitting keeps the
+- **Renderer:** `textlive.js`, on by default in the overlay (`?text=legacy` turns it off). Fitting keeps the
   author's line breaks, splits a long line at its most balanced point rather than shrinking below
   86% of the design size, sizes scripture to its box, and grows the Christmas band for long
   content. The plate stays on screen between slides; only the words change. A Broadcast Graphics
   lower third lifts the text by 210 px.
-- **Original renderer:** unchanged by default, with a layout guard: lyrics and scripture lift
+- **Original renderer** (`?text=legacy`), with a layout guard: lyrics and scripture lift
   clear of Broadcast Graphics lower thirds (anchored and free positions) and never run below the
   safe area. The scripture reference is now bone, not red on red.
 - **Stage display:** `control-room/stage.html`. Current lines, next slide, position and clock;
   text size, high contrast, mirror and wake lock are saved on that screen only.
 - **Lab:** `graphics/lab/lyrics.html` previews every treatment over real camera stills.
 
-### Switching OBS to the text engine (when approved)
+### Rollback to the original lyrics renderer
 
-1. Duplicate the overlay Browser Source and add `&text=engine` to the copy's URL.
-2. Keep only one of the two visible. Both draw lower thirds and idents, so never show both.
-3. Rollback: hide the engine copy and show the original.
+Add `&text=legacy` to the overlay Browser Source URL in OBS and refresh its cache. Lower thirds
+and idents are unaffected. (Switched on as the default on 13 Dec 2026 at the media lead's request.)

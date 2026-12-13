@@ -164,7 +164,7 @@ const SHEET_HTML = `
           </div>
           <div class="gx-idents" id="gx-text">
             <div class="gx-group-h">Lyrics &amp; scripture</div>
-            <p class="gx-tx-note">Style used by the new text renderer (OBS sources loading the overlay with <code>?text=engine</code>). The original renderer ignores these settings.</p>
+            <p class="gx-tx-note">Style for lyrics and scripture on the overlay. An overlay loaded with <code>?text=legacy</code> uses the original look and ignores these settings.</p>
             <div class="gx-tx-row"><label for="gx-tx-lyric">Lyrics</label><select class="gx-select" id="gx-tx-lyric"></select></div>
             <div class="gx-tx-row"><label for="gx-tx-verse">Scripture</label><select class="gx-select" id="gx-tx-verse"></select></div>
             <div id="gx-tx-songs"></div>
