@@ -92,3 +92,12 @@ Re-render after changing a stinger: step the preview page clock frame by frame (
 
 `graphics/idents.html?system=<key>&ident=<id>` with Play, Stop, Loop, Sound, volume and
 background choice. `&output=1` gives a bare transparent page.
+
+## Release guide and verification status (13 Dec 2026)
+
+Team-facing guide: `control-room/releases/2026-12-broadcast-graphics/` (live at
+`/control-room/releases/2026-12-broadcast-graphics/`). It carries the current verified / tested /
+not-yet-live list, which supersedes the "Not yet verified" list above for the live database
+(schemas 95 and 105 are applied, and the live console was checked in Chrome on 12 Dec).
+Still not verified: idents and sound inside OBS, the OBS native stinger file in OBS, and idents
+across real devices on church wifi.
