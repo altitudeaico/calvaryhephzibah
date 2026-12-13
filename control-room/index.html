@@ -2978,9 +2978,18 @@ window.blank = async () => {
   currentPassageSlideIdx = -1;
   currentImageId = null;
   currentAnnouncementKey = null;
-  // Blank clears the foreground content AND any lower-third banner in one write.
-  // (Backdrop is intentional background scenery with its own Stop control, so it stays.)
-  await pushLive('blank', {}, { lower_third: null });
+  // Blank clears everything on screen in one write: the foreground content, the
+  // name-tag lower third, the corner card (giving / prayer / Bible study) and any
+  // broadcast graphic. (Backdrop is intentional background scenery with its own
+  // Stop control, so it stays.)
+  const now = new Date().toISOString();
+  const gfxClear = { show: false, cleared_at: now, by: currentUser ? currentUser.name : null };
+  let ok = await pushLive('blank', {}, { lower_third: null, giving: { show: false }, graphics: gfxClear });
+  if (!ok) ok = await pushLive('blank', {}, { lower_third: null, giving: { show: false } });   // older schema without graphics
+  if (ok) {
+    cardLive = false; cardLivePreset = null; renderCardBtn();
+    if (window.__crGraphics) window.__crGraphics.sync(gfxClear);
+  }
   renderSetlist();
 };
 
