@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>New: Broadcast Graphics · Control Room · Calvary Hephzibah</title>
+<title>Broadcast Graphics · Control Room release 2026.12 · Calvary Hephzibah</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="How to use the new Broadcast Graphics in the Control Room: name cards, animations and the Blank button.">
-<meta property="og:title" content="New in the Control Room: Broadcast Graphics">
-<meta property="og:description" content="Put names, readings and song titles on the livestream, and play animations. Here's how.">
+<meta name="description" content="Broadcast Graphics in the Calvary Control Room: why it was introduced, what viewers see, and how to use lower thirds, idents and transitions.">
+<meta property="og:title" content="Broadcast Graphics · Control Room release 2026.12">
+<meta property="og:description" content="Lower thirds, idents and transitions for the Calvary Hephzibah livestream: what's new, how to use it, and how to run it with OBS.">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Calvary Hephzibah Full Gospel Church">
 <meta property="og:url" content="https://calvaryhephzibah.co.uk/control-room/releases/2026-12-broadcast-graphics/">
@@ -24,299 +24,459 @@
 <link rel="stylesheet" href="../release.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
 <header class="rg-bar">
   <div class="rg-bar-in">
     <a class="rg-brand" href="../">
       <img src="../../../assets/calvary-logo-roundel.png" alt="Calvary Hephzibah" width="34" height="34">
-      <span>Control Room <em>· What's new</em></span>
+      <span>Control Room <em>· Releases</em></span>
     </a>
-    <span class="rg-ver">December 2026</span>
-    <button class="rg-menu" type="button" aria-expanded="false" aria-controls="rg-nav">Menu</button>
+    <span class="rg-ver">Release 2026.12</span>
+    <button class="rg-menu" type="button" aria-expanded="false" aria-controls="rg-nav">Contents</button>
   </div>
 </header>
 
 <div class="rg-shell">
   <nav class="rg-nav" id="rg-nav" aria-label="Contents">
-    <h4>On this page</h4>
-    <a href="#overview">What's new</a>
-    <a href="#name-cards">Name cards</a>
-    <a href="#put-one-up">Put a name card up</a>
-    <a href="#change">Change a name card</a>
-    <a href="#styles">Two styles</a>
-    <a href="#animations">Animations</a>
-    <a href="#watch">Watch them</a>
-    <a href="#play">Play an animation</a>
-    <a href="#sound">Sound</a>
-    <a href="#blank">The Blank button</a>
-    <a href="#phone">On your phone</a>
-    <a href="#obs">For the OBS person</a>
-    <a href="#help">If something goes wrong</a>
-    <a href="#later">Coming later</a>
+    <a href="#overview">Overview</a>
+    <a class="pt" href="#part-1"><small>Part one</small>What's new</a>
+    <div class="sub">
+      <a href="#why">Why Broadcast Graphics</a>
+      <a href="#viewers">What viewers see</a>
+      <a href="#volunteers">How it helps the team</a>
+      <a href="#capabilities">The new capabilities</a>
+      <a href="#themes">Design themes</a>
+      <a href="#watch">Watch the animations</a>
+    </div>
+    <a class="pt" href="#part-2"><small>Part two</small>How to use it</a>
+    <div class="sub">
+      <a href="#quick-start">Quick start</a>
+      <a href="#lower-thirds">Show a lower third</a>
+      <a href="#editing">Edit or add one</a>
+      <a href="#play">Play an ident</a>
+      <a href="#sunday">A typical Sunday</a>
+      <a href="#phone">Using a phone</a>
+    </div>
+    <a class="pt" href="#part-3"><small>Part three</small>Operational guidance</a>
+    <div class="sub">
+      <a href="#obs">OBS set-up</a>
+      <a href="#transitions">Scene transitions</a>
+      <a href="#operators">More than one operator</a>
+      <a href="#troubleshooting">Troubleshooting</a>
+      <a href="#status">Status and limitations</a>
+      <a href="#future">Future developments</a>
+    </div>
   </nav>
 
-  <main>
+  <main id="main">
+    <!-- ===================== OVERVIEW ===================== -->
     <div class="rg-hero" id="overview">
-      <div class="eyebrow">New in the Control Room · December 2026</div>
+      <div class="eyebrow">Control Room · Release 2026.12</div>
       <h1>Broadcast<br>Graphics</h1>
-      <p class="lede">You can now put people's names, Bible readings and song titles on the livestream. You can also play short animations.</p>
-      <figure class="hero-media"><img src="shots/o-during-ident.jpg" alt="An animation saying 1st Lesson, Genesis 3:8-15, with a name card underneath" width="1600" height="900"></figure>
+      <p class="lede">Names, readings, song titles and short animations on the livestream, run from the same Control Room the team already uses.</p>
+      <div class="meta">
+        <span class="chip"><i></i>Permanent Control Room feature</span>
+        <span class="chip amber"><i></i>Some designs provisional</span>
+        <span class="chip grey"><i></i>Graphics engine 1.1.0</span>
+      </div>
+      <figure class="hero-media"><img src="shots/o-during-ident.jpg" alt="An animated title reading 1st Lesson, Genesis 3:8-15, playing above a lower third that names the reader" width="1600" height="900"></figure>
+      <p class="src">Overlay output captured from a practice copy of the Control Room, shown over a sample background.</p>
+
+      <h3>Find what you need</h3>
+      <div class="audience">
+        <a href="#why"><b>Church leaders</b><span>Why this was introduced and what it changes for viewers.</span></a>
+        <a href="#quick-start"><b>New to the media desk</b><span>Start with the quick start, then the walkthroughs.</span></a>
+        <a href="#sunday"><b>Already on the team</b><span>How the new tools fit into a Sunday service.</span></a>
+        <a href="#obs"><b>Running OBS</b><span>Set-up, scene transitions and troubleshooting.</span></a>
+      </div>
     </div>
 
-    <section class="rg" aria-labelledby="h-new">
-      <div class="kicker"><b>01</b>What's new</div>
-      <h2 id="h-new">Five new things</h2>
-      <div class="grid">
-        <a class="card" href="#name-cards"><div class="n">01</div><h4>Name cards</h4><p>A box at the bottom of the screen that says who is speaking or what's being read.</p></a>
-        <a class="card" href="#styles"><div class="n">02</div><h4>Two styles</h4><p>A plain black one for normal Sundays and a bright one for Christmas.</p></a>
-        <a class="card" href="#animations"><div class="n">03</div><h4>Animations</h4><p>Short clips for the start, the end, each reading or carol, and a quick wipe.</p></a>
-        <a class="card" href="#sound"><div class="n">04</div><h4>Sound</h4><p>The animations can make sounds. They're off unless you turn them on.</p></a>
-        <a class="card" href="#blank"><div class="n">05</div><h4>Blank clears it all</h4><p>One tap takes everything off the screen, including the new stuff.</p></a>
-      </div>
-      <p style="margin-top:22px">Everything new lives behind one new button on the Control Room: <b>Broadcast Graphics</b>.</p>
-      <figure class="shot">
-        <div class="frame"><img src="shots/d-console.jpg" alt="The Control Room with the Broadcast Graphics button and the Blank button marked" width="1440" height="900" loading="lazy"></div>
-      </figure>
-      <ol class="legend">
-        <li><span>1</span><div><b>Broadcast Graphics</b>: tap this to open the new tools. Tap <b>Done</b> to go back.</div></li>
-        <li><span>2</span><div><b>Blank</b>: clears everything off the screen.</div></li>
-      </ol>
+    <!-- ===================== PART ONE ===================== -->
+    <div class="part" id="part-1">
+      <div class="pn">Part one</div>
+      <h2>What's new</h2>
+      <p>What Broadcast Graphics is, why we introduced it, and what it looks like on screen.</p>
+    </div>
+
+    <section class="rg" id="why" aria-labelledby="h-why">
+      <div class="kicker"><b>1.1</b>Why Broadcast Graphics</div>
+      <h2 id="h-why">Helping people follow the service online</h2>
+      <p class="big">Someone watching online cannot see the order of service, and may join part-way through. Without on-screen information they often cannot tell who is speaking, which passage is being read, or what the congregation is singing.</p>
+      <p>Broadcast Graphics adds that information to the livestream at the right moment, in a consistent Calvary style. It also gives the service a clear structure on screen: a proper opening, titles for each part of the service, and a closing.</p>
+      <p>It is a permanent part of the Control Room. Ordinary Sundays use the <b>Calvary Standard</b> design. Special events can have their own design, and <b>Christmas at Calvary 2026</b> is the first of these.</p>
     </section>
 
-    <!-- NAME CARDS -->
-    <section class="rg" id="name-cards" aria-labelledby="h-nc">
-      <div class="kicker"><b>02</b>Name cards</div>
-      <h2 id="h-nc">What is a name card?</h2>
-      <p class="big">It's the box in the bottom corner of the screen. It tells people watching online who is speaking, which Bible passage is being read, or which song is being sung.</p>
+    <section class="rg" id="viewers" aria-labelledby="h-vw">
+      <div class="kicker"><b>1.2</b>What viewers see</div>
+      <h2 id="h-vw">Clear information at the right moment</h2>
+      <dl class="gloss">
+        <dt>Lower third</dt><dd>A graphic in the lower part of the screen that identifies a speaker, a reading or a song.</dd>
+        <dt>Ident</dt><dd>A short animated graphic that introduces the service or a section of it, then clears itself.</dd>
+        <dt>Stinger</dt><dd>A very short animated transition that covers the screen while the picture changes from one scene to another.</dd>
+      </dl>
       <figure class="shot">
-        <div class="frame"><img src="shots/o-christmas-lower-third.jpg" alt="A Christmas name card in the bottom-left corner saying 1st Lesson, Genesis 3:8-15, Bro Ernest Omoriege" width="1600" height="900" loading="lazy"></div>
-        <figcaption>A name card for the 1st Lesson.</figcaption>
+        <div class="frame"><img src="shots/o-christmas-lower-third.jpg" alt="A lower third in the bottom-left corner reading 1st Lesson, Genesis 3:8-15, Bro Ernest Omoriege" width="1600" height="900" loading="lazy"></div>
+        <figcaption>A lower third for a reading: the label, the passage and the reader's name.</figcaption>
       </figure>
-      <p>You don't have to type them. The Control Room makes them for you from the order of service. For the carol service there are 21 ready to go: everyone speaking, all eight lessons, the sermon and the songs.</p>
-      <p>TV people call these "lower thirds". In the Control Room they're called <b>cues</b>.</p>
-    </section>
-
-    <section class="rg" id="put-one-up" aria-labelledby="h-up">
-      <div class="kicker"><b>03</b>How to</div>
-      <h2 id="h-up">Put a name card on screen</h2>
-      <ol class="steps">
-        <li><b>Open Broadcast Graphics</b>Tap the purple button.</li>
-        <li><b>Tap a name in the list</b>It shows in the <b>Preview</b> box. Only you can see that.</li>
-        <li><b>Check it looks right</b>Right person? Right reading?</li>
-        <li><b>Tap Take live</b>Now it's on the stream. The <b>On air</b> box shows what everyone sees.</li>
-        <li><b>Tap Clear when they've finished</b>The name card goes away.</li>
-      </ol>
-      <figure class="shot">
-        <div class="frame"><img src="shots/d-sheet-preview.jpg" alt="Broadcast Graphics screen with the style, Preview, a name in the list, Take live, On air and Clear marked" width="1440" height="900" loading="lazy"></div>
-        <figcaption>A reading picked and showing in Preview. It isn't on the stream yet.</figcaption>
-      </figure>
-      <ol class="legend">
-        <li><span>1</span><div><b>Style</b>: which look is being used today.</div></li>
-        <li><span>2</span><div><b>Preview</b>: only you see this.</div></li>
-        <li><span>3</span><div><b>The list</b>: tap a name to preview it. The red <b>Take</b> on the right puts it straight on.</div></li>
-        <li><span>4</span><div><b>Take live</b>: puts it on the stream.</div></li>
-        <li><span>5</span><div><b>On air</b>: what everyone watching sees.</div></li>
-        <li><span>6</span><div><b>Clear</b>: takes the name card off.</div></li>
-      </ol>
-      <p><b>Tip:</b> put the name card up just after the person starts, leave it for about 10 seconds, then Clear it.</p>
-    </section>
-
-    <section class="rg" id="change" aria-labelledby="h-ch">
-      <div class="kicker"><b>04</b>How to</div>
-      <h2 id="h-ch">Change a name card</h2>
-      <p>Spelling wrong? Someone different reading? Tap the name, then open <b>Edit selected</b>.</p>
-      <figure class="shot">
-        <div class="frame"><img src="shots/d-editor-edit.jpg" alt="Edit selected with the text box, Left and Right, the style choice and Update on air marked" width="1440" height="900" loading="lazy"></div>
-        <figcaption>Changing a name card that is already on the stream.</figcaption>
-      </figure>
-      <ol class="legend">
-        <li><span>1</span><div><b>Type the change</b> in the boxes.</div></li>
-        <li><span>2</span><div><b>Left or Right</b>: which side of the screen it goes.</div></li>
-        <li><span>3</span><div><b>Style</b>: use a different look for just this one.</div></li>
-        <li><span>4</span><div><b>Update on air</b>: tap this to send your change. Until you tap it, nobody sees your typing.</div></li>
-      </ol>
-      <p><b>Need one that isn't in the list?</b> Tap <b>+ Speaker</b>, <b>+ Song</b>, <b>+ Reading</b>, <b>+ Performance</b> or <b>+ Announcement</b> at the top, then type it in.</p>
-      <p>Your changes are saved, so the other people on the desk see them too.</p>
-    </section>
-
-    <section class="rg" id="styles" aria-labelledby="h-st">
-      <div class="kicker"><b>05</b>Two styles</div>
-      <h2 id="h-st">Normal Sunday or Christmas</h2>
-      <p>Same words, different look. Drag the slider to compare.</p>
-      <div class="compare" style="--x:50%">
-        <img src="shots/o-christmas-lower-third.jpg" alt="Christmas style name card" loading="lazy">
-        <img class="top" src="shots/o-standard-lower-third.jpg" alt="Calvary Standard style name card" loading="lazy">
-        <div class="handle"></div>
-        <span class="lbl l">Calvary Standard</span><span class="lbl r">Christmas</span>
-        <input type="range" min="0" max="100" value="50" aria-label="Compare the two styles">
-      </div>
-      <ul class="plain" style="margin-top:20px">
-        <li><b>Calvary Standard</b>: black and cream, with the church logo. Used on normal Sundays.</li>
-        <li><b>Christmas at Calvary 2026</b>: bright colours. The pieces jump in one at a time, like stop-motion.</li>
+      <ul class="plain">
+        <li><b>Who is speaking.</b> Speakers, readers and the preacher are named as they begin.</li>
+        <li><b>What is being read.</b> Bible references appear with the reader's name, so viewers can turn to the passage.</li>
+        <li><b>What is being sung.</b> Song titles can be shown alongside the existing lyric slides.</li>
+        <li><b>Where we are in the service.</b> Idents mark the opening, each section and the close.</li>
       </ul>
-      <p>The Control Room picks the right style for the date. Today it's Christmas.</p>
     </section>
 
-    <!-- ANIMATIONS -->
-    <section class="rg" id="animations" aria-labelledby="h-an">
-      <div class="kicker"><b>06</b>Animations</div>
-      <h2 id="h-an">Four kinds of animation</h2>
-      <p class="big">TV people call these "idents". Each one fills the screen for a few seconds, then goes away by itself.</p>
+    <section class="rg" id="volunteers" aria-labelledby="h-vol">
+      <div class="kicker"><b>1.3</b>How it helps the team</div>
+      <h2 id="h-vol">Less typing, fewer surprises</h2>
+      <dl class="gloss">
+        <dt>Cue</dt><dd>A prepared item in a list that the operator can select. Each lower third and each ident is a cue.</dd>
+      </dl>
+      <ul class="plain">
+        <li><b>Prepared in advance.</b> Cues are created automatically from the order of service and the set list, so names and references are spelled as the leaders approved them.</li>
+        <li><b>Checked before broadcast.</b> Every cue can be previewed privately before it is put on screen.</li>
+        <li><b>Safe to correct.</b> A lower third that is already on screen can be edited, and nothing changes until the operator confirms the update.</li>
+        <li><b>Consistent design.</b> The design theme takes care of fonts, colours and animation. No design work is needed on the day.</li>
+        <li><b>One familiar recovery button.</b> The existing <b>Blank</b> button now also clears lower thirds and stops idents.</li>
+        <li><b>Works on a phone.</b> The graphics can be run from a phone, tablet or laptop, and changes are shared between them.</li>
+      </ul>
+    </section>
+
+    <section class="rg" id="capabilities" aria-labelledby="h-cap">
+      <div class="kicker"><b>1.4</b>The new capabilities</div>
+      <h2 id="h-cap">What the release includes</h2>
       <div class="grid">
-        <div class="card"><div class="n">10 SECONDS</div><h4>Opening</h4><p>Play it when the livestream starts.</p></div>
-        <div class="card"><div class="n">ABOUT 3 SECONDS</div><h4>Section title</h4><p>Play it before a reading, a carol, a presentation or the sermon. You can change the words.</p></div>
-        <div class="card"><div class="n">1 SECOND</div><h4>Wipe</h4><p>Hides a camera change by covering the screen for a split second. TV people call it a "stinger".</p></div>
-        <div class="card"><div class="n">5 SECONDS</div><h4>Closing</h4><p>Play it at the very end. It says "Merry Christmas from Calvary Hephzibah". You can change the words.</p></div>
+        <a class="card" href="#lower-thirds"><h4>Lower thirds</h4><p>For speakers, readings, songs, performances and announcements, positioned left or right.</p><span class="tag new">New</span></a>
+        <a class="card" href="#lower-thirds"><h4>Preloaded cues</h4><p>Built from the order of service and set list for the selected date.</p><span class="tag new">New</span></a>
+        <a class="card" href="#editing"><h4>Live editing</h4><p>Correct or add a lower third during the service, then update it on screen.</p><span class="tag new">New</span></a>
+        <a class="card" href="#themes"><h4>Design themes</h4><p>A library of versioned designs, chosen per service and, if needed, per graphic.</p><span class="tag new">New</span></a>
+        <a class="card" href="#play"><h4>Idents</h4><p>Opening, section and closing animations, with editable wording where it applies.</p><span class="tag new">New</span></a>
+        <a class="card" href="#transitions"><h4>Stingers</h4><p>A short transition, plus a matching file for OBS's own Stinger transition.</p><span class="tag new">New</span></a>
+        <a class="card" href="#play"><h4>Optional sound</h4><p>Ident sound effects, off unless selected, with a volume control.</p><span class="tag new">New</span></a>
+        <a class="card" href="#blank"><h4>Blank</h4><p>The existing Blank button now clears lower thirds and idents as well.</p><span class="tag ok">Improved</span></a>
       </div>
-      <p style="margin-top:18px">Anything already on the screen, like a name card or song words, stays there. The animation plays on top and then disappears.</p>
+    </section>
+
+    <section class="rg" id="themes" aria-labelledby="h-th">
+      <div class="kicker"><b>1.5</b>Design themes</div>
+      <h2 id="h-th">One system, different looks</h2>
+      <p>A design theme controls how every graphic looks and moves. The words come from the cues, so changing the theme never changes the content. Each service date has a main theme, and a single lower third can use a different one when needed.</p>
+      <div class="compare" style="--x:50%">
+        <img src="shots/o-christmas-lower-third.jpg" alt="The lower third in the Christmas at Calvary 2026 design" loading="lazy">
+        <img class="top" src="shots/o-standard-lower-third.jpg" alt="The same lower third in the Calvary Standard design" loading="lazy">
+        <div class="handle"></div>
+        <span class="lbl l">Calvary Standard</span><span class="lbl r">Christmas at Calvary 2026</span>
+        <input type="range" min="0" max="100" value="50" aria-label="Drag to compare Calvary Standard with Christmas at Calvary 2026">
+      </div>
+      <p class="src">The same cue, taken live in each design.</p>
+      <ul class="plain">
+        <li><b>Calvary Standard</b> is the default for ordinary Sundays: obsidian and bone with the Calvary logo, and a simple slide-in movement.</li>
+        <li><b>Christmas at Calvary 2026</b> uses the campaign colours and artwork. Each element arrives separately in a stepped, stop-motion style.</li>
+      </ul>
+      <p>Themes are versioned, so a published design does not change unexpectedly. Future seasons and events can be added as new themes without changing how the desk is operated.</p>
     </section>
 
     <section class="rg" id="watch" aria-labelledby="h-w">
       <div class="xmas">
         <span class="xm-eye">Christmas at Calvary 2026</span>
-        <h3 id="h-w">Watch them</h3>
-        <p>Press play. Turn your sound up to hear the sound effects.</p>
+        <h3 id="h-w">Watch the animations</h3>
+        <p>Recordings of the Christmas idents and stinger. The opening ident is the approved campaign animation. The others were recorded from the Control Room's own player and are provisional designs.</p>
         <div class="demos">
           <div class="demo">
-            <video controls playsinline preload="metadata" poster="demos/opening.jpg" width="1280" height="720"><source src="demos/opening.mp4" type="video/mp4"></video>
-            <div class="d-b"><h4>Opening</h4><p>For the start of the livestream.</p></div>
+            <video controls playsinline preload="metadata" poster="demos/opening.jpg" width="1280" height="720" aria-label="Opening ident"><source src="demos/opening.mp4" type="video/mp4"></video>
+            <div class="d-b"><h4>Opening ident <span class="tag ok">Approved</span></h4><p>10 seconds, for the start of the livestream.</p></div>
           </div>
           <div class="demo">
-            <video controls playsinline preload="metadata" poster="demos/section.jpg" width="1280" height="720"><source src="demos/section.mp4" type="video/mp4"></video>
-            <div class="d-b"><h4>Section title</h4><p>This one says "Carol · Joy to the World".</p></div>
+            <video controls playsinline preload="metadata" poster="demos/section.jpg" width="1280" height="720" aria-label="Section ident"><source src="demos/section.mp4" type="video/mp4"></video>
+            <div class="d-b"><h4>Section ident <span class="tag wait">Provisional</span></h4><p>2.6 seconds. The label and title are editable. Shown with example wording.</p></div>
           </div>
           <div class="demo">
-            <video controls playsinline preload="metadata" poster="demos/stinger.jpg" width="1280" height="720"><source src="demos/stinger.mp4" type="video/mp4"></video>
-            <div class="d-b"><h4>Wipe</h4><p>Watch the background change behind the stripes.</p></div>
+            <video controls playsinline preload="metadata" poster="demos/stinger.jpg" width="1280" height="720" aria-label="Transition stinger"><source src="demos/stinger.mp4" type="video/mp4"></video>
+            <div class="d-b"><h4>Stinger <span class="tag wait">Provisional</span></h4><p>1 second. The background change halfway through represents a scene change.</p></div>
           </div>
           <div class="demo">
-            <video controls playsinline preload="metadata" poster="demos/closing.jpg" width="1280" height="720"><source src="demos/closing.mp4" type="video/mp4"></video>
-            <div class="d-b"><h4>Closing</h4><p>For the very end.</p></div>
+            <video controls playsinline preload="metadata" poster="demos/closing.jpg" width="1280" height="720" aria-label="Closing ident"><source src="demos/closing.mp4" type="video/mp4"></video>
+            <div class="d-b"><h4>Closing ident <span class="tag wait">Provisional</span></h4><p>5 seconds, with an editable closing message.</p></div>
           </div>
         </div>
       </div>
-      <p class="src">The plain orange and blue backgrounds in these clips are just for showing. On the stream you'll see the church camera behind them.</p>
+      <p class="src">The plain backgrounds stand in for the camera picture. Calvary Standard has its own set of idents, which can be viewed on the <a href="../../graphics/idents.html?system=calvary-standard@1.0.0&amp;ident=opening">ident preview page</a>.</p>
+    </section>
+
+    <!-- ===================== PART TWO ===================== -->
+    <div class="part" id="part-2">
+      <div class="pn">Part two</div>
+      <h2>How to use it</h2>
+      <p>Step-by-step guidance for the media desk, with screenshots of the Control Room.</p>
+    </div>
+
+    <section class="rg" id="quick-start" aria-labelledby="h-qs">
+      <div class="kicker"><b>2.1</b>Quick start</div>
+      <h2 id="h-qs">The essentials</h2>
+      <div class="quick">
+        <ol class="steps">
+          <li><b>Open Broadcast Graphics</b>On the Control Room main screen, select the purple <b>Broadcast Graphics</b> button. <b>Done</b> returns you to the main screen.</li>
+          <li><b>Check the date and theme</b>The bar at the top shows the service date and its design theme. The badge beside it should read <b>Saved</b>.</li>
+          <li><b>Preview, then Take live</b>Select a cue to see it in <b>Preview</b>, which only you can see. <b>Take live</b> sends it to the screen and <b>Clear</b> removes it.</li>
+          <li><b>Play idents from the lower part of the sheet</b>Under <b>Idents &amp; transitions</b>, <b>Play</b> runs an ident once. It clears itself when it finishes.</li>
+          <li><b>If in doubt, Blank</b>The <b>Blank</b> button at the bottom clears everything on screen.</li>
+        </ol>
+      </div>
+      <figure class="shot">
+        <div class="frame"><img src="shots/d-console.jpg" alt="The Control Room main screen with the Broadcast Graphics and Blank buttons marked" width="1440" height="900" loading="lazy"></div>
+        <figcaption>The Control Room main screen. Select any screenshot to open it full size.</figcaption>
+      </figure>
+      <ol class="legend">
+        <li><span>1</span><div><b>Broadcast Graphics</b> opens the graphics tools.</div></li>
+        <li><span>2</span><div><b>Blank</b> clears everything on screen, including lower thirds and idents.</div></li>
+      </ol>
+    </section>
+
+    <section class="rg" id="lower-thirds" aria-labelledby="h-lt">
+      <div class="kicker"><b>2.2</b>Show a lower third</div>
+      <h2 id="h-lt">Preview, Take live, Clear</h2>
+      <p>The list <b>From the running order</b> contains a cue for each person, reading and song in the order of service for the selected date. Each cue has a type (Speaker, Song, Performance, Reading or Announcement), which sets the default label shown above the main line.</p>
+      <figure class="shot">
+        <div class="frame"><img src="shots/d-sheet-preview.jpg" alt="Broadcast Graphics sheet with the theme selector, Preview, a selected reading, Take live, On air and Clear marked" width="1440" height="900" loading="lazy"></div>
+        <figcaption>A reading selected and shown in Preview. Nothing has been sent to the screen yet.</figcaption>
+      </figure>
+      <ol class="legend">
+        <li><span>1</span><div><b>Date and theme</b> for this service.</div></li>
+        <li><span>2</span><div><b>Preview</b> shows the selected cue. It is visible only on this device.</div></li>
+        <li><span>3</span><div><b>A cue.</b> Select the text to preview it. The red <b>Take</b> button sends it straight to the screen.</div></li>
+        <li><span>4</span><div><b>Take live</b> sends the previewed cue to the screen.</div></li>
+        <li><span>5</span><div><b>On air</b> shows what the Control Room has sent to the overlay.</div></li>
+        <li><span>6</span><div><b>Clear</b> removes the lower third. Lyrics and other overlays are unaffected.</div></li>
+      </ol>
+      <div class="why"><b>On air is not the livestream.</b> The On air monitor shows what the Control Room has sent. It cannot confirm what OBS is broadcasting. The OBS operator should check the programme output.</div>
+      <figure class="shot">
+        <div class="frame"><img src="shots/d-sheet-onair.jpg" alt="The reading now on air, with the On air monitor, the outlined cue and Clear marked" width="1440" height="900" loading="lazy"></div>
+        <figcaption>After Take live, the cue is outlined in red and its button changes to Clear.</figcaption>
+      </figure>
+      <ol class="legend">
+        <li><span>1</span><div><b>On air</b> monitor, with a line describing the graphic beneath.</div></li>
+        <li><span>2</span><div>The <b>active cue</b>, outlined.</div></li>
+        <li><span>3</span><div><b>Clear</b>.</div></li>
+      </ol>
+      <p>A lower third is usually best shown for around eight to ten seconds after the person begins, then cleared.</p>
+    </section>
+
+    <section class="rg" id="editing" aria-labelledby="h-ed">
+      <div class="kicker"><b>2.3</b>Edit or add a lower third</div>
+      <h2 id="h-ed">Corrections without surprises</h2>
+      <p>Select a cue and open <b>Edit selected</b>. If the cue is on screen, the main button changes to <b>Update on air</b>, and your changes are not shown until you select it.</p>
+      <figure class="shot">
+        <div class="frame"><img src="shots/d-editor-edit.jpg" alt="Edit selected with the text fields, Left and Right, the theme override and Update on air marked" width="1440" height="900" loading="lazy"></div>
+        <figcaption>Editing a lower third that is currently on screen.</figcaption>
+      </figure>
+      <ol class="legend">
+        <li><span>1</span><div><b>Text fields:</b> main line, second line and the label above. Leave the label blank for the default, or enter <code>-</code> to hide it.</div></li>
+        <li><span>2</span><div><b>Left / Right</b> sets the side of the screen.</div></li>
+        <li><span>3</span><div><b>Design theme for this cue</b> overrides the service theme for this graphic only.</div></li>
+        <li><span>4</span><div><b>Update on air</b> applies the change. When the cue is not on screen, this button reads <b>Take live</b>.</div></li>
+      </ol>
+      <h3>Adding a cue that is not in the order of service</h3>
+      <figure class="shot">
+        <div class="frame"><img src="shots/d-new.jpg" alt="Buttons for adding a Speaker, Song, Performance, Reading or Announcement cue" width="1440" height="900" loading="lazy"></div>
+      </figure>
+      <ol class="legend">
+        <li><span>1</span><div>Select <b>+ Speaker</b>, <b>+ Song</b>, <b>+ Performance</b>, <b>+ Reading</b> or <b>+ Announcement</b>, then complete the fields under Edit selected.</div></li>
+      </ol>
+      <p>Long names are reduced in size to fit the screen, and an empty second line is hidden. <b>Duplicate</b> copies a cue, and <b>Hide from list</b> removes one you will not need. Edits are saved for that service date and shared with other devices.</p>
     </section>
 
     <section class="rg" id="play" aria-labelledby="h-pl">
-      <div class="kicker"><b>07</b>How to</div>
-      <h2 id="h-pl">Play an animation</h2>
-      <ol class="steps">
-        <li><b>Open Broadcast Graphics</b>Scroll down past the names to <b>Idents &amp; transitions</b>.</li>
-        <li><b>Find the one you want</b>The carols are near the bottom.</li>
-        <li><b>Check the words</b>For section titles, change the words in the boxes if you need to.</li>
-        <li><b>Tap Play</b>It plays once on the stream and then goes away by itself.</li>
-      </ol>
+      <div class="kicker"><b>2.4</b>Play an ident</div>
+      <h2 id="h-pl">Opening, section and closing</h2>
+      <p>Idents are listed under <b>Idents &amp; transitions</b>, below the lower-third cues. Section idents are created for each reading, presentation, the sermon and each song. Each has a label and a title that can be edited before playing.</p>
       <figure class="shot">
-        <div class="frame"><img src="shots/d-idents.jpg" alt="The animations list with Sound, the volume slider, the status, the Opening row, a word box, Preview and Play marked" width="1440" height="900" loading="lazy"></div>
-        <figcaption>The animations list.</figcaption>
+        <div class="frame"><img src="shots/d-idents.jpg" alt="The idents list with Sound, volume, status, the opening ident, a title field, Preview and Play marked" width="1440" height="900" loading="lazy"></div>
+        <figcaption>Idents &amp; transitions.</figcaption>
       </figure>
       <ol class="legend">
-        <li><span>1</span><div><b>Sound</b>: tick to turn sound on.</div></li>
-        <li><span>2</span><div><b>Volume</b>: slide left for quieter.</div></li>
-        <li><span>3</span><div><b>Status</b>: says Idle, or what's playing.</div></li>
-        <li><span>4</span><div><b>Opening</b>: the start-of-stream animation.</div></li>
-        <li><span>5</span><div><b>Words</b>: change what this one says.</div></li>
-        <li><span>6</span><div><b>Preview</b>: watch it in the small box first. Only you see it.</div></li>
-        <li><span>7</span><div><b>Play</b>: puts it on the stream.</div></li>
+        <li><span>1</span><div><b>Sound</b> is off by default. Tick it before playing if sound is wanted.</div></li>
+        <li><span>2</span><div><b>Volume</b> for ident sound effects.</div></li>
+        <li><span>3</span><div><b>Status</b> shows Idle or the ident that is playing.</div></li>
+        <li><span>4</span><div><b>Opening ident.</b></div></li>
+        <li><span>5</span><div><b>Editable wording</b> for a section ident.</div></li>
+        <li><span>6</span><div><b>Preview</b> plays it in the Preview monitor only.</div></li>
+        <li><span>7</span><div><b>Play</b> sends it to the screen once.</div></li>
       </ol>
-      <h3>While it's playing</h3>
       <figure class="shot">
-        <div class="frame"><img src="shots/d-idents-playing.jpg" alt="An animation playing, with the status, progress bar, Stop and Replay marked" width="1440" height="900" loading="lazy"></div>
+        <div class="frame"><img src="shots/d-idents-playing.jpg" alt="A section ident playing, with status, progress bar, Stop and Replay marked" width="1440" height="900" loading="lazy"></div>
+        <figcaption>While an ident plays.</figcaption>
       </figure>
       <ol class="legend">
-        <li><span>1</span><div><b>Status</b> says what's playing.</div></li>
-        <li><span>2</span><div>The <b>purple bar</b> fills up. When it's full, the animation is done.</div></li>
-        <li><span>3</span><div><b>Stop</b>: takes it off straight away.</div></li>
-        <li><span>4</span><div><b>Replay</b>: plays it again from the start.</div></li>
+        <li><span>1</span><div><b>Status</b> names the ident.</div></li>
+        <li><span>2</span><div><b>Progress bar</b>. The ident clears itself when it is full.</div></li>
+        <li><span>3</span><div><b>Stop</b> removes it immediately.</div></li>
+        <li><span>4</span><div><b>Replay</b> restarts it.</div></li>
       </ol>
-      <h3>Name cards stay put</h3>
+      <h3>What stays on screen</h3>
+      <p>An ident plays above everything else and does not remove it. A lower third or lyric slide that was showing beforehand is still there afterwards.</p>
       <div class="seq">
-        <figure><img src="shots/o-before-ident.jpg" alt="Name card on screen" loading="lazy"><figcaption>1. Name card is up</figcaption></figure>
-        <figure><img src="shots/o-during-ident.jpg" alt="Animation playing over the name card" loading="lazy"><figcaption>2. Animation plays</figcaption></figure>
-        <figure><img src="shots/o-after-ident.jpg" alt="Name card still on screen after the animation" loading="lazy"><figcaption>3. Name card is still there</figcaption></figure>
+        <figure><img src="shots/o-before-ident.jpg" alt="A lower third on screen" loading="lazy"><figcaption>Before: lower third on screen</figcaption></figure>
+        <figure><img src="shots/o-during-ident.jpg" alt="A section ident playing above the lower third" loading="lazy"><figcaption>During: section ident</figcaption></figure>
+        <figure><img src="shots/o-after-ident.jpg" alt="The lower third still on screen after the ident" loading="lazy"><figcaption>After: lower third remains</figcaption></figure>
       </div>
-    </section>
-
-    <section class="rg" id="sound" aria-labelledby="h-sd">
-      <div class="kicker"><b>08</b>Sound</div>
-      <h2 id="h-sd">Sound is off until you turn it on</h2>
-      <p>The animations have whooshes and pops. They only play if you tick <b>Sound</b> before you tap Play. Use the slider to make them quieter.</p>
-      <p>Not sure? Leave Sound off. The animations still look good without it.</p>
-    </section>
-
-    <section class="rg" id="blank" aria-labelledby="h-bl">
-      <div class="kicker"><b>09</b>The Blank button</div>
-      <h2 id="h-bl">Blank clears everything</h2>
-      <p class="big">If something is on the screen that shouldn't be, tap <b>Blank</b>.</p>
+      <h3 id="blank">Blank</h3>
       <div class="ba">
-        <div><h5>Before</h5>Blank cleared song words, Bible verses, name tags and the giving card.</div>
-        <div class="after"><h5>Now</h5>Blank also clears the new name cards and stops any animation.</div>
+        <div><h5>Previously</h5>Blank cleared lyrics, scripture, name tags and the corner card.</div>
+        <div class="after"><h5>Now</h5>Blank also clears lower thirds and stops any ident, on every device.</div>
       </div>
+    </section>
+
+    <section class="rg" id="sunday" aria-labelledby="h-su">
+      <div class="kicker"><b>2.5</b>A typical Sunday</div>
+      <h2 id="h-su">How the tools fit into a service</h2>
+      <p>An example running order. Adapt it to the service and agree it with the media lead beforehand.</p>
+      <ol class="timeline">
+        <li><b>Before the service</b>The OBS operator refreshes the overlay. The graphics operator opens Broadcast Graphics, checks the date, theme and Saved badge, and agrees with the rest of the desk who will operate graphics.</li>
+        <li><b>Stream begins</b>Play the opening ident.</li>
+        <li><b>Welcome and prayers</b>Take the lower third for each speaker as they begin, then clear it.</li>
+        <li><b>Worship</b>Lyrics run as normal from the set list. A song lower third or section ident can introduce a song.</li>
+        <li><b>Readings</b>Play the section ident for the reading, then take the reader's lower third.</li>
+        <li><b>Sermon</b>Take the preacher's lower third. The sermon title is available as a separate announcement cue.</li>
+        <li><b>Close</b>Play the closing ident at the end of the stream, then press Blank.</li>
+      </ol>
     </section>
 
     <section class="rg" id="phone" aria-labelledby="h-ph">
-      <div class="kicker"><b>10</b>On your phone</div>
-      <h2 id="h-ph">It works on a phone too</h2>
-      <p>Same buttons, stacked up. Two people can use it at once: if one person puts a name card up on a phone, the other person sees it on the laptop.</p>
+      <div class="kicker"><b>2.6</b>Using a phone</div>
+      <h2 id="h-ph">The same tools on a smaller screen</h2>
+      <p>On a phone the monitors sit at the top and the cues below, with Prev, Blank and Next fixed at the bottom.</p>
       <div class="phones">
-        <div><div class="phone"><img src="shots/m-console.jpg" alt="Phone: Control Room with Broadcast Graphics and Blank marked" width="780" height="1688" loading="lazy"></div><div class="phone-cap">1 Broadcast Graphics · 2 Blank</div></div>
-        <div><div class="phone"><img src="shots/m-sheet.jpg" alt="Phone: style, Preview and Take live marked" width="780" height="1688" loading="lazy"></div><div class="phone-cap">1 Style · 2 Preview · 3 Take live</div></div>
-        <div><div class="phone"><img src="shots/m-rundown.jpg" alt="Phone: a reading picked in the list" width="780" height="1688" loading="lazy"></div><div class="phone-cap">1 The name you picked</div></div>
-        <div><div class="phone"><img src="shots/m-idents.jpg" alt="Phone: Sound and a section title marked" width="780" height="1688" loading="lazy"></div><div class="phone-cap">1 Sound · 2 A section title</div></div>
+        <div><div class="phone"><img src="shots/m-console.jpg" alt="Phone: Control Room main screen with Broadcast Graphics and Blank marked" width="780" height="1688" loading="lazy"></div><div class="phone-cap">1 Broadcast Graphics · 2 Blank</div></div>
+        <div><div class="phone"><img src="shots/m-sheet.jpg" alt="Phone: theme, Preview and Take live marked" width="780" height="1688" loading="lazy"></div><div class="phone-cap">1 Theme · 2 Preview · 3 Take live</div></div>
+        <div><div class="phone"><img src="shots/m-rundown.jpg" alt="Phone: a selected reading in the cue list" width="780" height="1688" loading="lazy"></div><div class="phone-cap">1 Selected cue</div></div>
+        <div><div class="phone"><img src="shots/m-idents.jpg" alt="Phone: Sound and a section ident marked" width="780" height="1688" loading="lazy"></div><div class="phone-cap">1 Sound · 2 Section ident</div></div>
       </div>
     </section>
 
+    <!-- ===================== PART THREE ===================== -->
+    <div class="part" id="part-3">
+      <div class="pn">Part three</div>
+      <h2>Operational guidance</h2>
+      <p>OBS configuration, working as a team, troubleshooting, and the current status of each part of the release.</p>
+    </div>
+
     <section class="rg" id="obs" aria-labelledby="h-obs">
-      <div class="kicker"><b>11</b>For the OBS person</div>
-      <h2 id="h-obs">Two things to know</h2>
-      <h3>1. Refresh the overlay before the service</h3>
-      <p>In OBS, right-click the overlay, then <b>Properties</b>, then <b>Refresh cache of current page</b>. Otherwise OBS might show an old version.</p>
-      <h3>2. Playing a wipe doesn't change the camera</h3>
-      <p>The Control Room can't switch OBS scenes. If you tap Play on the wipe, you still need to switch the scene in OBS yourself, halfway through.</p>
-      <p>Or let OBS play the wipe when you switch scenes:</p>
-      <ol class="steps">
-        <li><b>Download the wipe file</b><a href="../../graphics/systems/christmas-2026/1.0.0/idents/stinger-obs.webm" download>Christmas wipe</a> or <a href="../../graphics/systems/calvary-standard/1.0.0/idents/stinger-obs.webm" download>normal Sunday wipe</a>.</li>
-        <li><b>In OBS, add a Stinger</b>Under Scene Transitions, tap <b>+</b> and pick <b>Stinger</b>.</li>
-        <li><b>Pick the file you downloaded</b>Put it in <b>Video File</b>.</li>
-        <li><b>Set the Transition Point</b>500 ms for Christmas, 400 ms for normal Sundays.</li>
-        <li><b>Test it before the service</b>We haven't tried this in the church's OBS yet.</li>
-      </ol>
-    </section>
-
-    <section class="rg" id="help" aria-labelledby="h-hp">
-      <div class="kicker"><b>12</b>Help</div>
-      <h2 id="h-hp">If something goes wrong</h2>
-      <p class="big">Wrong thing on screen? Tap <b>Blank</b>. Then tell the media lead.</p>
-      <details class="fix"><summary>I tapped Take live but it's not on the stream</summary><div class="fx"><p>If it's in the <b>On air</b> box, the Control Room has done its job. Ask the OBS person to refresh the overlay (see above).</p></div></details>
-      <details class="fix"><summary>The animation won't go away</summary><div class="fx"><p>Tap <b>Stop</b> on its row, or tap <b>Blank</b>.</p></div></details>
-      <details class="fix"><summary>I can't see the Broadcast Graphics button</summary><div class="fx"><p>Refresh the Control Room page. On a phone, close the tab and open it again.</p></div></details>
-      <details class="fix"><summary>It says "This device only"</summary><div class="fx"><p>Your changes are only saved on your device, so others won't see them. You can carry on. Tell the media lead afterwards.</p></div></details>
-      <details class="fix"><summary>There's no sound</summary><div class="fx"><p>Tick <b>Sound</b> before tapping Play. If there's still no sound, it might be OBS. Tell the OBS person.</p></div></details>
-      <details class="fix"><summary>I can't find a carol</summary><div class="fx"><p>The carols are at the bottom of the animations list, just above Closing.</p></div></details>
-      <details class="fix"><summary>For the media lead: turn the new graphics off completely</summary><div class="fx"><p>Add <code>&amp;graphics=off</code> to the end of the overlay address in OBS and refresh. Song words, verses and name tags keep working.</p></div></details>
-      <div class="why" style="margin-top:22px"><b>Still being tested:</b> the animations and their sound haven't been tried in the church's OBS yet. Have a go before the service starts.</div>
-    </section>
-
-    <section class="rg" id="later" aria-labelledby="h-lt">
-      <div class="kicker"><b>13</b>Coming later</div>
-      <h2 id="h-lt">Not ready yet</h2>
-      <p>These aren't built. They're ideas for later.</p>
+      <div class="kicker"><b>3.1</b>OBS set-up</div>
+      <h2 id="h-obs">How the graphics reach the broadcast</h2>
+      <p>OBS already loads the Control Room overlay as a Browser Source. Lower thirds and idents are drawn on that overlay, so no new source or scene is required.</p>
       <ul class="plain">
-        <li>Final designs for the animations (some are still drafts).</li>
-        <li>New styles for Easter and other special services.</li>
-        <li>Carols listed in the right order with everything else.</li>
-        <li>One tap to play the wipe and switch the camera in OBS.</li>
+        <li><b>Refresh after updates.</b> OBS keeps a cached copy of the overlay. After a Control Room update, right-click the overlay source, choose <b>Properties</b>, then <b>Refresh cache of current page</b>.</li>
+        <li><b>Sound.</b> Ident sound reaches the broadcast only if OBS passes the Browser Source's audio through. Check that the overlay source appears in the audio mixer, and test at a low level.</li>
+        <li><b>No remote control.</b> The Control Room does not control OBS. It cannot switch scenes, start the stream or trigger an OBS transition.</li>
       </ul>
+    </section>
+
+    <section class="rg" id="transitions" aria-labelledby="h-tr">
+      <div class="kicker"><b>3.2</b>Scene transitions</div>
+      <h2 id="h-tr">Use OBS's own Stinger transition</h2>
+      <p>For moving between scenes, the recommended method is OBS's native Stinger transition. OBS then plays the animation and switches scene at exactly the right moment.</p>
+      <ol class="steps">
+        <li><b>Download the stinger file</b><a href="../../graphics/systems/christmas-2026/1.0.0/idents/stinger-obs.webm" download>Christmas at Calvary 2026</a> (1 second, with sound) or <a href="../../graphics/systems/calvary-standard/1.0.0/idents/stinger-obs.webm" download>Calvary Standard</a> (0.8 seconds, silent). Both have a transparent background.</li>
+        <li><b>Add a Stinger transition</b>In OBS, under <b>Scene Transitions</b>, select <b>+</b>, then <b>Stinger</b>.</li>
+        <li><b>Select the file</b>Set <b>Video File</b> to the downloaded file.</li>
+        <li><b>Set the transition point</b>Transition Point Type: Time. Transition Point: <b>500 ms</b> for Christmas, <b>400 ms</b> for Calvary Standard.</li>
+        <li><b>Test in Studio Mode</b>Check the timing and audio before using it in a service.</li>
+      </ol>
+      <p>The stinger in the Control Room's ident list plays over the current picture only. It is useful for effect, but it does not switch scenes.</p>
+    </section>
+
+    <section class="rg" id="operators" aria-labelledby="h-op">
+      <div class="kicker"><b>3.3</b>More than one operator</div>
+      <h2 id="h-op">Shared screens, shared responsibility</h2>
+      <p>Several devices can have the Control Room open at once. They stay in step: a lower third taken on one device appears as on air on the others, edits are saved for everyone, and an ident played on one device shows as playing on the rest.</p>
+      <ul class="plain">
+        <li><b>Agree who operates graphics.</b> The Control Room does not lock controls to one person. If two people act at the same time, the most recent action is the one shown.</li>
+        <li><b>Watch the Saved badge.</b> If it reads <b>This device only</b>, edits are not being shared. Graphics still go on screen, but other devices will not see your wording changes.</li>
+        <li><b>Refreshing is safe.</b> If the overlay reloads, it restores the current lower third. It does not replay an ident that had already started. The overlay also re-checks the current state every 30 seconds.</li>
+      </ul>
+    </section>
+
+    <section class="rg" id="troubleshooting" aria-labelledby="h-ts">
+      <div class="kicker"><b>3.4</b>Troubleshooting</div>
+      <h2 id="h-ts">Common problems</h2>
+      <p class="big">If anything unexpected appears on screen, press <b>Blank</b>, then investigate.</p>
+      <details class="fix"><summary>A cue shows in On air but not on the broadcast</summary><div class="fx"><p>The Control Room has sent it. Refresh the overlay's cache in OBS and check the overlay source is visible in the current scene.</p></div></details>
+      <details class="fix"><summary>An ident will not clear</summary><div class="fx"><p>Select <b>Stop</b> on its row, or press <b>Blank</b>.</p></div></details>
+      <details class="fix"><summary>The Broadcast Graphics button is missing or the sheet looks out of date</summary><div class="fx"><p>Reload the Control Room page. On a phone, close the tab and open it again.</p></div></details>
+      <details class="fix"><summary>The badge reads "This device only"</summary><div class="fx"><p>Edits are being stored on this device only. Continue the service and report it to the media lead afterwards.</p></div></details>
+      <details class="fix"><summary>No sound from idents</summary><div class="fx"><p>Tick <b>Sound</b> before playing and check the volume. If there is still no sound, check the overlay source in the OBS audio mixer.</p></div></details>
+      <details class="fix"><summary>A song's section ident is hard to find</summary><div class="fx"><p>Song section idents are listed at the end, after the sermon and before the closing ident.</p></div></details>
+      <details class="fix"><summary>The order of service has changed</summary><div class="fx"><p>Once the order of service or set list has been updated, reload the Control Room so the cues are rebuilt. Use the + buttons for anything that needs adding immediately.</p></div></details>
+      <details class="fix"><summary>Switching the graphics layer off entirely</summary><div class="fx"><p>Add <code>&amp;graphics=off</code> to the end of the overlay address in the OBS Browser Source and refresh. Lower thirds and idents stop. Lyrics, scripture, name tags and the giving card continue to work. Remove it to restore graphics.</p></div></details>
+    </section>
+
+    <section class="rg" id="status" aria-labelledby="h-st">
+      <div class="kicker"><b>3.5</b>Status and known limitations</div>
+      <h2 id="h-st">Where each part stands</h2>
+      <div class="status">
+        <div>
+          <h4><i style="background:var(--green)"></i>Implemented</h4>
+          <ul>
+            <li>Lower thirds and preloaded cues</li>
+            <li>Preview, Take live, Update on air, Clear</li>
+            <li>Live editing and new cues</li>
+            <li>Theme library with per-cue override</li>
+            <li>Ident playback, Stop, Replay and optional sound</li>
+            <li>Blank clearing graphics and idents</li>
+            <li>Shared state across devices</li>
+          </ul>
+        </div>
+        <div>
+          <h4><i style="background:var(--amber)"></i>Design status</h4>
+          <ul>
+            <li><b>Approved:</b> Christmas opening ident</li>
+            <li><b>Provisional:</b> Christmas lower thirds, section ident, stinger and closing ident</li>
+            <li><b>Provisional:</b> all Calvary Standard designs, including its idents</li>
+          </ul>
+        </div>
+        <div>
+          <h4><i style="background:var(--red)"></i>Awaiting live verification</h4>
+          <ul>
+            <li>Graphics and idents in the OBS programme output</li>
+            <li>Ident sound through OBS</li>
+            <li>The stinger files in OBS's native Stinger transition</li>
+            <li>Idents across several devices on the church network</li>
+          </ul>
+        </div>
+      </div>
+      <h3>Known limitations</h3>
+      <ul class="plain">
+        <li>The Control Room cannot switch OBS scenes.</li>
+        <li>The On air monitor reflects what the Control Room has sent, not the broadcast itself.</li>
+        <li>There is no operator lock. The most recent action from any device takes effect.</li>
+        <li>Song section idents appear at the end of the ident list rather than in service order.</li>
+      </ul>
+    </section>
+
+    <section class="rg" id="future" aria-labelledby="h-fu">
+      <div class="kicker"><b>3.6</b>Future developments</div>
+      <h2 id="h-fu">Under consideration</h2>
+      <p>None of the following has been built.</p>
+      <div class="grid">
+        <div class="card"><h4>Design sign-off</h4><p>Final approval or revision of the provisional designs.</p><span class="tag plan">Not built</span></div>
+        <div class="card"><h4>Further themes</h4><p>Designs for Easter, the church anniversary and other events.</p><span class="tag plan">Not built</span></div>
+        <div class="card"><h4>Service-order idents</h4><p>Song section idents placed where the songs fall in the service.</p><span class="tag plan">Not built</span></div>
+        <div class="card"><h4>OBS integration</h4><p>An optional connection so the desk can switch scenes and run a stinger together.</p><span class="tag plan">Not built</span></div>
+        <div class="card"><h4>Full-screen graphics</h4><p>Title and information cards that fill the screen.</p><span class="tag plan">Not built</span></div>
+        <div class="card"><h4>Theme editor</h4><p>Creating and adjusting design themes within the Control Room.</p><span class="tag plan">Not built</span></div>
+      </div>
     </section>
 
     <footer class="rg-foot">
       <div class="thanks">Thank you for serving on the media team.</div>
+      <p>Questions or suggestions are welcome. Please pass them to the media lead.</p>
       <div class="btns">
-        <a class="btn" href="../../graphics/idents.html?system=christmas-2026@1.0.0&amp;ident=opening">Try the animations</a>
+        <a class="btn" href="../../graphics/idents.html?system=christmas-2026@1.0.0&amp;ident=opening">Open the ident preview page</a>
+        <a class="btn ghost" href="../">All releases</a>
         <a class="btn ghost" href="../../whats-new.html">What's New</a>
       </div>
-      <p class="src" style="margin-top:22px">December 2026 update · Release 2026.12. The screenshots come from a practice copy of the Control Room, so nothing went on the real livestream.</p>
+      <p class="src" style="margin-top:22px">Release 2026.12 · Graphics engine 1.1.0. Screenshots and recordings were captured from a practice copy of the Control Room, so nothing was sent to the live broadcast.</p>
     </footer>
   </main>
 </div>

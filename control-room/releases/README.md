@@ -22,7 +22,8 @@ releases/
 - **Document only what is built.** Anything planned goes in "What's next" with the `Not built yet` tag. Anything not yet tried for real gets a one-line "Still being tested" note.
 - **Genuine screenshots only.** Capture from the real Control Room. Use a test copy (simulated database) so nothing goes on the live broadcast. Never use mock-ups or AI images of the interface. Say in the caption where a capture came from.
 - **Annotations** are numbered yellow circles on the image, with a matching `<ol class="legend">` underneath.
-- **Write for a 12-year-old.** Short sentences, everyday words, explain any TV word the first time ("lower third" means name card). Say what the feature is, then how to use it. No filler, no em dashes.
+- **Plain, professional UK English** for adults with no technical background. Define each broadcast term on first use (lower third, ident, stinger, cue). No marketing language, no filler, no em dashes, nothing date-dependent such as "today".
+- **Three parts:** What's new (purpose, benefits, visuals), How to use it (walkthroughs), Operational guidance (OBS, teamwork, troubleshooting, status, future).
 - Keep the honest bits short: one line on anything not yet tested, and "Coming later" for anything not built.
 - **Official logo** `assets/calvary-logo-roundel.png`, unchanged.
 - Campaign styling is opt-in (for example `.xmas`). Don't change the shared tokens for one release.
