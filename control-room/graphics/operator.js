@@ -15,6 +15,7 @@
 // ============================================================
 import * as E from './engine.js';
 import { IdentPlayer, identsOf, findIdent, deriveSectionCues } from './idents.js';
+import { TextStage, resolveText, textOptions, fitLyric, loadTreatmentFonts } from './textstage.js';
 
 const BASE = new URL('./', import.meta.url).href;
 const LS_KEY = (date) => 'cr-gfx-production-' + date;
@@ -94,6 +95,17 @@ textarea.gx-input{min-height:84px;resize:vertical}
 .gx-id-btns button.play{background:var(--red);border-color:var(--red);color:#fff}
 .gx-id-btns button.stop{background:#fff;color:#000}
 .gx-appr{font-size:10px;color:#fde68a}
+.gx-tx-note{font-size:12.5px;color:var(--text-muted);margin:0 0 10px}
+.gx-tx-note code{font-size:12px}
+.gx-tx-row{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+.gx-tx-row label{min-width:80px;font-size:13px;font-weight:700}
+.gx-tx-row .gx-select{flex:1 1 180px}
+.gx-tx-song{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;margin-bottom:6px;background:var(--bg);flex-wrap:wrap}
+.gx-tx-song b{flex:1 1 140px;font-size:13.5px}
+.gx-tx-song .gx-select{flex:0 1 190px}
+.gx-tx-song button{padding:7px 11px;border-radius:100px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.gx-tx-warn{font-size:12.5px;padding:6px 10px;border-radius:8px;background:rgba(245,184,61,.12);color:#fcd58a;margin:4px 0}
+.gx-tx-ok{font-size:12.5px;color:#6ee7a0}
 .gx-empty{padding:14px;border:1px dashed var(--border-strong);border-radius:12px;color:var(--text-muted);font-size:13px;text-align:center}
 /* Wide screens: monitors + Take/Clear stay pinned beside the rundown.
    Phones: everything scrolls (each rundown row has its own Take button). */
@@ -122,7 +134,7 @@ const SHEET_HTML = `
             <span class="gx-store" id="gx-store">…</span>
           </div>
           <div class="gx-mons">
-            <div class="gx-mon" id="gx-mon-prev"><span class="gx-mon-tag">Preview</span><div class="gx-frame"><div class="bg-layer"></div><div class="ident-layer"></div></div></div>
+            <div class="gx-mon" id="gx-mon-prev"><span class="gx-mon-tag">Preview</span><div class="gx-frame"><div class="ts-layer" style="position:absolute;inset:0"></div><div class="bg-layer"></div><div class="ident-layer"></div></div></div>
             <div class="gx-mon program" id="gx-mon-prog"><span class="gx-mon-tag">On air</span><div class="gx-frame"><div class="bg-layer"></div><div class="ident-layer"></div></div></div>
           </div>
           <div class="gx-onair" id="gx-onair">Nothing on air</div>
@@ -150,6 +162,15 @@ const SHEET_HTML = `
             <div class="gx-id-prog"><div id="gx-id-prog"></div></div>
             <div id="gx-id-list"></div>
           </div>
+          <div class="gx-idents" id="gx-text">
+            <div class="gx-group-h">Lyrics &amp; scripture</div>
+            <p class="gx-tx-note">Style used by the new text renderer (OBS sources loading the overlay with <code>?text=engine</code>). The original renderer ignores these settings.</p>
+            <div class="gx-tx-row"><label for="gx-tx-lyric">Lyrics</label><select class="gx-select" id="gx-tx-lyric"></select></div>
+            <div class="gx-tx-row"><label for="gx-tx-verse">Scripture</label><select class="gx-select" id="gx-tx-verse"></select></div>
+            <div id="gx-tx-songs"></div>
+            <div class="gx-tx-row"><button class="gx-btn" id="gx-tx-check" type="button">Check text fit</button><span id="gx-tx-sum"></span></div>
+            <div id="gx-tx-fit"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -173,6 +194,7 @@ export async function mountGraphics(bridge) {
   await lib.loadFromDb(client);
 
   const prevLayer = new E.Layer($('gx-mon-prev').querySelector('.bg-layer'), lib);
+  let prevText = null;   // text-treatment preview (lyrics & scripture)
   const progLayer = new E.Layer($('gx-mon-prog').querySelector('.bg-layer'), lib);
   const prevIdent = new IdentPlayer($('gx-mon-prev').querySelector('.ident-layer'), lib);
   const progIdent = new IdentPlayer($('gx-mon-prog').querySelector('.ident-layer'), lib);
@@ -289,6 +311,7 @@ export async function mountGraphics(bridge) {
     list = E.applyProduction(derived, production);
     renderRundown();
     renderIdents();
+    renderText();
   }
 
   const GROUPS = [
@@ -358,6 +381,7 @@ export async function mountGraphics(bridge) {
   }
 
   function renderPreview() {
+    if (prevText) prevText.clear();
     if (!draft) { prevLayer.clear({ animate: false }); return; }
     prevLayer.show({ ...draft, fields: { ...draft.fields }, position: posFor(draft), system: keyFor(draft) });
   }
@@ -647,6 +671,74 @@ export async function mountGraphics(bridge) {
     renderIdents();
   }
 
+
+  // ---- Lyrics & scripture (text treatments) ---------------------------------
+  prevText = new TextStage($('gx-mon-prev').querySelector('.ts-layer'));
+  const songKey = (t) => 'song:' + E.slug(t || '');
+  const txOverride = (k) => (production && production.overrides && production.overrides[k] && production.overrides[k].treatment) || '';
+  function textStyle(mode, payload) {
+    if (!production) return null;
+    const sys = production.system || lib.defaultKey();
+    let tr = mode === 'verse' ? txOverride('text:scripture') : (txOverride(songKey(payload && payload.song_title)) || txOverride('text:lyric'));
+    const r = resolveText(lib, sys, tr || undefined);
+    return r ? { system: r.key, treatment: r.id } : null;
+  }
+  function renderText() {
+    if (!production) return;
+    const opts = textOptions(lib, production.system || lib.defaultKey());
+    const def = resolveText(lib, production.system || lib.defaultKey());
+    const o = (cur, label) => `<option value="">${esc(label)}</option>` + opts.map(x => `<option value="${esc(x.id)}" ${cur === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
+    const defName = def ? ((opts.find(x => x.id === def.id) || {}).name || def.id) : 'none';
+    $('gx-tx-lyric').innerHTML = o(txOverride('text:lyric'), 'Theme default (' + defName + ')');
+    $('gx-tx-verse').innerHTML = o(txOverride('text:scripture'), 'Theme default (' + defName + ')');
+    const songs = (bridge.planItems() || []).filter(i => i.kind === 'song');
+    $('gx-tx-songs').innerHTML = songs.length ? songs.map(i => `<div class="gx-tx-song" data-song="${esc(i.title)}"><b>${esc(i.title)}</b><select class="gx-select" data-k="${esc(songKey(i.title))}" aria-label="Style for ${esc(i.title)}">${o(txOverride(songKey(i.title)), 'As lyrics setting')}</select><button type="button" data-act="tx-prev">Preview</button></div>`).join('') : '';
+  }
+  async function previewText(mode, payload) {
+    const st = textStyle(mode, payload); if (!st) return;
+    const r = resolveText(lib, st.system, st.treatment);
+    await loadTreatmentFonts(r.treatment);
+    prevLayer.clear({ animate: false });
+    prevText.treatment = null;
+    prevText.show(mode, { ...payload, text: st }, r.treatment, { instant: true });
+  }
+  const setTx = (k, v) => {
+    if (v) production.overrides[k] = { treatment: v }; else delete production.overrides[k];
+    scheduleSave(); renderText(); $('gx-tx-fit').innerHTML = ''; $('gx-tx-sum').textContent = '';
+  };
+  $('gx-tx-lyric').addEventListener('change', e => setTx('text:lyric', e.target.value));
+  $('gx-tx-verse').addEventListener('change', e => setTx('text:scripture', e.target.value));
+  $('gx-tx-songs').addEventListener('change', e => { const k = e.target.dataset.k; if (k) setTx(k, e.target.value); });
+  $('gx-tx-songs').addEventListener('click', e => {
+    const b = e.target.closest('button[data-act="tx-prev"]'); if (!b) return;
+    const title = b.closest('.gx-tx-song').dataset.song;
+    const item = (bridge.planItems() || []).find(i => i.title === title); const sl = item && (item.slides || [])[0];
+    if (sl) previewText('lyric', { song_title: title, line1: sl.line1 || '', line2: sl.line2 || '' });
+  });
+  // Fit check: every slide of every song and passage in today's plan.
+  $('gx-tx-check').addEventListener('click', async () => {
+    const items = bridge.planItems() || []; const warn = []; let n = 0;
+    const probe = doc.createElement('div'); probe.style.cssText = 'position:fixed;left:-30000px;top:0;width:1920px;height:1080px;visibility:hidden';
+    doc.body.appendChild(probe); const ps = new TextStage(probe);
+    for (const it of items) {
+      const mode = it.kind === 'scripture' ? 'verse' : 'lyric';
+      for (const [j, sl] of (it.slides || []).entries()) {
+        const payload = mode === 'lyric' ? { song_title: it.title, line1: sl.line1 || '', line2: sl.line2 || '' } : { reference: sl.reference || it.title, version: sl.version, verses: sl.verses || [], text: (sl.verses || []).map(v => v.text).join(' ') };
+        const st = textStyle(mode, payload); if (!st) continue;
+        const r = resolveText(lib, st.system, st.treatment); await loadTreatmentFonts(r.treatment);
+        const g = mode === 'verse' ? r.treatment.scripture : r.treatment.lyric;
+        ps.treatment = null; const info = ps.show(mode, payload, r.treatment, { instant: true }) || {}; n++;
+        const floor = g.type.min + 2;
+        if (info.overflow) warn.push(`${esc(it.title)}, slide ${j + 1}: does not fit. Split this slide.`);
+        else if (info.px <= floor) warn.push(`${esc(it.title)}, slide ${j + 1}: at the smallest size (${info.px}px). Consider splitting.`);
+        else if (info.broke) warn.push(`${esc(it.title)}, slide ${j + 1}: a long line will be split across two lines.`);
+      }
+    }
+    probe.remove();
+    $('gx-tx-sum').innerHTML = warn.length ? `${n} slides checked` : `<span class="gx-tx-ok">${n} slides checked, all fit</span>`;
+    $('gx-tx-fit').innerHTML = warn.map(w => `<div class="gx-tx-warn">${w}</div>`).join('');
+  });
+
   // ---- date / plan changes from the console
   function refresh() {
     const d = bridge.date();
@@ -661,6 +753,7 @@ export async function mountGraphics(bridge) {
 
   return {
     sync: applyLive,
+    textStyle,
     syncIdent: (state) => {
       if (!state) return;
       const first = identFirst; identFirst = false;

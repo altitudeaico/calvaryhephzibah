@@ -1,0 +1,903 @@
+{
+ "schema": "calvary.design-system/1",
+ "id": "calvary-standard",
+ "version": "1.1.0",
+ "name": "Calvary Standard",
+ "kind": "standard",
+ "status": "provisional",
+ "description": "Default Calvary Hephzibah broadcast look. Bone on obsidian, clean motion. Provisional.",
+ "fonts": [
+  "https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@600;700;800&display=swap",
+  "https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap"
+ ],
+ "palette": {
+  "plate": "#0B0B0E",
+  "title": "#F5F0E8",
+  "sub": "#F5F0E8",
+  "accent": "#F5F0E8",
+  "badge": "#C9C2B6"
+ },
+ "typography": {
+  "title": {
+   "family": "Anton",
+   "weight": 400,
+   "size": 56,
+   "case": "upper",
+   "tracking": 0.01
+  },
+  "sub": {
+   "family": "Inter Tight",
+   "weight": 600,
+   "size": 28,
+   "case": "none",
+   "tracking": 0.01
+  },
+  "badge": {
+   "family": "Inter Tight",
+   "weight": 800,
+   "size": 17,
+   "case": "upper",
+   "tracking": 0.28
+  }
+ },
+ "layout": {
+  "treatment": "bar",
+  "defaultPosition": "left",
+  "logo": true,
+  "plateOpacity": 0.92,
+  "maxWidth": 1200,
+  "bottom": 80
+ },
+ "motion": {
+  "style": "clean",
+  "inMs": 450,
+  "outMs": 320
+ },
+ "assets": {
+  "logo": "../../../../../assets/calvary-logo-roundel.png",
+  "stingerObs": "../1.0.0/idents/stinger-obs.webm"
+ },
+ "idents": [
+  {
+   "id": "opening",
+   "kind": "opening",
+   "label": "Opening ident",
+   "duration": 6000,
+   "renderer": "timeline",
+   "fps": 60,
+   "boil": 0,
+   "status": "provisional",
+   "fields": {
+    "title": {
+     "label": "Title",
+     "default": "Calvary Hephzibah"
+    },
+    "sub": {
+     "label": "Line",
+     "default": "Full Gospel Church \u00b7 Manchester"
+    }
+   },
+   "layers": [
+    {
+     "type": "rect",
+     "fill": "#0B0B0E",
+     "x": 0,
+     "y": 0,
+     "w": 1920,
+     "h": 1080,
+     "keys": [
+      {
+       "t": 0,
+       "o": 0
+      },
+      {
+       "t": 400,
+       "o": 1
+      },
+      {
+       "t": 5500,
+       "o": 1
+      },
+      {
+       "t": 6000,
+       "o": 0
+      }
+     ],
+     "z": 0
+    },
+    {
+     "type": "image",
+     "asset": "logo",
+     "x": 810,
+     "y": 230,
+     "w": 300,
+     "keys": [
+      {
+       "t": 0,
+       "o": 0,
+       "s": 0.85
+      },
+      {
+       "t": 500,
+       "o": 0,
+       "s": 0.85
+      },
+      {
+       "t": 1300,
+       "o": 1,
+       "s": 1
+      },
+      {
+       "t": 5300,
+       "o": 1
+      },
+      {
+       "t": 5800,
+       "o": 0
+      }
+     ],
+     "z": 1
+    },
+    {
+     "type": "text",
+     "text": "{title}",
+     "font": "title",
+     "size": 120,
+     "case": "upper",
+     "color": "#F5F0E8",
+     "x": 0,
+     "y": 600,
+     "w": 1920,
+     "align": "center",
+     "keys": [
+      {
+       "t": 0,
+       "o": 0,
+       "y": 30
+      },
+      {
+       "t": 1200,
+       "o": 0,
+       "y": 30
+      },
+      {
+       "t": 1900,
+       "o": 1,
+       "y": 0
+      },
+      {
+       "t": 5300,
+       "o": 1
+      },
+      {
+       "t": 5800,
+       "o": 0
+      }
+     ],
+     "z": 1
+    },
+    {
+     "type": "text",
+     "text": "{sub}",
+     "font": "sub",
+     "size": 40,
+     "color": "#F5F0E8",
+     "x": 0,
+     "y": 760,
+     "w": 1920,
+     "align": "center",
+     "keys": [
+      {
+       "t": 0,
+       "o": 0
+      },
+      {
+       "t": 1900,
+       "o": 0
+      },
+      {
+       "t": 2500,
+       "o": 0.85
+      },
+      {
+       "t": 5300,
+       "o": 0.85
+      },
+      {
+       "t": 5800,
+       "o": 0
+      }
+     ],
+     "z": 1
+    }
+   ]
+  },
+  {
+   "id": "section",
+   "kind": "section",
+   "label": "Section ident",
+   "duration": 2400,
+   "renderer": "timeline",
+   "fps": 60,
+   "boil": 0,
+   "status": "provisional",
+   "fields": {
+    "eyebrow": {
+     "label": "Label",
+     "default": "Reading"
+    },
+    "title": {
+     "label": "Title",
+     "default": "Luke 2:1-20"
+    }
+   },
+   "layers": [
+    {
+     "type": "rect",
+     "fill": "#0B0B0E",
+     "x": 0,
+     "y": 380,
+     "w": 1920,
+     "h": 320,
+     "origin": "left center",
+     "keys": [
+      {
+       "t": 0,
+       "sx": 0,
+       "o": 0.94
+      },
+      {
+       "t": 350,
+       "sx": 1
+      },
+      {
+       "t": 2000,
+       "sx": 1
+      },
+      {
+       "t": 2350,
+       "sx": 0,
+       "ease": "in"
+      }
+     ],
+     "z": 1
+    },
+    {
+     "type": "rect",
+     "fill": "#C41E2A",
+     "x": 160,
+     "y": 430,
+     "w": 8,
+     "h": 220,
+     "keys": [
+      {
+       "t": 0,
+       "o": 0
+      },
+      {
+       "t": 300,
+       "o": 0
+      },
+      {
+       "t": 450,
+       "o": 1
+      },
+      {
+       "t": 2000,
+       "o": 1
+      },
+      {
+       "t": 2150,
+       "o": 0
+      }
+     ],
+     "z": 2
+    },
+    {
+     "type": "text",
+     "text": "{eyebrow}",
+     "font": "badge",
+     "size": 30,
+     "tracking": 0.32,
+     "case": "upper",
+     "color": "#F04452",
+     "x": 200,
+     "y": 455,
+     "keys": [
+      {
+       "t": 0,
+       "o": 0,
+       "x": -30
+      },
+      {
+       "t": 350,
+       "o": 0,
+       "x": -30
+      },
+      {
+       "t": 650,
+       "o": 1,
+       "x": 0
+      },
+      {
+       "t": 1950,
+       "o": 1
+      },
+      {
+       "t": 2150,
+       "o": 0
+      }
+     ],
+     "z": 3
+    },
+    {
+     "type": "text",
+     "text": "{title}",
+     "font": "title",
+     "size": 120,
+     "case": "upper",
+     "color": "#F5F0E8",
+     "x": 200,
+     "y": 505,
+     "maxWidth": 1550,
+     "fit": true,
+     "keys": [
+      {
+       "t": 0,
+       "o": 0,
+       "x": -40
+      },
+      {
+       "t": 450,
+       "o": 0,
+       "x": -40
+      },
+      {
+       "t": 800,
+       "o": 1,
+       "x": 0
+      },
+      {
+       "t": 1950,
+       "o": 1
+      },
+      {
+       "t": 2150,
+       "o": 0
+      }
+     ],
+     "z": 3
+    },
+    {
+     "type": "image",
+     "asset": "logo",
+     "x": 1640,
+     "y": 450,
+     "w": 180,
+     "keys": [
+      {
+       "t": 0,
+       "o": 0
+      },
+      {
+       "t": 500,
+       "o": 0
+      },
+      {
+       "t": 800,
+       "o": 1
+      },
+      {
+       "t": 1950,
+       "o": 1
+      },
+      {
+       "t": 2150,
+       "o": 0
+      }
+     ],
+     "z": 3
+    }
+   ]
+  },
+  {
+   "id": "stinger",
+   "kind": "stinger",
+   "label": "Transition stinger",
+   "duration": 800,
+   "cut": 400,
+   "renderer": "timeline",
+   "fps": 60,
+   "boil": 0,
+   "status": "provisional",
+   "layers": [
+    {
+     "type": "rect",
+     "fill": "#C41E2A",
+     "x": 0,
+     "y": 0,
+     "w": 1920,
+     "h": 1080,
+     "keys": [
+      {
+       "t": 0,
+       "x": 1920
+      },
+      {
+       "t": 300,
+       "x": -40,
+       "ease": "out"
+      },
+      {
+       "t": 480,
+       "x": -40
+      },
+      {
+       "t": 760,
+       "x": -1980,
+       "ease": "in"
+      }
+     ],
+     "z": 1
+    },
+    {
+     "type": "rect",
+     "fill": "#0B0B0E",
+     "x": 0,
+     "y": 0,
+     "w": 1920,
+     "h": 1080,
+     "keys": [
+      {
+       "t": 0,
+       "x": 1920
+      },
+      {
+       "t": 60,
+       "x": 1920
+      },
+      {
+       "t": 340,
+       "x": 0,
+       "ease": "out"
+      },
+      {
+       "t": 440,
+       "x": 0
+      },
+      {
+       "t": 720,
+       "x": -1920,
+       "ease": "in"
+      }
+     ],
+     "z": 2
+    },
+    {
+     "type": "image",
+     "asset": "logo",
+     "x": 840,
+     "y": 420,
+     "w": 240,
+     "keys": [
+      {
+       "t": 0,
+       "o": 0,
+       "s": 0.8
+      },
+      {
+       "t": 300,
+       "o": 0,
+       "s": 0.8
+      },
+      {
+       "t": 380,
+       "o": 1,
+       "s": 1
+      },
+      {
+       "t": 460,
+       "o": 1
+      },
+      {
+       "t": 560,
+       "o": 0
+      }
+     ],
+     "z": 3
+    }
+   ]
+  },
+  {
+   "id": "closing",
+   "kind": "closing",
+   "label": "Closing ident",
+   "duration": 5000,
+   "renderer": "timeline",
+   "fps": 60,
+   "boil": 0,
+   "status": "provisional",
+   "fields": {
+    "title": {
+     "label": "Message",
+     "default": "Thank you for joining us"
+    }
+   },
+   "layers": [
+    {
+     "type": "rect",
+     "fill": "#0B0B0E",
+     "x": 0,
+     "y": 0,
+     "w": 1920,
+     "h": 1080,
+     "keys": [
+      {
+       "t": 0,
+       "o": 0
+      },
+      {
+       "t": 500,
+       "o": 1
+      },
+      {
+       "t": 4400,
+       "o": 1
+      },
+      {
+       "t": 5000,
+       "o": 0
+      }
+     ],
+     "z": 0
+    },
+    {
+     "type": "image",
+     "asset": "logo",
+     "x": 835,
+     "y": 280,
+     "w": 250,
+     "keys": [
+      {
+       "t": 0,
+       "o": 0
+      },
+      {
+       "t": 600,
+       "o": 0
+      },
+      {
+       "t": 1300,
+       "o": 1
+      },
+      {
+       "t": 4200,
+       "o": 1
+      },
+      {
+       "t": 4800,
+       "o": 0
+      }
+     ],
+     "z": 1
+    },
+    {
+     "type": "text",
+     "text": "{title}",
+     "font": "title",
+     "size": 96,
+     "case": "upper",
+     "color": "#F5F0E8",
+     "x": 0,
+     "y": 600,
+     "w": 1920,
+     "align": "center",
+     "keys": [
+      {
+       "t": 0,
+       "o": 0
+      },
+      {
+       "t": 1200,
+       "o": 0
+      },
+      {
+       "t": 1900,
+       "o": 1
+      },
+      {
+       "t": 4200,
+       "o": 1
+      },
+      {
+       "t": 4800,
+       "o": 0
+      }
+     ],
+     "z": 1
+    }
+   ]
+  }
+ ],
+ "text": {
+  "default": "editorial",
+  "treatments": {
+   "editorial": {
+    "name": "Calvary Standard (editorial)",
+    "motion": {
+     "enter": 320,
+     "exit": 300,
+     "swapOut": 140,
+     "swapIn": 220,
+     "style": "fade"
+    },
+    "avoid": {
+     "lowerThird": "lift"
+    },
+    "lyric": {
+     "align": "left",
+     "valign": "flex-end",
+     "box": {
+      "x": 150,
+      "y": 660,
+      "w": 1560,
+      "h": 330
+     },
+     "plate": {
+      "kind": "gradient",
+      "height": 460,
+      "from": "rgba(10,10,10,0.92)",
+      "mid": "rgba(10,10,10,0.72)",
+      "midStop": 45
+     },
+     "type": {
+      "family": "'Inter Tight'",
+      "weight": 600,
+      "size": 76,
+      "min": 50,
+      "lineHeight": 1.16,
+      "tracking": -0.012,
+      "color": "#F5F0E8"
+     },
+     "eyebrow": {
+      "show": true,
+      "family": "'Inter Tight'",
+      "weight": 800,
+      "size": 20,
+      "tracking": 0.22,
+      "case": "upper",
+      "color": "#E0554E",
+      "rule": "#C41E2A",
+      "gap": 18
+     },
+     "effects": {
+      "shadow": "0 2px 14px rgba(0,0,0,0.45)"
+     }
+    },
+    "scripture": {
+     "align": "left",
+     "valign": "flex-end",
+     "box": {
+      "x": 150,
+      "y": 560,
+      "w": 1440,
+      "h": 430
+     },
+     "plate": {
+      "kind": "gradient",
+      "height": 600,
+      "from": "rgba(10,10,10,0.94)",
+      "mid": "rgba(10,10,10,0.76)",
+      "midStop": 50
+     },
+     "type": {
+      "family": "'Instrument Serif'",
+      "weight": 400,
+      "size": 62,
+      "min": 40,
+      "lineHeight": 1.22,
+      "tracking": 0,
+      "color": "#F5F0E8"
+     },
+     "ref": {
+      "position": "top",
+      "family": "'Inter Tight'",
+      "weight": 800,
+      "size": 22,
+      "tracking": 0.2,
+      "case": "upper",
+      "color": "#E0554E",
+      "gap": 18
+     },
+     "vnum": {
+      "color": "#E0554E",
+      "scale": 0.48
+     },
+     "effects": {
+      "shadow": "0 2px 14px rgba(0,0,0,0.45)"
+     }
+    }
+   },
+   "immersive": {
+    "name": "Immersive worship",
+    "motion": {
+     "enter": 500,
+     "exit": 450,
+     "swapOut": 220,
+     "swapIn": 320,
+     "style": "fade"
+    },
+    "avoid": {
+     "lowerThird": "lift"
+    },
+    "lyric": {
+     "align": "center",
+     "valign": "flex-end",
+     "box": {
+      "x": 160,
+      "y": 700,
+      "w": 1600,
+      "h": 300
+     },
+     "plate": {
+      "kind": "vignette",
+      "height": 560,
+      "from": "rgba(0,0,0,0.70)",
+      "mid": "rgba(0,0,0,0.40)"
+     },
+     "type": {
+      "family": "'Inter Tight'",
+      "weight": 700,
+      "size": 84,
+      "min": 54,
+      "lineHeight": 1.14,
+      "tracking": -0.018,
+      "color": "#FFFFFF"
+     },
+     "eyebrow": {
+      "show": false
+     },
+     "effects": {
+      "shadow": "0 2px 3px rgba(0,0,0,0.55), 0 0 28px rgba(0,0,0,0.55)"
+     }
+    },
+    "scripture": {
+     "align": "center",
+     "valign": "flex-end",
+     "box": {
+      "x": 200,
+      "y": 590,
+      "w": 1520,
+      "h": 410
+     },
+     "plate": {
+      "kind": "vignette",
+      "height": 680,
+      "from": "rgba(0,0,0,0.74)",
+      "mid": "rgba(0,0,0,0.44)"
+     },
+     "type": {
+      "family": "'Instrument Serif'",
+      "weight": 400,
+      "size": 66,
+      "min": 42,
+      "lineHeight": 1.2,
+      "tracking": 0,
+      "color": "#FFFFFF"
+     },
+     "ref": {
+      "position": "bottom",
+      "family": "'Inter Tight'",
+      "weight": 700,
+      "size": 22,
+      "tracking": 0.22,
+      "case": "upper",
+      "color": "rgba(255,255,255,0.86)",
+      "gap": 18
+     },
+     "vnum": {
+      "color": "rgba(255,255,255,0.7)",
+      "scale": 0.45
+     },
+     "effects": {
+      "shadow": "0 2px 3px rgba(0,0,0,0.55), 0 0 28px rgba(0,0,0,0.55)"
+     }
+    }
+   },
+   "focus": {
+    "name": "Focus (full-frame, for screens and TV)",
+    "motion": {
+     "enter": 450,
+     "exit": 400,
+     "swapOut": 180,
+     "swapIn": 260,
+     "style": "fade"
+    },
+    "avoid": {
+     "lowerThird": "none"
+    },
+    "lyric": {
+     "align": "center",
+     "valign": "center",
+     "box": {
+      "x": 180,
+      "y": 300,
+      "w": 1560,
+      "h": 480
+     },
+     "plate": {
+      "kind": "dim",
+      "color": "rgba(8,8,10,0.62)"
+     },
+     "type": {
+      "family": "'Inter Tight'",
+      "weight": 700,
+      "size": 98,
+      "min": 62,
+      "lineHeight": 1.14,
+      "tracking": -0.02,
+      "color": "#F5F0E8"
+     },
+     "eyebrow": {
+      "show": true,
+      "family": "'Inter Tight'",
+      "weight": 800,
+      "size": 22,
+      "tracking": 0.24,
+      "case": "upper",
+      "color": "rgba(245,240,232,0.7)",
+      "gap": 26
+     },
+     "effects": {
+      "shadow": "0 2px 10px rgba(0,0,0,0.4)"
+     }
+    },
+    "scripture": {
+     "align": "center",
+     "valign": "center",
+     "box": {
+      "x": 220,
+      "y": 200,
+      "w": 1480,
+      "h": 680
+     },
+     "plate": {
+      "kind": "dim",
+      "color": "rgba(8,8,10,0.70)"
+     },
+     "type": {
+      "family": "'Instrument Serif'",
+      "weight": 400,
+      "size": 78,
+      "min": 48,
+      "lineHeight": 1.22,
+      "tracking": 0,
+      "color": "#F5F0E8"
+     },
+     "ref": {
+      "position": "bottom",
+      "family": "'Inter Tight'",
+      "weight": 800,
+      "size": 24,
+      "tracking": 0.22,
+      "case": "upper",
+      "color": "#E0554E",
+      "gap": 26
+     },
+     "vnum": {
+      "color": "#E0554E",
+      "scale": 0.45
+     },
+     "effects": {
+      "shadow": "0 2px 10px rgba(0,0,0,0.4)"
+     }
+    }
+   }
+  },
+  "frame": {
+   "safeBottom": 54,
+   "lowerThirdReserve": 210
+  }
+ },
+ "changelog": "1.1.0: adds text treatments for lyrics and scripture (Broadcast Graphics text stage). Lower thirds and idents unchanged."
+}

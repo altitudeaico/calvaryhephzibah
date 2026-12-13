@@ -69,13 +69,22 @@ body.present .mon{border:0;border-radius:0}
   </div>
 </div>
 <script type="module">
-import { TextStage } from '../textstage.js';
+import { TextStage, resolveText } from '../textstage.js';
 import * as E from '../engine.js';
 const q = new URLSearchParams(location.search);
 if (q.get('present') === '1') document.body.classList.add('present');
 const $ = id => document.getElementById(id);
-const [T, C] = await Promise.all([fetch('treatments.json').then(r => r.json()), fetch('content.json').then(r => r.json())]);
+const C = await fetch('content.json').then(r => r.json());
 const lib = new E.Library({ baseUrl: '../' }); await lib.loadBuiltIn();
+// Treatments come from the design systems themselves (newest version of each theme with a text block).
+const T = { treatments: [] };
+const latest = {};
+lib.list().forEach(x => { const s = lib.systems.get(x.key); if (s.text && (!latest[s.id] || latest[s.id].version.localeCompare(s.version, undefined, { numeric: true }) < 0)) latest[s.id] = s; });
+Object.values(latest).forEach(s => Object.keys(s.text.treatments).forEach(id => {
+  const r = resolveText(lib, s.key, id);
+  if (r.key !== s.key) return;
+  T.treatments.push({ ...r.treatment, id: s.id + '-' + id, name: `${s.name} · ${r.treatment.name || id}`, system: s.key, assetBase: '' });
+}));
 
 const items = [...C.songs.map((s, i) => ({ key: 's' + i, kind: 'lyric', label: 'Song · ' + s.title, data: s })), ...C.scripture.map((s, i) => ({ key: 'v' + i, kind: 'verse', label: 'Scripture · ' + s.reference + (s.note ? ' (stress test)' : ''), data: s }))];
 $('t').innerHTML = T.treatments.map(t => `<option value="${t.id}">${t.name}</option>`).join('');

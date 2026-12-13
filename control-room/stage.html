@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Stage display · Calvary Control Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--size:6vw;--fg:#fff;--bg:#000;--dim:#7c7c84;--acc:#E0554E}
+body.hc{--fg:#FFE14D;--bg:#000;--dim:#a99a3a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--fg);font-family:'Inter Tight',system-ui,sans-serif;overflow:hidden}
+body.mirror #view{transform:scaleX(-1)}
+#view{height:100%;display:flex;flex-direction:column;padding:max(2.5vh,env(safe-area-inset-top)) 4vw max(2.5vh,env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:max(14px,1.6vw);font-weight:800;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;gap:16px}
+.top #clock{font-variant-numeric:tabular-nums}
+#cur{flex:1;display:flex;flex-direction:column;justify-content:center;font-size:var(--size);font-weight:700;line-height:1.18;letter-spacing:-.01em}
+#cur .ln{display:block}
+#cur.verse{font-size:calc(var(--size)*.72);font-weight:500;line-height:1.3}
+#cur sup{font-size:.5em;color:var(--acc);margin-right:.2em}
+#cur.blank{color:var(--dim);font-size:calc(var(--size)*.45)}
+#next{border-top:2px solid #222;padding-top:1.6vh;font-size:calc(var(--size)*.5);font-weight:600;color:var(--dim);line-height:1.25;min-height:2.6em}
+#next b{color:var(--acc);font-size:.55em;letter-spacing:.14em;margin-right:.6em;vertical-align:.2em}
+body.nonext #next{display:none}
+#conn{position:fixed;right:10px;bottom:8px;font-size:12px;color:#555}
+#conn.bad{color:#ef4444}
+#gear{position:fixed;left:10px;bottom:8px;background:#111;color:#bbb;border:1px solid #333;border-radius:100px;font:inherit;font-size:13px;padding:8px 14px;cursor:pointer;min-height:40px}
+#panel{position:fixed;left:10px;bottom:56px;background:#111;border:1px solid #333;border-radius:14px;padding:14px;display:none;color:#ddd;font-size:15px;min-width:260px;z-index:5}
+#panel.open{display:block}
+#panel label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}
+#panel select,#panel button{font:inherit;background:#1b1b1f;color:#eee;border:1px solid #333;border-radius:8px;padding:6px 10px;min-height:36px}
+#panel h4{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#888;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div id="view">
+  <div class="top"><span id="title">Stage display</span><span id="pos"></span><span id="clock"></span></div>
+  <div id="cur" class="blank">Waiting for the Control Room</div>
+  <div id="next"></div>
+</div>
+<button id="gear" type="button" aria-expanded="false" aria-controls="panel">Settings</button>
+<div id="panel" role="dialog" aria-label="Stage display settings">
+  <h4>This screen only</h4>
+  <label>Text size <select id="s-size"><option value="4.4">Small</option><option value="6" selected>Medium</option><option value="7.6">Large</option><option value="9.5">Extra large</option></select></label>
+  <label>Show next slide <input type="checkbox" id="s-next" checked></label>
+  <label>Show clock <input type="checkbox" id="s-clock" checked></label>
+  <label>High contrast (yellow) <input type="checkbox" id="s-hc"></label>
+  <label>Mirror (for reflected screens) <input type="checkbox" id="s-mirror"></label>
+  <label>Keep screen awake <button type="button" id="s-wake">Turn on</button></label>
+  <label>Full screen <button type="button" id="s-fs">Enter</button></label>
+</div>
+<div id="conn">connecting</div>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const SUPABASE_URL = 'https://pfycvgbrsbecznkcikwt.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBmeWN2Z2Jyc2JlY3pua2Npa3d0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUzNzY1NDgsImV4cCI6MjA5MDk1MjU0OH0.xw_DSmC0brKC7K9H-rxNG0HKKDi4I-dNSEoZKERvHcQ';
+const client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { realtime: { params: { eventsPerSecond: 10 } } });
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---- settings (stored on this device only; the stage needs differ from the stream)
+const KEY = 'calvary-stage-display';
+let S = { size: '6', next: true, clock: true, hc: false, mirror: false };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
+function applySettings() {
+  document.documentElement.style.setProperty('--size', S.size + 'vw');
+  document.body.classList.toggle('nonext', !S.next);
+  document.body.classList.toggle('hc', !!S.hc);
+  document.body.classList.toggle('mirror', !!S.mirror);
+  $('clock').style.visibility = S.clock ? '' : 'hidden';
+  $('s-size').value = S.size; $('s-next').checked = S.next; $('s-clock').checked = S.clock; $('s-hc').checked = S.hc; $('s-mirror').checked = S.mirror;
+}
+$('s-size').onchange = e => { S.size = e.target.value; save(); applySettings(); };
+['next', 'clock', 'hc', 'mirror'].forEach(k => $('s-' + k).onchange = e => { S[k] = e.target.checked; save(); applySettings(); });
+$('gear').onclick = () => { const o = $('panel').classList.toggle('open'); $('gear').setAttribute('aria-expanded', o); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('panel').classList.remove('open'); });
+let wake = null;
+$('s-wake').onclick = async () => { try { if (wake) { await wake.release(); wake = null; $('s-wake').textContent = 'Turn on'; } else { wake = await navigator.wakeLock.request('screen'); $('s-wake').textContent = 'On'; } } catch (_) { $('s-wake').textContent = 'Not supported'; } };
+$('s-fs').onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); };
+applySettings();
+setInterval(() => { $('clock').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }, 1000);
+
+// ---- live
+function show(row) {
+  const mode = row && row.mode, p = (row && row.payload) || {};
+  const cur = $('cur');
+  if (mode === 'lyric') {
+    cur.className = '';
+    cur.innerHTML = [p.line1, p.line2].filter(Boolean).map(l => `<span class="ln">${esc(l)}</span>`).join('');
+    $('title').textContent = p.song_title || 'Lyrics';
+  } else if (mode === 'verse') {
+    cur.className = 'verse';
+    const vs = Array.isArray(p.verses) && p.verses.length ? p.verses.map(v => `<sup>${esc(v.n)}</sup>${esc(v.text)}`).join(' ') : esc(p.text || '');
+    cur.innerHTML = vs;
+    $('title').textContent = [p.reference, p.version].filter(Boolean).join(' · ') || 'Scripture';
+  } else {
+    cur.className = 'blank';
+    cur.textContent = mode === 'blank' || !mode ? 'Nothing on screen' : 'On screen: ' + mode;
+    $('title').textContent = 'Stage display';
+  }
+  $('pos').textContent = (mode === 'lyric' || mode === 'verse') && p.slideCount ? `${(p.slideIdx || 0) + 1} / ${p.slideCount}` : '';
+  const n = p.next;
+  $('next').innerHTML = (mode === 'lyric' || mode === 'verse') ? (n ? `<b>NEXT</b>${n.reference ? esc(n.reference) : esc([n.line1, n.line2].filter(Boolean).join(' / '))}${n.song_title && n.song_title !== p.song_title ? ` <span style="font-size:.6em">(${esc(n.song_title)})</span>` : ''}` : '<b>NEXT</b>End of this item') : '';
+}
+async function fetchCurrent() {
+  const { data, error } = await client.from('control_room_live').select('mode, payload').eq('id', 1).single();
+  if (error) { $('conn').textContent = 'offline'; $('conn').className = 'bad'; return; }
+  $('conn').textContent = 'live'; $('conn').className = '';
+  show(data);
+}
+client.channel('stage-display').on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'control_room_live', filter: 'id=eq.1' }, ({ new: row }) => show(row)).subscribe();
+fetchCurrent(); setInterval(fetchCurrent, 30000);
+</script>
+</body>
+</html>

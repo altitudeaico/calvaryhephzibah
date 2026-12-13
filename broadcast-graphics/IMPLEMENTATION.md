@@ -101,3 +101,13 @@ not-yet-live list, which supersedes the "Not yet verified" list above for the li
 (schemas 95 and 105 are applied, and the live console was checked in Chrome on 12 Dec).
 Still not verified: idents and sound inside OBS, the OBS native stinger file in OBS, and idents
 across real devices on church wifi.
+
+## Lyrics and scripture (engine 1.2.0, branch lyrics-engine)
+
+Implemented per the architecture review: layout guard in the original overlay; text treatments in
+design systems 1.1.0; `textstage.js` and `textlive.js`; overlay opt-in `?text=engine` with fallback to
+the original renderer; console *Lyrics & scripture* panel with per-song overrides, preview and fit
+check; payload `text`, `slideIdx`, `slideCount`, `next`; live stage display `stage.html`.
+Tested in the test copy: 16/16 text tests, graphics 41/41, idents 19/19, Sunday pack 42/42; fit sweep
+of 20 to 60 character lines and 100 to 700 character verses through every treatment: no overflow,
+nothing outside the frame. Not verified in OBS or on a TV.

@@ -18,8 +18,9 @@
 // ============================================================
 
 import { validateIdents } from './idents.js';
+import { validateText } from './textstage.js';
 
-export const ENGINE_VERSION = '1.1.0';
+export const ENGINE_VERSION = '1.2.0';
 export const MANIFEST_SCHEMA = 'calvary.design-system/1';
 export const DEFAULT_SYSTEM = 'calvary-standard@1.0.0';
 export const FRAME = { w: 1920, h: 1080 };
@@ -110,6 +111,7 @@ export function validateManifest(m) {
   need(num(mo.outMs, 80, 1500), 'motion.outMs: 80-1500');
   need(mo.stagger == null || (Array.isArray(mo.stagger) && mo.stagger.length <= 12 && mo.stagger.every(x => num(x, 0, 1200))), 'motion.stagger: up to 12 delays 0-1200 ms');
   validateIdents(m).errors.forEach(e => errors.push(e));
+  validateText(m).errors.forEach(e => errors.push(e));
   return { ok: errors.length === 0, errors };
 }
 
@@ -221,7 +223,7 @@ export class Library {
     (manifest.fonts || []).forEach((href, i) => injectOnce(this.doc, key + ':font:' + i, () => {
       const l = this.doc.createElement('link'); l.rel = 'stylesheet'; l.href = href; return l;
     }));
-    const sys = Object.freeze({ ...manifest, key, assets });
+    const sys = Object.freeze({ ...manifest, key, assets, base: baseUrl });
     this.systems.set(key, sys);
     return sys;
   }

@@ -2923,14 +2923,25 @@ window.goto = async (songIdx, slideIdx) => {
       verses:    slide.verses    || [],
       rangeLabel: slide.rangeLabel,
       slideIdx,
-      slideCount: (item.slides || []).length
+      slideCount: (item.slides || []).length,
+      next: (item.slides || [])[slideIdx + 1] ? { reference: item.slides[slideIdx + 1].reference || item.title } : null
     });
   } else {
-    // Song slide — push as lyric
+    // Song slide — push as lyric. `next`, slideIdx and slideCount feed the
+    // stage display; renderers that don't know them ignore them.
+    const slides = item.slides || [];
+    let nextSlide = slides[slideIdx + 1] ? { song_title: item.title, line1: slides[slideIdx + 1].line1 || '', line2: slides[slideIdx + 1].line2 || '' } : null;
+    if (!nextSlide) {
+      const nItem = plan.items.slice(songIdx + 1).find(i => (i.slides || []).length);
+      if (nItem) { const s0 = nItem.slides[0]; nextSlide = nItem.kind === 'scripture' ? { reference: s0.reference || nItem.title } : { song_title: nItem.title, line1: s0.line1 || '', line2: s0.line2 || '' }; }
+    }
     await pushLive('lyric', {
       song_title: item.title,
       line1: slide.line1 || '',
-      line2: slide.line2 || ''
+      line2: slide.line2 || '',
+      slideIdx,
+      slideCount: slides.length,
+      next: nextSlide
     });
   }
 };
@@ -3199,7 +3210,8 @@ async function pushPassageSlide(idx) {
     verses: slide.verses,           // for overlay to render verse-number indicators
     rangeLabel: slide.rangeLabel,    // e.g. "v.3-4"
     slideIdx: idx,
-    slideCount: currentPassage.slides.length
+    slideCount: currentPassage.slides.length,
+    next: currentPassage.slides[idx + 1] ? { reference: `${currentPassage.book} ${currentPassage.chapter}:${currentPassage.slides[idx + 1].rangeLabel.replace(/^v\./, '')}` } : null
   });
 }
 
@@ -4368,6 +4380,10 @@ document.addEventListener('DOMContentLoaded', () => {
 let lastPush = null;   // remembers the last attempted push so a failed one can be retried
 
 async function pushLive(mode, payload, extra = {}) {
+  // Name the design-system text treatment for the engine text renderer.
+  if ((mode === 'lyric' || mode === 'verse') && payload && !payload.text && window.__crGraphics && window.__crGraphics.textStyle) {
+    try { const st = window.__crGraphics.textStyle(mode, payload); if (st) payload = { ...payload, text: st }; } catch (_) {}
+  }
   lastPush = { mode, payload, extra };
   const { error } = await client
     .from('control_room_live')
