@@ -134,6 +134,12 @@ const SHEET_HTML = `
           <div class="gx-err" id="gx-warn"></div>
         </div>
         <div>
+          <div class="gx-new" id="gx-new"></div>
+          <details class="gx-ed" id="gx-ed">
+            <summary>Edit selected <span class="gx-ed-sel" id="gx-ed-sel">nothing selected</span></summary>
+            <div class="gx-ed-body" id="gx-ed-body"></div>
+          </details>
+          <div id="gx-rundown"></div>
           <div class="gx-idents" id="gx-idents">
             <div class="gx-group-h">Idents &amp; transitions</div>
             <div class="gx-id-top">
@@ -144,12 +150,6 @@ const SHEET_HTML = `
             <div class="gx-id-prog"><div id="gx-id-prog"></div></div>
             <div id="gx-id-list"></div>
           </div>
-          <div class="gx-new" id="gx-new"></div>
-          <details class="gx-ed" id="gx-ed">
-            <summary>Edit selected <span class="gx-ed-sel" id="gx-ed-sel">nothing selected</span></summary>
-            <div class="gx-ed-body" id="gx-ed-body"></div>
-          </details>
-          <div id="gx-rundown"></div>
         </div>
       </div>
     </div>
