@@ -19,7 +19,7 @@ delete from cos_services               where service_date = '2026-12-20';
 
 -- plan
 insert into control_room_plans (service_date, notes) values ('2026-12-20',
- 'Reflecting on The Year of Higher Service (Pastor Kayode Ogungbenro). Same set as 6 Dec: praise While I''m Waiting, See a Victory; worship Be Lifted Medley (three parts); offering Take All the Praise; keys TBC. Readings: Brother Chinedu Paul Matthew 25:14-16, Brother Emmanuel Ariyibi Matthew 25:17-30 (KJV). To confirm: Media Awareness name, benediction, offering slot.');
+ 'Reflecting on The Year of Higher Service (Pastor Kayode Ogungbenro). Same set as 6 Dec: praise While I''m Waiting, See a Victory; worship Be Lifted Medley (three parts); offering Take All the Praise; keys TBC. Readings: Brother Chinedu Paul Matthew 25:14-16, Brother Emmanuel Ariyibi Matthew 25:17-30 (KJV). To confirm: benediction, offering slot.');
 
 -- songs (lyrics resolve from the 6 Dec plan / library)
 with p as (select id from control_room_plans where service_date = '2026-12-20'),
@@ -58,7 +58,7 @@ sp(pos, role, name, notes) as (values
   (2,'Opening Prayer','Pastor Kemi Ogungbenro',null),
   (3,'Worship',null,'Worship Team · same set as 6 Dec · keys TBC'),
   (4,'Communion','Pastor Shade Olatoye',null),
-  (5,'Media Awareness',null,'Name to confirm'),
+  (5,'Media Awareness','Pastor Kemi Ogungbenro',null),
   (6,'Announcements','Pastor Kayode Ogungbenro',null),
   (7,'Bible Reading','Brother Chinedu Paul','Matthew 25:14-16'),
   (8,'Bible Reading','Brother Emmanuel Ariyibi','Matthew 25:17-30'),
@@ -80,9 +80,9 @@ insert into cos_services (service_date, badge, preacher, sermon_title, sermon_su
                           order_of_service, songs, band, notes, thumbnail_url)
 values ('2026-12-20', null, 'Pastor Kayode Ogungbenro', 'Reflecting on The Year of Higher Service', null,
  'Matthew 25:14-30', null,
- '[{"n": 1, "item": "Welcome & Bible Reading", "type": "normal", "assigned": "Pastor Shade Olatoye"}, {"n": 2, "item": "Opening Prayer", "type": "normal", "assigned": "Pastor Kemi Ogungbenro"}, {"n": 3, "item": "Worship", "type": "normal", "assigned": "Worship Team"}, {"n": 4, "item": "Communion", "type": "normal", "assigned": "Pastor Shade Olatoye"}, {"n": 5, "item": "Media Awareness", "type": "normal", "assigned": "TBC"}, {"n": 6, "item": "Announcements", "type": "normal", "assigned": "Pastor Kayode Ogungbenro"}, {"n": 7, "item": "Bible Reading", "type": "highlight", "assigned": "Brother Chinedu Paul; Brother Emmanuel Ariyibi", "notes": "Matthew 25:14-16; Matthew 25:17-30 (KJV)"}, {"n": 8, "item": "Sermon \u00b7 Reflecting on The Year of Higher Service", "type": "sermon", "assigned": "Pastor Kayode Ogungbenro"}, {"n": 9, "item": "Closing Prayer", "type": "normal", "assigned": "Sister Petty"}, {"n": 10, "item": "Benediction", "type": "normal", "assigned": "TBC"}]'::jsonb,
+ '[{"n": 1, "item": "Welcome & Bible Reading", "type": "normal", "assigned": "Pastor Shade Olatoye"}, {"n": 2, "item": "Opening Prayer", "type": "normal", "assigned": "Pastor Kemi Ogungbenro"}, {"n": 3, "item": "Worship", "type": "normal", "assigned": "Worship Team"}, {"n": 4, "item": "Communion", "type": "normal", "assigned": "Pastor Shade Olatoye"}, {"n": 5, "item": "Media Awareness", "type": "normal", "assigned": "Pastor Kemi Ogungbenro"}, {"n": 6, "item": "Announcements", "type": "normal", "assigned": "Pastor Kayode Ogungbenro"}, {"n": 7, "item": "Bible Reading", "type": "highlight", "assigned": "Brother Chinedu Paul; Brother Emmanuel Ariyibi", "notes": "Matthew 25:14-16; Matthew 25:17-30 (KJV)"}, {"n": 8, "item": "Sermon \u00b7 Reflecting on The Year of Higher Service", "type": "sermon", "assigned": "Pastor Kayode Ogungbenro"}, {"n": 9, "item": "Closing Prayer", "type": "normal", "assigned": "Sister Petty"}, {"n": 10, "item": "Benediction", "type": "normal", "assigned": "TBC"}]'::jsonb,
  '[{"title": "While I''m Waiting (Travis Greene)", "lyrics": null, "section": "Praise"}, {"title": "See a Victory (Elevation Worship)", "lyrics": null, "section": "Praise"}, {"title": "Be Lifted Medley (MOG Music): Oh Be Lifted / Elohim / Hallelujah", "lyrics": null, "section": "Worship"}, {"title": "Take All the Praise (Eben)", "lyrics": null, "section": "Offering"}]'::jsonb, '[]'::jsonb,
- 'Same set as 6 Dec; keys TBC. Two readings, KJV. Media Awareness and benediction TBC; offering not itemised. Thumbnail is the ChatGPT final (v=2).',
+ 'Same set as 6 Dec; keys TBC. Two readings, KJV. Benediction TBC; offering not itemised. Thumbnail is the ChatGPT final (v=2).',
  'https://calvaryhephzibah.co.uk/sermon-thumbnail-20-dec-2026.jpg?v=2');
 
 notify pgrst, 'reload schema';
