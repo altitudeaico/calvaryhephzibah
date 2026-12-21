@@ -1,0 +1,117 @@
+{
+  "id": "hope-2027",
+  "version": "0.1.0",
+  "status": "candidate master built from reference 01; awaiting Bolaji sign-off; leadership approval of the full identity pending",
+  "colour": {
+    "obsidian": "#0B0B0E",
+    "calvaryRed": "#D0441C",
+    "bone": "#F4EFE6",
+    "deepRed": "#A83216",
+    "paper": "#FFFDF8"
+  },
+  "semanticColour": {
+    "darkBackground": "obsidian",
+    "darkForeground": "bone",
+    "lightBackground": "bone",
+    "lightForeground": "obsidian",
+    "emblemField": "calvaryRed",
+    "emblemAnchor": "bone",
+    "smallTextAccentOnLight": "deepRed"
+  },
+  "typography": {
+    "wordmark": "custom artwork from reference 01, not typed",
+    "headline": {
+      "family": "Inter Tight",
+      "weights": [
+        800,
+        900
+      ],
+      "fallback": "Montserrat ExtraBold",
+      "lineHeight": [
+        0.95,
+        1.08
+      ]
+    },
+    "condensedOptional": "Anton",
+    "supporting": {
+      "family": "Inter Tight",
+      "weights": [
+        400,
+        500,
+        600,
+        700
+      ],
+      "lineHeight": [
+        1.25,
+        1.45
+      ]
+    },
+    "serifOptional": "Instrument Serif Italic"
+  },
+  "layout": {
+    "baseGridPx": 8,
+    "marginAt1080WidthPx": [
+      64,
+      80
+    ],
+    "logoClearSpaceEmblemHeightRatio": 0.25,
+    "suggestedFullLogoMinWidthAt1080Px": 220,
+    "broadcastTitleSafeFraction": 0.05
+  },
+  "formats": {
+    "feed": [
+      1080,
+      1350
+    ],
+    "verticalVideo": [
+      1080,
+      1920
+    ],
+    "sermonThumbnail": [
+      1280,
+      720
+    ],
+    "broadcast": [
+      1920,
+      1080
+    ]
+  },
+  "motion": {
+    "identSeconds": [
+      2.5,
+      4
+    ],
+    "lowerThirdMilliseconds": [
+      250,
+      400
+    ],
+    "anchorWipeMilliseconds": [
+      400,
+      700
+    ],
+    "reducedMotion": "cut or simple fade"
+  },
+  "references": {
+    "wordmark": "../reference/01-hope-wordmark-reference.png",
+    "content": "../reference/02-content-lookbook.png",
+    "broadcast": "../reference/03-broadcast-lookbook.png",
+    "digital": "../reference/04-digital-experience-lookbook.png",
+    "motion": "../reference/05-logo-reveal-concept.gif",
+    "churchLogo": "../reference/calvary-church-logo.png"
+  },
+  "productionMaster": {
+    "status": "candidate, awaiting sign-off",
+    "files": {
+      "wordmarkLight": "hope-2027-wordmark-light.svg",
+      "wordmarkReverse": "hope-2027-wordmark-reverse.svg",
+      "wordmarkMonoObsidian": "hope-2027-wordmark-mono-obsidian.svg",
+      "wordmarkMonoBone": "hope-2027-wordmark-mono-bone.svg",
+      "hopeLight": "hope-wordmark-light.svg",
+      "hopeReverse": "hope-wordmark-reverse.svg",
+      "emblem": "hope-2027-emblem.svg",
+      "emblemMonoObsidian": "hope-2027-emblem-mono-obsidian.svg",
+      "emblemMonoBone": "hope-2027-emblem-mono-bone.svg"
+    },
+    "method": "H and E rebuilt as exact rectangles from measured edges; oval a true ellipse fitted to the reference; anchor traced from the left half and mirrored; P and 2027 traced from reference 01"
+  }
+}
