@@ -4,6 +4,15 @@ The single source for the HOPE 2027 identity across the Control Room, social con
 
 Status: **provisional**. The master marks are a candidate built from the selected concept (reference 01) and need Bolaji's sign-off before they become production assets. Leadership approval of the full identity is still pending. This package is registered in `systems/index.json` but is not the default and no production is pinned to it.
 
+## Brand hierarchy (read first)
+
+**Calvary Hephzibah Full Gospel Church is the brand. HOPE 2027 is a campaign: the church's theme for the year.** It never stands in for the church's name.
+
+- Every outward piece carries the church identity (logo roundel and "Calvary Hephzibah"), unless the platform already makes it obvious, as on the church's own accounts.
+- End cards and invitations lead with the church: logo, name, service times. HOPE 2027 signs off small underneath.
+- HOPE 2027 may lead a piece only when the piece is about the theme itself (the theme launch, a theme ident, a scripture or quote card for the year), and even then the church is named.
+- Say it as a theme: "Hope: the word for 2027" or "The word for 2027 is hope". Not "HOPE" as if it were a ministry or a new name.
+
 ## What is in here
 
 | Path | What it is |
