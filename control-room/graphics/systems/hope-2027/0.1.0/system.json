@@ -5,7 +5,7 @@
  "name": "HOPE 2027",
  "kind": "event",
  "status": "provisional",
- "description": "HOPE 2027 annual identity (the word for 2027 is hope). Built from the selected H[anchor oval]PE concept, reference 01. Candidate master marks awaiting Bolaji sign-off; leadership approval of the full identity pending. The Word is the focus; the mark supports it. Lyrics stay clear: no emblem on lyric slides.",
+ "description": "HOPE 2027: Calvary Hephzibah's campaign theme for 2027 (the word for 2027 is hope). A campaign layer under the church's own identity, never a replacement for it. Built from the selected H[anchor oval]PE concept, reference 01. Candidate master marks awaiting Bolaji sign-off; leadership approval of the full identity pending. The Word is the focus; the mark supports it. Lyrics stay clear: no emblem on lyric slides.",
  "fonts": [
   "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800;900&family=Instrument+Serif:ital@1&display=swap"
  ],
@@ -830,6 +830,7 @@
   }
  },
  "changelog": [
-  "0.1.0 (21 Dec 2026): first package. Candidate master marks from reference 01, tokens, idents (opening, section, anchor wipe, closing), lower-third bar with the emblem, text treatments recoloured to HOPE. Not the default system; no production pinned to it."
+  "0.1.0 (21 Dec 2026): first package. Candidate master marks from reference 01, tokens, idents (opening, section, anchor wipe, closing), lower-third bar with the emblem, text treatments recoloured to HOPE. Not the default system; no production pinned to it.",
+  "0.1.0 note (21 Dec 2026): brand hierarchy written in. The church leads; HOPE 2027 is the campaign sign-off."
  ]
 }
