@@ -37,16 +37,16 @@ button.on{background:var(--pink)}
   <div class="card">
     <img src="build/lockup.png" alt="Christmas at Calvary">
     <h1>Christmas Day greetings</h1>
-    <p>Two windows that work together, like the Sunday control room and overlay. Open each one in its own Chrome window on the same computer.</p>
+    <p>Two parts that work together, like the Sunday control room and overlay. The control can be on a different device (a phone, tablet or second laptop) from the display you share in Zoom. Both connect with the same room code.</p>
     <div class="two">
       <a href="#control"><b>Control</b>Your operator console. Keep it on your own screen.</a>
       <a href="#display"><b>Display</b>The clean 16:9 picture you share in Zoom.</a>
     </div>
     <ol>
-      <li>Open this page twice in Chrome: one window ending <b>#control</b>, the other ending <b>#display</b>.</li>
-      <li>In the display window, click once. That connects sound and goes full screen.</li>
+      <li>On your control device, open this page ending <b>#control</b>. It shows a room code.</li>
+      <li>On the computer you share from, open this page ending <b>#display</b>, type the room code and click Connect.</li>
       <li>In Zoom, share the display window and tick <b>Share sound</b>.</li>
-      <li>Run everything from the control window.</li>
+      <li>Run everything from the control.</li>
     </ol>
   </div>
 </section>
@@ -85,9 +85,14 @@ button.on{background:var(--pink)}
 #wipe i:nth-child(2){background:var(--pink);animation-delay:.06s!important}
 #wipe i:nth-child(3){background:var(--deep);animation-delay:.12s!important}
 @keyframes sweep{from{left:-80%}to{left:130%}}
-#arm{position:absolute;inset:0;display:grid;place-items:center;background:rgba(11,5,16,.55);cursor:pointer;z-index:3}
-#arm div{background:var(--pink);color:#fff;font:800 22px/1.3 "Inter Tight",sans-serif;padding:18px 26px;border-radius:16px;text-align:center;max-width:80vw}
-#arm small{display:block;font-weight:600;font-size:15px;opacity:.9}
+#arm{position:absolute;inset:0;display:grid;place-items:center;background:rgba(11,5,16,.6);z-index:3;padding:16px}
+#arm form{background:#14051f;border:2px solid var(--pink);color:#fff;padding:22px 24px;border-radius:18px;display:grid;gap:12px;width:min(460px,100%)}
+#arm b{font:28px/1.1 Anton,Impact,sans-serif}
+#arm label{display:grid;gap:6px;font-weight:700;font-size:15px}
+#arm input{font:800 34px/1 "Inter Tight",sans-serif;letter-spacing:.12em;text-align:center;text-transform:uppercase;padding:10px;border-radius:12px;border:2px solid #5a2a80;background:#0b0510;color:var(--cream)}
+#arm button{background:var(--pink);min-height:54px;font-size:17px}
+#arm small{font-weight:600;font-size:13px;opacity:.85}
+#dnet{position:absolute;left:10px;bottom:8px;font:700 12px "Inter Tight",sans-serif;color:#fff;background:rgba(122,16,40,.9);padding:4px 8px;border-radius:6px;z-index:4}
 </style>
 <section id="display" hidden>
   <div id="stage">
@@ -95,7 +100,8 @@ button.on{background:var(--pink)}
     <div id="scene"></div>
     <div id="wipe"><i></i><i></i><i></i></div>
   </div>
-  <div id="arm"><div>Click once to connect sound and go full screen<small>Do this before you share this window in Zoom</small></div></div>
+  <div id="dnet" hidden>Reconnecting to control…</div>
+  <div id="arm"><form id="armF"><b>Connect this display</b><label>Room code from the control screen<input id="armRoom" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8"></label><button>Connect, turn on sound and go full screen</button><small>Do this before you share this window in Zoom</small></form></div>
 </section>
 
 <style>
@@ -159,15 +165,15 @@ button.on{background:var(--pink)}
 <section id="control" hidden>
   <header>
     <h1>Christmas at Calvary · Control</h1>
-    <span id="conn">Display not connected</span>
+    <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span id="roomTag" style="font:800 15px 'Inter Tight';background:#2e1245;padding:7px 12px;border-radius:999px">Room –</span><button id="cRoom" style="min-height:36px">New code</button><span id="conn">Display not connected</span></span>
   </header>
   <div class="cmain">
     <div style="display:grid;gap:16px">
       <div class="panel" id="setup">
         <p class="lab">Set up the display</p>
         <ol>
-          <li>Open <code>calvaryhephzibah.co.uk/christmas/greetings/#display</code> in a second Chrome window.</li>
-          <li>Click once in that window to connect sound and go full screen.</li>
+          <li>On the computer you will share from, open <code id="dLink">calvaryhephzibah.co.uk/christmas/greetings/#display</code> in Chrome. It can be a different device from this one.</li>
+          <li>Type the room code <b id="roomBig" style="font-size:20px;color:var(--yellow);letter-spacing:.08em">–</b> and click Connect. That also turns on sound and goes full screen.</li>
           <li>In Zoom, share that window and tick Share sound.</li>
         </ol>
         <div class="toggles"><button id="cCopy">Copy display link</button><span id="copied" class="note"></span></div>
@@ -213,6 +219,7 @@ button.on{background:var(--pink)}
   </div>
 </section>
 
+<script src="build/supabase.js"></script>
 <video id="pre" preload="auto" muted playsinline style="display:none"></video>
 
 <script>
@@ -227,14 +234,34 @@ const byId = Object.fromEntries(DATA.items.map(it => [it.id, it]));
 const defOrder = DATA.items.map(it => it.id);
 const poster = it => it && it.src ? it.src.replace('media/','poster/').replace('.mp4','.jpg') : 'build/bg.jpg';
 
-// link between the two windows in the same browser: BroadcastChannel, or storage events as a fallback
+// link between control and display: Supabase Realtime broadcast (any devices, same room code),
+// plus BroadcastChannel for two windows in the same browser. Messages are de-duplicated by id.
+const SB_URL = 'https://pfycvgbrsbecznkcikwt.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBmeWN2Z2Jyc2JlY3pua2Npa3d0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUzNzY1NDgsImV4cCI6MjA5MDk1MjU0OH0.xw_DSmC0brKC7K9H-rxNG0HKKDi4I-dNSEoZKERvHcQ';
 const me = Math.random().toString(36).slice(2);
+const clean = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+let room = clean(new URLSearchParams(location.search).get('room') || store.get('room', ''));
 let bc = null; try { bc = new BroadcastChannel('cac-xmas-2026') } catch (e) {}
-const handlers = [];
-function send(msg){ msg.from = me; if (bc) { try { bc.postMessage(msg) } catch (e) {} } else { try { localStorage.setItem('cac25-msg', JSON.stringify({...msg, r: Math.random()})) } catch (e) {} } }
+const handlers = [], seenIds = new Set(); let seq = 0, sb = null, rt = null, net = 'offline';
+const netHooks = [];
+function deliver(m){ if (!m || m.from === me || m.room !== room || seenIds.has(m.mid)) return; seenIds.add(m.mid); if (seenIds.size > 800) seenIds.clear(); handlers.forEach(h => h(m)) }
+function send(msg){ msg.from = me; msg.mid = me + (++seq); msg.room = room;
+  if (bc) { try { bc.postMessage(msg) } catch (e) {} }
+  if (rt && net === 'SUBSCRIBED') rt.send({type: 'broadcast', event: 'm', payload: msg}).catch?.(() => {}); }
 function listen(fn){ handlers.push(fn) }
-if (bc) bc.onmessage = e => { if (e.data && e.data.from !== me) handlers.forEach(h => h(e.data)) };
-else addEventListener('storage', e => { if (e.key === 'cac25-msg' && e.newValue) { const m = JSON.parse(e.newValue); if (m.from !== me) handlers.forEach(h => h(m)) } });
+if (bc) bc.onmessage = e => deliver(e.data);
+function joinRoom(code){
+  room = clean(code); store.set('room', room);
+  try { if (rt && sb) sb.removeChannel(rt) } catch (e) {}
+  rt = null; net = 'offline'; netHooks.forEach(h => h(net));
+  if (!room || !window.supabase) return;
+  sb = sb || window.supabase.createClient(SB_URL, SB_KEY, {realtime: {params: {eventsPerSecond: 20}}});
+  const ch = sb.channel('cac-greet-' + room, {config: {broadcast: {self: false}}});
+  ch.on('broadcast', {event: 'm'}, ({payload}) => deliver(payload));
+  ch.subscribe(status => { if (rt !== ch) return; net = status; netHooks.forEach(h => h(net)); if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') setTimeout(() => { if (rt === ch) joinRoom(room) }, 3000) });
+  rt = ch;
+}
+function newRoom(){ const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let r = ''; for (let i = 0; i < 6; i++) r += a[Math.floor(Math.random() * a.length)]; return r }
 
 // ================================================= DISPLAY
 function startDisplay(){
@@ -280,7 +307,7 @@ function startDisplay(){
     let txt = '';
     if (it.captions) { const c = it.captions.find(c => t >= c[0] && t < c[1]); txt = c ? c[2] : '' }
     if (box) { const show = caps ? txt : ''; if (box.textContent !== show) box.textContent = show; box.classList.toggle('on', !!show) }
-    if (performance.now() - lastRep > 250) report(txt);
+    if (performance.now() - lastRep > 400) report(txt);
     raf = requestAnimationFrame(tick);
   }
   function report(cap){
@@ -307,11 +334,16 @@ function startDisplay(){
     else if (m.t === 'preload') { const p = $('pre'), it = byId[m.id]; if (it && it.src && p.getAttribute('src') !== it.src) { p.src = it.src; p.load() } }
     else if (m.t === 'ping') report();
   });
-  $('arm').addEventListener('click', () => {
-    armed = true; $('arm').hidden = true;
+  $('armRoom').value = room;
+  $('armF').addEventListener('submit', e => {
+    e.preventDefault();
+    const code = clean($('armRoom').value); if (!code) { $('armRoom').focus(); return }
+    joinRoom(code); armed = true; $('arm').hidden = true;
     const p = document.documentElement.requestFullscreen?.(); if (p && p.catch) p.catch(() => {});
     report();
   });
+  // small warning in the corner only while the link to the control is down after connecting
+  netHooks.push(st => { $('dnet').hidden = !armed || st === 'SUBSCRIBED' });
   let ht = 0; addEventListener('mousemove', () => { $('display').classList.remove('nocur'); clearTimeout(ht); ht = setTimeout(() => $('display').classList.add('nocur'), 1500) });
   addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); if (p && p.catch) p.catch(() => {}) } });
   setInterval(() => { if (!vid) report() }, 1000);
@@ -345,7 +377,7 @@ function startControl(){
     if (m.t === 'state') { const was = st.id; st = {...st, ...m}; seen = Date.now(); if (was !== st.id) drawList(); else paint(); conn() }
     if (m.t === 'ended' && auto && m.id === st.id) setTimeout(() => { if (st.ended && st.id === m.id) go(1) }, 1400);
   });
-  function conn(){ const ok = Date.now() - seen < 3000; const c = $('conn'); c.classList.toggle('ok', ok && st.armed); c.textContent = ok ? (st.armed ? 'Display connected' : 'Display open: click it once to connect sound') : 'Display not connected'; $('setup').hidden = ok && st.armed }
+  function conn(){ const ok = Date.now() - seen < 3500; const c = $('conn'); c.classList.toggle('ok', ok && st.armed); c.textContent = net !== 'SUBSCRIBED' && !ok ? 'Connecting to the internet link…' : ok ? (st.armed ? 'Display connected' : 'Display open: click Connect on it') : 'Display not connected'; $('setup').hidden = ok && st.armed }
   setInterval(() => { conn(); if (Date.now() - seen > 2500) send({t:'ping'}) }, 1000);
 
   function paint(){
@@ -388,7 +420,7 @@ function startControl(){
   $('cVol').value = Math.round(store.get('vol', 1) * 100);
   $('cVol').oninput = e => { const v = e.target.value / 100; store.set('vol', v); send({t:'vol', v}) };
   $('seek').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); send({t:'seek', f: (e.clientX - r.left) / r.width}) };
-  $('cCopy').onclick = () => { const url = LINK + '#display'; $('copied').textContent = url; const p = navigator.clipboard?.writeText(url); if (p) p.then(() => $('copied').textContent = 'Copied: ' + url).catch(() => {}) };
+  $('cCopy').onclick = () => { const url = LINK + '?room=' + room + '#display'; $('copied').textContent = url; const p = navigator.clipboard?.writeText(url); if (p) p.then(() => $('copied').textContent = 'Copied: ' + url).catch(() => {}) };
   addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT' && e.target.type === 'range') return;
     const k = e.key.toLowerCase();
@@ -401,6 +433,10 @@ function startControl(){
     else if (k === 'a') toggleAuto();
     else if (k === 'w') toggleMode();
   });
+  function setRoom(code){ joinRoom(code); $('roomTag').textContent = 'Room ' + room; $('roomBig').textContent = room; $('dLink').textContent = LINK.replace('https://','') + '?room=' + room + '#display'; seen = 0; conn() }
+  $('cRoom').onclick = () => setRoom(newRoom());
+  netHooks.push(st => { if (st === 'SUBSCRIBED') { send({t:'ping'}); send({t:'caps', on: caps}) } conn() });
+  setRoom(room || newRoom());
   send({t:'ping'}); send({t:'caps', on: caps}); send({t:'vol', v: store.get('vol', 1)});
   drawList(); conn();
 }
