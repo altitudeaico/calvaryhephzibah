@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Christmas Day Service · Calvary</title>
+<meta name="claude:search" content="A two-window presenter for a Christmas Day online service. The display window plays a branded opening ident and a run of video Christmas greetings in a widescreen Christmas at Calvary frame with names, places and captions, ready to share on a video call. The control window is the operator console: now playing, up next, a run order with skips and reordering, play, pause, next, holding slide, captions and transitions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--pink:#f50086;--cream:#fff4df;--purple:#301052;--deep:#2a0a4a;--orange:#ff7518;--yellow:#ffdf00;--cyan:#00d4e8;--ink:#0b0510;--panel:#1a0828;--line:rgba(255,244,223,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;color:var(--cream);font:16px/1.45 "Inter Tight",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+button{font:700 15px "Inter Tight",system-ui,sans-serif;color:var(--cream);background:var(--deep);border:0;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{background:#3d1466}button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+button.on{background:var(--pink)}
+</style>
+</head>
+<body>
+
+<style>
+#landing{min-height:100%;background:url(../build/bg.jpg) center/cover;display:grid;place-items:center;padding:24px}
+#landing .card{background:rgba(20,5,31,.92);border-radius:22px;padding:28px;max-width:720px;width:100%;display:grid;gap:18px}
+#landing img{width:min(340px,70%)}
+#landing h1{font:44px/1.05 Anton,Impact,sans-serif;margin:0}
+#landing p{margin:0;color:#eedcf8}
+#landing .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+#landing .two a{display:block;text-decoration:none;color:var(--cream);background:var(--deep);border-radius:14px;padding:16px 18px}
+#landing .two a:hover{background:var(--pink)}
+#landing .two b{font:28px/1.1 Anton,Impact,sans-serif;display:block;margin-bottom:4px}
+#landing ol{margin:0;padding-left:22px;display:grid;gap:6px;color:#eedcf8}
+</style>
+<section id="landing" hidden>
+  <div class="card">
+    <img src="../build/lockup.png" alt="Christmas at Calvary">
+    <h1>Christmas Day Service</h1>
+    <p>Two parts that work together, like the Sunday control room and overlay. The control can be on a different device (a phone, tablet or second laptop) from the display you share in Zoom. Both connect with the same room code.</p>
+    <div class="two">
+      <a href="#control"><b>Control</b>Your operator console. Keep it on your own screen.</a>
+      <a href="#display"><b>Display</b>The clean 16:9 picture you share in Zoom.</a>
+    </div>
+    <ol>
+      <li>On your control device, open this page ending <b>#control</b>. It shows a room code.</li>
+      <li>On the computer you share from, open this page ending <b>#display</b>, type the room code and click Connect.</li>
+      <li>In Zoom, share the display window and tick <b>Share sound</b>.</li>
+      <li>Run everything from the control.</li>
+    </ol>
+  </div>
+</section>
+
+<style>
+#display{position:fixed;inset:0;background:#000;overflow:hidden}
+#display.nocur{cursor:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;background:#1a0630;transform-origin:50% 50%}
+.bg{position:absolute;inset:0;background:url(../build/bg.jpg) center/cover}
+.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 55% 50%,rgba(42,10,74,.30),rgba(42,10,74,.05) 70%)}
+#scene{position:absolute;inset:0;transition:opacity .38s ease}
+#scene.out{opacity:0}
+.lock{position:absolute;left:52px;top:34px;width:380px}
+.round{position:absolute;right:52px;bottom:40px;width:150px;height:150px;filter:drop-shadow(0 6px 18px rgba(42,10,74,.6))}
+.win{position:absolute;border:7px solid #fff;border-radius:26px;overflow:hidden;background:#000;box-shadow:0 26px 60px rgba(11,5,16,.55)}
+.win video{display:block;width:100%;height:100%;object-fit:cover}
+.who{position:absolute;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.name{font:76px/1.02 Anton,Impact,sans-serif;text-transform:uppercase;color:var(--cream);background:var(--pink);padding:10px 26px 14px;transform:skewX(-6deg);box-shadow:8px 8px 0 var(--deep);max-width:100%}
+.name span{display:inline-block;transform:skewX(6deg)}
+.sub{font:800 30px/1.2 "Inter Tight",sans-serif;background:var(--yellow);color:var(--ink);padding:6px 16px;transform:skewX(-6deg)}
+.place{font:700 34px/1.25 "Inter Tight",sans-serif;color:var(--cream);background:rgba(42,10,74,.88);padding:10px 20px 12px;border-radius:12px;display:flex;gap:12px;align-items:center}
+.place svg{flex:none;width:26px;height:26px}
+.cap{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.cap div{font:800 42px/1.25 "Inter Tight",sans-serif;color:var(--cream);background:rgba(42,10,74,.92);border-radius:16px;padding:12px 26px 14px;text-align:center;opacity:0;transition:opacity .15s}
+.cap div.on{opacity:1}
+.full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.hold{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:38px;text-align:center}
+.hold img.big{width:900px}
+.hold .line{font:800 46px/1.2 "Inter Tight",sans-serif;background:rgba(42,10,74,.88);padding:14px 34px 16px;border-radius:16px}
+.hold .church{height:30px;opacity:.95}
+.card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;text-align:center;padding:0 160px}
+.card .eyebrow{font:800 34px/1 "Inter Tight",sans-serif;color:var(--ink);background:var(--yellow);padding:12px 26px;border-radius:999px;transform:skewX(-6deg)}
+.card .ctitle{font:150px/1 Anton,Impact,sans-serif;text-transform:uppercase;color:var(--cream);text-shadow:10px 10px 0 var(--deep);max-width:1600px}
+.card .cwho{font:64px/1 Anton,Impact,sans-serif;text-transform:uppercase;background:var(--pink);padding:14px 34px 18px;transform:skewX(-6deg);box-shadow:8px 8px 0 var(--deep)}
+.card .cwho span{display:inline-block;transform:skewX(6deg)}
+.card .cnote{font:800 44px/1.25 "Inter Tight",sans-serif;background:rgba(42,10,74,.88);padding:14px 32px 16px;border-radius:16px}
+.ytwin iframe{display:block;width:100%;height:100%;border:0;background:#000}
+#wipe{position:absolute;inset:-10% -60%;pointer-events:none;display:none}
+#wipe i{position:absolute;top:0;bottom:0;width:70%;transform:skewX(-14deg)}
+#wipe.go{display:block}
+#wipe.go i{animation:sweep .9s cubic-bezier(.7,0,.3,1) forwards}
+#wipe i:nth-child(1){background:var(--orange)}
+#wipe i:nth-child(2){background:var(--pink);animation-delay:.06s!important}
+#wipe i:nth-child(3){background:var(--deep);animation-delay:.12s!important}
+@keyframes sweep{from{left:-80%}to{left:130%}}
+#arm{position:absolute;inset:0;display:grid;place-items:center;background:rgba(11,5,16,.6);z-index:3;padding:16px}
+#arm form{background:#14051f;border:2px solid var(--pink);color:#fff;padding:22px 24px;border-radius:18px;display:grid;gap:12px;width:min(460px,100%)}
+#arm b{font:28px/1.1 Anton,Impact,sans-serif}
+#arm label{display:grid;gap:6px;font-weight:700;font-size:15px}
+#arm input{font:800 34px/1 "Inter Tight",sans-serif;letter-spacing:.12em;text-align:center;text-transform:uppercase;padding:10px;border-radius:12px;border:2px solid #5a2a80;background:#0b0510;color:var(--cream)}
+#arm button{background:var(--pink);min-height:54px;font-size:17px}
+#arm small{font-weight:600;font-size:13px;opacity:.85}
+#dnet{position:absolute;left:10px;bottom:8px;font:700 12px "Inter Tight",sans-serif;color:#fff;background:rgba(122,16,40,.9);padding:4px 8px;border-radius:6px;z-index:4}
+</style>
+<section id="display" hidden>
+  <div id="stage">
+    <div class="bg"></div>
+    <div id="scene"></div>
+    <div id="wipe"><i></i><i></i><i></i></div>
+  </div>
+  <div id="dnet" hidden>Reconnecting to control…</div>
+  <div id="arm"><form id="armF"><b>Connect this display</b><label>Room code from the control screen<input id="armRoom" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8"></label><button>Connect, turn on sound and go full screen</button><small>Do this before you share this window in Zoom</small></form></div>
+</section>
+
+<style>
+#control{min-height:100%;background:#0e0418;display:flex;flex-direction:column}
+#control header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--line);background:#14051f}
+#control header h1{font:26px/1 Anton,Impact,sans-serif;margin:0;letter-spacing:.01em}
+#conn{font:700 14px "Inter Tight",sans-serif;padding:7px 12px;border-radius:999px;background:#7a1028}
+#conn.ok{background:#0b6b3a}
+.cmain{flex:1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);gap:16px;padding:16px;align-items:start}
+@media(max-width:900px){.cmain{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.lab{font:800 13px "Inter Tight",sans-serif;color:var(--yellow);margin:0 0 8px}
+.now{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;align-items:center}
+@media(max-width:560px){.now{grid-template-columns:minmax(0,1fr)}}
+.now img,.next img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#000;display:block}
+.now h2{font:34px/1.05 Anton,Impact,sans-serif;margin:4px 0}
+.now .pl{color:#e6d2f2}
+#tag{display:inline-block;font:800 13px "Inter Tight",sans-serif;padding:4px 10px;border-radius:7px;background:#3a2150}
+#tag.t-live{background:#d1002f}#tag.t-hold{background:var(--yellow);color:var(--ink)}#tag.t-ended{background:#555}
+.time{font:800 30px/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;margin-top:8px}
+.time small{font-size:16px;color:#d9c2ea;font-weight:700}
+#seek{height:14px;background:rgba(255,255,255,.12);border-radius:7px;overflow:hidden;margin-top:12px;cursor:pointer}
+#seek i{display:block;height:100%;width:0;background:var(--yellow)}
+.cap-now{margin-top:10px;min-height:24px;color:#f3e3ff;font-size:15px}
+.transport{display:grid;grid-template-columns:1fr 1fr 1fr 1.6fr;gap:10px;margin-top:14px}
+.transport button{min-height:64px;font-size:18px}
+#cGo{background:var(--pink);font-size:22px}
+#cGo:hover{background:#ff2b9c}
+.toggles{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.toggles label{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;margin-left:auto}
+.toggles input[type=range]{width:140px;accent-color:var(--pink)}
+.next{display:grid;grid-template-columns:160px minmax(0,1fr);gap:12px;align-items:center;margin-top:16px}
+.next b{display:block;font-size:19px}
+.next span{color:#d9c2ea;font-size:14px}
+.keys{margin-top:14px;font-size:13px;color:#cdb5dd;line-height:1.7}
+.keys kbd{font:700 12px "Inter Tight",sans-serif;background:#2e1245;border-radius:5px;padding:1px 6px;color:var(--cream)}
+.runhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.runhead h2{font:24px Anton,Impact,sans-serif;margin:0}
+#tot{font-size:13px;color:#d9c2ea}
+#items{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:calc(100vh - 190px);overflow:auto}
+@media(max-width:900px){#items{max-height:none}}
+#items li{display:grid;grid-template-columns:24px 26px 72px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:#160620}
+#items li.cur{background:var(--pink)}
+#items li.nx{box-shadow:inset 0 0 0 2px var(--yellow)}
+#items li.off{opacity:.42}
+#items li.sec{display:block;background:none;font:20px/1.1 Anton,Impact,sans-serif;color:var(--yellow);padding:14px 4px 4px}
+#items li .yt{grid-column:2 / -1;font:15px "Inter Tight",sans-serif;padding:8px 10px;border-radius:8px;border:1px solid #5a2a80;background:#0b0510;color:var(--cream);width:100%}
+#items li .live{display:inline-block;font:800 11px "Inter Tight",sans-serif;background:var(--yellow);color:var(--ink);border-radius:5px;padding:1px 6px;margin-right:6px}
+#tot.warn{color:#ff8aa8;font-weight:800}
+#items li .n{font:800 13px "Inter Tight",sans-serif;color:#d9c2ea;text-align:right}
+#items li.cur .n{color:#fff}
+#items li img{width:72px;height:40px;object-fit:cover;border-radius:6px;background:#000}
+#items li .go{all:unset;cursor:pointer;display:block;padding:2px 0}
+#items li .go:focus-visible{outline:2px solid var(--yellow)}
+#items li b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#items li small{font-size:12px;color:#e9d6f5;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#items li .ctl{display:flex;gap:4px}
+#items li .ctl button{min-height:34px;min-width:34px;padding:0;font-size:13px}
+#items input{width:20px;height:20px;accent-color:var(--pink)}
+#setup{border-color:var(--yellow)}
+#setup ol{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
+#setup code{background:#2e1245;padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+.note{font-size:12px;color:#bfa6d0;margin-top:10px}
+</style>
+<section id="control" hidden>
+  <header>
+    <h1>Christmas Day Service · Control</h1>
+    <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span id="roomTag" style="font:800 15px 'Inter Tight';background:#2e1245;padding:7px 12px;border-radius:999px">Room –</span><button id="cRoom" style="min-height:36px">New code</button><span id="clock" style="font:800 15px 'Inter Tight';background:#2e1245;padding:7px 12px;border-radius:999px">Service clock –</span><button id="cClock" style="min-height:36px">Start clock</button><span id="conn">Display not connected</span></span>
+  </header>
+  <div class="cmain">
+    <div style="display:grid;gap:16px">
+      <div class="panel" id="setup">
+        <p class="lab">Set up the display</p>
+        <ol>
+          <li>On the computer you will share from, open <code id="dLink">calvaryhephzibah.co.uk/christmas/greetings/#display</code> in Chrome. It can be a different device from this one.</li>
+          <li>Type the room code <b id="roomBig" style="font-size:20px;color:var(--yellow);letter-spacing:.08em">–</b> and click Connect. That also turns on sound and goes full screen.</li>
+          <li>In Zoom, share that window and tick Share sound.</li>
+        </ol>
+        <div class="toggles"><button id="cCopy">Copy display link</button><span id="copied" class="note"></span></div>
+      </div>
+      <div class="panel">
+        <p class="lab">On screen now</p>
+        <div class="now">
+          <img id="nImg" alt="">
+          <div>
+            <span id="tag">Ready</span>
+            <h2 id="nName">Holding slide</h2>
+            <div class="pl" id="nPlace"></div>
+            <div class="time" id="nTime">–</div>
+          </div>
+        </div>
+        <div id="seek" title="Click to jump within this video"><i id="nProg"></i></div>
+        <div class="cap-now" id="nCap"></div>
+        <div class="transport">
+          <button id="cPrev">◀ Back</button>
+          <button id="cPlay">Play</button>
+          <button id="cRestart">⟲ Restart</button>
+          <button id="cGo">GO next ▶</button>
+        </div>
+        <div class="toggles">
+          <button id="cHold">Holding slide</button>
+          <button id="cCap">Captions</button>
+          <button id="cAuto">Auto-advance</button>
+          <button id="cMode">Transition: wipe</button>
+          <label>Volume <input type="range" id="cVol" min="0" max="100" value="100"></label>
+        </div>
+        <div class="next">
+          <img id="xImg" alt="">
+          <div><p class="lab" style="margin:0">Up next</p><b id="xName">–</b><span id="xMeta"></span></div>
+        </div>
+        <div class="keys"><kbd>→</kbd> or <kbd>Page Down</kbd> next · <kbd>←</kbd> back · <kbd>Space</kbd> play/pause · <kbd>H</kbd> holding slide · <kbd>C</kbd> captions · <kbd>A</kbd> auto · <kbd>W</kbd> wipe/fade · <kbd>R</kbd> restart. A clicker works on this window.</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="runhead"><div><h2>Run order</h2><span id="tot"></span></div><button id="cReset">Reset order</button></div>
+      <ol id="items"></ol>
+      <p class="note">Click a name to put it on screen. LIVE items show a title card while someone speaks. Tick to include, arrows to reorder. Order, links and the clock are saved in this browser only.</p>
+    </div>
+  </div>
+</section>
+
+<script src="../build/supabase.js"></script>
+<video id="pre" preload="auto" muted playsinline style="display:none"></video>
+
+<script>
+{
+const DATA = {"items": [{"id": "ident", "type": "full", "src": "../media/ident.mp4", "label": "Opening ident", "kind": "Ident", "dur": 14, "sec": "1 · Opening"}, {"id": "c-mute", "type": "card", "sec": "1 · Opening", "title": "Please mute your microphone", "who": "", "note": "Turn your sound up and sing along at home", "plan": 30, "label": "Mute reminder", "kind": "Live"}, {"id": "y-carol", "type": "yt", "sec": "1 · Opening", "title": "Opening carol", "who": "", "plan": 240, "label": "Opening carol (YouTube)", "kind": "YouTube"}, {"id": "c-welcome", "type": "card", "sec": "2 · Welcome", "title": "Welcome", "who": "", "note": "Christmas Day Service", "plan": 120, "label": "Welcome", "kind": "Live"}, {"id": "c-scripture", "type": "card", "sec": "3 · Scripture reading", "title": "Scripture reading", "who": "Pastor Shade Olatoye", "note": "", "plan": 180, "label": "Scripture reading · Pastor Shade Olatoye", "kind": "Live"}, {"id": "c-prayer", "type": "card", "sec": "4 · Prayer", "title": "Prayer", "who": "", "note": "", "plan": 180, "label": "Prayer", "kind": "Live"}, {"id": "g28", "type": "greet", "src": "../media/s28.mp4", "name": "Alvin Lawson", "sub": "O Holy Night", "place": "Kingston, Jamaica", "shape": "p", "dur": 66.19, "captions": [[1.66, 4.174, "O holy night!"], [4.174, 10.1, "The stars are brightly shining,"], [10.1, 15.022, "It is the night of our dear"], [15.022, 18.41, "Saviour's birth."], [18.41, 25.41, "Fall on your knees!"], [25.41, 34.52, "O hear the angel voices!"], [34.52, 38.788, "O night divine,"], [38.788, 47.878, "O night when Christ was born; O"], [47.878, 58.318, "night divine, O night,"], [58.318, 65.89, "O night divine!"]], "label": "Alvin Lawson, O Holy Night", "kind": "Greeting", "sec": "5 · O Holy Night"}, {"id": "c-manc", "type": "card", "sec": "6 · From Calvary in Manchester", "title": "From Calvary in Manchester", "who": "", "note": "Christmas greetings from our church family", "plan": 12, "label": "Title: From Calvary in Manchester", "kind": "Live"}, {"id": "g23", "type": "greet", "src": "../media/s23.mp4", "name": "Pastor Kayode Ogungbenro", "sub": "", "place": "Manchester", "shape": "p", "dur": 31.004, "captions": [[1.042, 2.376, "To all Calvary,"], [2.376, 5.194, "at home and in the diaspora,"], [5.194, 8.134, "I just want to wish everyone a"], [8.134, 9.908, "Merry Christmas."], [10.322, 12.49, "Joy of the season will be ours"], [12.49, 14.863, "as we all celebrate the anniversary of"], [14.863, 16.986, "the birth of our Lord Jesus Christ."], [16.986, 19.852, "As we look forward to 2027,"], [21.706, 24.839, "and all the benefits He has prepared"], [24.839, 26.844, "for us in 2027,"], [27.418, 29.234, "in the mighty name of Jesus."], [29.234, 30.704, "Happy New Year in advance."]], "label": "Pastor Kayode Ogungbenro", "kind": "Greeting", "sec": "6 · From Calvary in Manchester"}, {"id": "g03", "type": "greet", "src": "../media/s03.mp4", "name": "Sister Margaret", "sub": "", "place": "Manchester", "shape": "p", "dur": 11.492, "captions": [[0.09, 2.234, "Hello, this is Sister Margaret."], [2.234, 4.479, "To all my brothers and sisters at"], [4.479, 6.987, "Calvary, a very Merry Christmas and a"], [6.987, 8.902, "prosperous New Year to come."], [8.902, 10.156, "God bless you all."], [10.156, 11.192, "Thank you."]], "label": "Sister Margaret", "kind": "Greeting", "sec": "6 · From Calvary in Manchester"}, {"id": "g27", "type": "greet", "src": "../media/s27.mp4", "name": "Mummy Oso", "sub": "", "place": "Manchester", "shape": "p", "dur": 60.201, "captions": [[0.09, 1.974, "Good morning, good morning."], [1.974, 4.532, "Merry Christmas and Happy New Year in"], [4.532, 7.273, "advance to all the Calvary family,"], [7.273, 8.946, "home and abroad."], [8.946, 10.602, "Merry Christmas."], [10.602, 12.332, "As we celebrate the birth of our"], [12.332, 13.748, "Lord Jesus Christ,"], [13.748, 15.776, "I want to thank God for each"], [15.776, 17.458, "and every one of us,"], [17.458, 18.724, "for your prayers,"], [18.724, 20.06, "for your kindness,"], [20.06, 22.922, "and the way we have stood together"], [22.922, 24.578, "as one family."], [24.578, 27.674, "Bless God for the life of everybody."], [27.674, 29.785, "I pray that the love of God"], [29.785, 31.896, "will continue in our midst,"], [31.896, 34.336, "in the mighty name of Jesus."], [34.336, 37.086, "As we are looking into the year"], [37.086, 39.232, "2027, it will be a great year"], [39.232, 40.042, "for us."], [40.042, 41.779, "The love of God will continue to"], [41.779, 43.074, "be in our lives."], [43.074, 45.138, "The Lord is our hope for years"], [45.138, 47.002, "to come, and I pray that He"], [47.002, 48.314, "will be with us."], [48.314, 49.644, "He will guide us,"], [49.644, 52.377, "He will continue with us through all"], [52.377, 54.034, "of 2027 and beyond,"], [54.034, 54.68, "by His power,"], [54.68, 56.386, "in the mighty name of Jesus."], [56.386, 59.067, "Merry Christmas and Happy New Year in"], [59.067, 59.901, "advance."]], "label": "Mummy Oso", "kind": "Greeting", "sec": "6 · From Calvary in Manchester"}, {"id": "g02", "type": "greet", "src": "../media/s02.mp4", "name": "Sister Petty", "sub": "", "place": "Manchester", "shape": "p", "dur": 8.331, "captions": [[0.09, 8.031, "Merry Christmas and Happy New Year!"]], "label": "Sister Petty", "kind": "Greeting", "sec": "6 · From Calvary in Manchester"}, {"id": "g33", "type": "greet", "src": "../media/s33.mp4", "name": "Rev. Dr Olowodola", "sub": "", "place": "", "shape": "w", "dur": 64.98, "captions": [[0.09, 3.381, "What a great joy to celebrate Christmas"], [3.381, 7.067, "with Calvary, and to wish you a"], [7.067, 11.722, "very Merry Christmas and a wonderful 2027."], [11.722, 14.526, "No doubt, you are going to enjoy"], [14.526, 17.213, "His presence all of this season and"], [17.213, 19.885, "beyond, because He has promised He will"], [19.885, 21.613, "never leave you nor forsake you."], [21.613, 23.322, "And Emmanuel is with us."], [23.322, 26.796, "This year, the year that is incoming,"], [26.97, 29.458, "be a year of rest for you."], [29.458, 32.58, "You'll be rested from worries and anxiety."], [32.786, 35.09, "You'll be rested from troubles."], [35.09, 36.697, "You will be restored from pain,"], [36.697, 38.756, "you will be restored from sicknesses and"], [38.756, 39.908, "diseases."], [40.146, 42.793, "That's the promise of the Lord for"], [42.793, 43.102, "you."], [43.102, 45.819, "That scripture, Isaiah chapter 30 verse 15:"], [45.819, 48.26, "For thus saith the Lord God,"], [48.466, 51.622, "the Holy One of Israel; In returning"], [51.622, 54.646, "and rest shall ye be saved; in"], [54.646, 57.825, "quietness and in confidence shall be your"], [57.825, 58.442, "strength."], [58.442, 60.701, "I wish you a Merry Christmas and"], [60.701, 62.516, "a prosperous 2027,"], [62.516, 63.9, "Calvary."], [64.01, 64.68, "Amen."]], "label": "Rev. Dr Olowodola", "kind": "Greeting", "sec": "6 · From Calvary in Manchester"}, {"id": "g25", "type": "greet", "src": "../media/s25.mp4", "name": "Mummy Dorcas Akintunde", "sub": "", "place": "Manchester", "shape": "p", "dur": 47.036, "captions": [[0.09, 1.777, "Hello, Calvary family."], [1.777, 3.82, "I want to wish you"], [4.634, 7.071, "a Merry Christmas and a Happy New"], [7.071, 8.762, "Year in advance,"], [8.762, 11.588, "and I want to share with you"], [11.588, 14.284, "this Christmas song."], [14.618, 20.033, "Brightest and best Brightest and best of"], [20.033, 23.096, "the sons of the morning,"], [23.096, 27.138, "dawn on our darkness and lend us"], [27.138, 30.691, "Thine aid; star of the east,"], [30.691, 33.658, "the horizon adorning,"], [33.658, 41.33, "guide where our infant Redeemer is laid."], [41.33, 43.983, "Merry Christmas and Happy New Year in"], [43.983, 46.736, "advance to all the Calvary family."]], "label": "Mummy Dorcas Akintunde", "kind": "Greeting", "sec": "6 · From Calvary in Manchester"}, {"id": "g31", "type": "greet", "src": "../media/s31.mp4", "name": "Dr Tulloch", "sub": "", "place": "Manchester", "shape": "p", "dur": 13.892, "captions": [[0.09, 4.568, "Happy Christmas to all members of Calvary,"], [4.568, 7.93, "Manchester, and diaspora,"], [7.93, 11.948, "and a very good and prosperous New"], [11.948, 13.592, "Year, 2027."]], "label": "Dr Tulloch", "kind": "Greeting", "sec": "6 · From Calvary in Manchester"}, {"id": "g01", "type": "greet", "src": "../media/s01.mp4", "name": "", "sub": "", "place": "Manchester", "shape": "p", "dur": 12.003, "captions": [[0.09, 6.337, "We wish you a merry,"], [6.337, 11.703, "merry Christmas!"]], "label": "Tamoya and Joy", "kind": "Greeting", "sec": "6 · From Calvary in Manchester"}, {"id": "c-message", "type": "card", "sec": "7 · A short message", "title": "A short message", "who": "Pastor Shade Olatoye", "note": "", "plan": 600, "label": "A short message · Pastor Shade Olatoye", "kind": "Live"}, {"id": "c-word", "type": "card", "sec": "8 · Receiving the word", "title": "Receiving the word", "who": "", "note": "", "plan": 300, "label": "Receiving the word", "kind": "Live"}, {"id": "c-world", "type": "card", "sec": "9 · Calvary around the world", "title": "Calvary around the world", "who": "Pastor Shade Olatoye", "note": "Our church family in the diaspora", "plan": 240, "label": "Calvary around the world · Pastor Shade Olatoye", "kind": "Live"}, {"id": "g20", "type": "greet", "src": "../media/s20.mp4", "name": "Pastor Roman Blashcko", "sub": "", "place": "The church in Bohumin, Czech Republic", "shape": "w", "dur": 17.988, "captions": [[0.09, 2.258, "Hello everybody in Manchester."], [2.258, 3.818, "Hello from the Czech Republic!"], [3.818, 5.535, "And we'd like to wish you a"], [5.535, 6.978, "Merry Christmas."], [6.978, 7.566, "Happy New Year!"], [7.566, 9.522, "Happy 2027!"], [9.522, 11.476, "We hope we see you soon here"], [11.476, 12.677, "in the Czech Republic."], [12.677, 13.669, "God bless you all."], [13.669, 14.347, "We love you."], [14.347, 15.426, "We miss you."], [15.426, 16.506, "Happy New Year!"], [16.506, 17.688, "And Merry Christmas!"]], "label": "Pastor Roman Blashcko", "kind": "Greeting", "sec": "9 · Calvary around the world"}, {"id": "g32", "type": "greet", "src": "../media/s32.mp4", "name": "Honourable and Lady Eva Sekyere", "sub": "", "place": "Ghana", "shape": "w", "dur": 50.42, "captions": [[0.09, 1.708, "Merry Christmas!"], [2.73, 6.242, "Both in the diaspora and in Manchester."], [6.242, 8.573, "The Lord has been very good to"], [8.573, 9.274, "us."], [9.274, 10.86, "He has provided for us and He"], [10.86, 13.586, "has protected us throughout the whole year."], [13.586, 15.889, "Let us give thanks to the Almighty"], [15.889, 16.618, "God."], [16.618, 19.354, "As we enter the new year,"], [19.354, 23.264, "we pray that the Almighty God will"], [23.264, 26.644, "bring more hope and opportunities to us,"], [26.644, 29.618, "so that together we can win more"], [29.618, 32.972, "souls for the Kingdom of God."], [37.192, 39.605, "I pray for divine health,"], [39.605, 42.715, "more opportunities, prosperity,"], [42.715, 44.057, "and above all,"], [44.057, 46.514, "staying closer to God."], [46.514, 48.138, "God bless you all."], [48.138, 50.12, "Merry Christmas."]], "label": "Honourable and Lady Eva Sekyere", "kind": "Greeting", "sec": "9 · Calvary around the world"}, {"id": "g10", "type": "greet", "src": "../media/s10.mp4", "name": "Honourable David Kombe", "sub": "", "place": "Nairobi, Kenya", "shape": "p", "dur": 55.476, "captions": [[0.09, 1.452, "Praise the Lord."], [1.946, 3.25, "Merry Christmas."], [3.25, 7.21, "My name is David Kombe from Nairobi."], [7.21, 9.185, "As you celebrate the birth of our"], [9.185, 12.636, "Saviour and our Lord Jesus Christ,"], [13.098, 17.084, "I give thanks for the valued relationship"], [17.226, 20.472, "and friendship that we share with brothers"], [20.472, 24.19, "and sisters of Calvary Church in the"], [24.19, 25.986, "United Kingdom."], [25.986, 27.22, "May the hope,"], [27.394, 32.276, "peace, joy and love of Jesus Christ"], [32.29, 35.898, "fill your homes in this season."], [35.898, 38.348, "As I share with you the glory,"], [38.778, 42.174, "the wonder and the miracle of this"], [42.174, 46.892, "season, I wish you a Merry Christmas."], [49.778, 52.97, "May the Lord bless you abundantly."], [52.97, 55.176, "Thank you very much."]], "label": "Honourable David Kombe", "kind": "Greeting", "sec": "9 · Calvary around the world"}, {"id": "g11", "type": "greet", "src": "../media/s11.mp4", "name": "Sister June Rhuweza", "sub": "", "place": "Nairobi, Kenya", "shape": "l43", "dur": 27.996, "captions": [[0.09, 1.038, "To Pastor Shade,"], [1.038, 3.716, "the leadership and members of Calvary Hephzibah"], [3.716, 5.445, "Church, I greet you all in the"], [5.445, 7.978, "mighty name of Jesus Christ."], [7.978, 9.57, "My name is June Rhuweza,"], [9.57, 12.276, "I have such fond memories."], [12.946, 14.477, "While studying in Manchester,"], [14.477, 15.956, "you gave me a home away from"], [15.956, 18.346, "home and nurtured my walk with Christ,"], [18.346, 20.025, "for which I'm eternally grateful."], [20.025, 21.308, "I just want to wish you a"], [21.308, 23.456, "Merry Christmas and a glorious,"], [23.456, 25.114, "prosperous New Year,"], [25.114, 26.258, "2027."], [26.258, 27.696, "God bless you."]], "label": "Sister June Rhuweza", "kind": "Greeting", "sec": "9 · Calvary around the world"}, {"id": "g12", "type": "greet", "src": "../media/s12.mp4", "name": "Pastors Bona and Angela", "sub": "", "place": "Malawi", "shape": "p", "dur": 41.764, "captions": [[0.09, 2.193, "Merry Christmas to you all,"], [2.193, 4.522, "Calvary Hephzibah Full Gospel,"], [4.522, 7.5, "in Manchester, United Kingdom."], [14.154, 17.302, "May God's blessing overtake you as you"], [17.302, 19.074, "enter into 2027."], [19.074, 20.698, "May His peace,"], [20.698, 24.854, "blessing, guidance and protection be yours,"], [24.854, 26.287, "in Jesus' name,"], [26.287, 29.194, "throughout 2027 and beyond."], [29.194, 33.017, "And may He extend your territory in"], [33.017, 35.247, "all aspects of life,"], [35.247, 37.346, "in Jesus' name."], [37.346, 40.634, "We wish you all the best."], [40.634, 41.464, "Amen."]], "label": "Pastors Bona and Angela", "kind": "Greeting", "sec": "9 · Calvary around the world"}, {"id": "g13", "type": "greet", "src": "../media/s13.mp4", "name": "Sister Mwangala Sii Bonna", "sub": "", "place": "Gaborone, Botswana and Lusaka, Zambia", "shape": "p", "dur": 47.452, "captions": [[0.09, 3.027, "Hello Pastor Shade and the Calvary Church"], [3.027, 4.236, "family."], [6.378, 8.297, "I'm in Gaborone,"], [8.297, 11.392, "Botswana, and I'm also in Lusaka,"], [11.392, 12.314, "Zambia."], [12.314, 15.917, "I first met Pastor Emmanuel and Pastor"], [15.917, 19.243, "Shade when I came to the University"], [19.243, 22.322, "of Manchester, 1990 to 1993."], [22.322, 25.51, "I have fond memories of us going"], [25.51, 29.194, "to Germany and the Lake District."], [29.194, 30.322, "At this time,"], [30.322, 33.058, "I just want to wish you all,"], [33.058, 35.732, "Pastor Shade and the Calvary Church family,"], [35.732, 39.594, "a very Merry Christmas and a prosperous"], [39.594, 40.722, "2027."], [40.722, 43.12, "May the peace of God rest on"], [43.12, 45.023, "you and your families."], [45.023, 46.346, "In Jesus' name,"], [46.346, 47.152, "Amen."]], "label": "Sister Mwangala Sii Bonna", "kind": "Greeting", "sec": "9 · Calvary around the world"}, {"id": "g14", "type": "greet", "src": "../media/s14.mp4", "name": "Sister Nom", "sub": "", "place": "Swaziland, now Scotland", "shape": "p", "dur": 24.564, "captions": [[0.09, 1.924, "Hello, this is Sister Nom,"], [1.924, 4.574, "from Swaziland, currently in Scotland."], [4.574, 7.223, "I would like to wish Calvary Hephzibah"], [7.223, 8.914, "a Merry Christmas."], [8.914, 10.6, "God of hope bless you."], [10.6, 12.906, "Romans 15, verse 13 says,"], [12.906, 14.975, "May the God of hope fill you"], [14.975, 17.163, "with joy and peace in believing,"], [17.163, 19.442, "so that you may abound in hope"], [19.442, 20.97, "of the Holy Spirit."], [20.97, 22.289, "May God bless you."], [22.289, 24.264, "Have a Merry Christmas."]], "label": "Sister Nom", "kind": "Greeting", "sec": "9 · Calvary around the world"}, {"id": "g19", "type": "greet", "src": "../media/s19.mp4", "name": "Drs Mawire and Loving Grace", "sub": "", "place": "Sheffield, originally from Zimbabwe", "shape": "w", "dur": 43.948, "captions": [[5.826, 7.409, "Would like to say a happy,"], [7.409, 10.25, "Merry Christmas to all of you."], [10.25, 12.322, "Thank you so much for your love"], [12.322, 15.019, "and the wonderful relationship we've enjoyed"], [15.019, 16.378, "over the years."], [16.378, 17.266, "Thank you."], [17.266, 18.474, "God bless you."], [18.474, 21.118, "Merry Christmas and Happy New Year!"], [21.118, 23.982, "We pray for prosperity and increase in"], [23.982, 25.41, "the new year,"], [25.41, 28.828, "impacting lives, families being enriched,"], [28.828, 30.834, "in the name of Jesus."], [30.834, 32.906, "Thank you for the powerful ministry,"], [32.906, 34.314, "and keep walking."], [34.314, 35.615, "The Lord is with you,"], [35.615, 36.962, "in Jesus' name."], [36.962, 37.542, "Amen."], [37.542, 38.411, "Bye bye."], [38.411, 40.053, "Merry Christmas."], [40.053, 41.986, "And happy birthday,"], [41.986, 43.648, "Pastor Shade!"]], "label": "Drs Mawire and Loving Grace", "kind": "Greeting", "sec": "9 · Calvary around the world"}, {"id": "g15", "type": "greet", "src": "../media/s15.mp4", "name": "Dr and Mrs Gyekye and family", "sub": "", "place": "Accra, Ghana", "shape": "p", "dur": 51.105, "captions": [[0.09, 4.243, "Merry Christmas all the way from Accra,"], [4.243, 5.37, "Ghana."], [5.37, 8.366, "Yes, we are so happy to reconnect"], [8.366, 9.78, "with you all."], [9.78, 11.317, "26 years ago,"], [11.317, 14.941, "we found the church and we loved"], [14.941, 15.56, "it."], [15.56, 17.786, "And we walked away with a lot"], [17.786, 19.789, "of love, a lot of the word"], [19.789, 21.23, "of Christ in us,"], [21.23, 23.61, "which we have carried with us all"], [23.61, 24.91, "these 26 years."], [24.91, 25.945, "We thank God."], [25.945, 28.458, "We thank God for Pastor Shade and"], [28.458, 29.82, "Pastor Olatoye."], [29.82, 33.103, "And as a product of our marvellous"], [33.103, 36.41, "wedding in Manchester in 2002,"], [36.41, 42.9, "We wish you a Merry Christmas,"], [42.9, 46.796, "and a Happy New Year!"]], "label": "Dr and Mrs Gyekye and family", "kind": "Greeting", "sec": "9 · Calvary around the world"}, {"id": "g17", "type": "greet", "src": "../media/s17.mp4", "name": "Professor Eunice Akoto", "sub": "", "place": "Arkansas, USA, visiting Ghana", "shape": "p", "dur": 54.228, "captions": [[0.09, 0.592, "Hello!"], [0.592, 4.033, "Season's greetings from Professor Eunice Akoto,"], [4.033, 5.938, "to the glory of God."], [5.938, 7.471, "I believe those of you who have"], [7.471, 9.099, "been at Calvary for over 20 years"], [9.099, 10.258, "remember me."], [10.258, 13.783, "I attended the University of Manchester,"], [13.783, 16.042, "and I have so many fond memories"], [16.042, 17.906, "of my time there."], [17.906, 20.0, "At the moment I'm teaching and living"], [20.0, 21.213, "in the United States,"], [21.213, 23.156, "but I'm back in Ghana visiting."], [23.156, 25.194, "That's where I'm recording from."], [25.194, 27.515, "And I'm so blessed and grateful that"], [27.515, 30.172, "Calvary was part of my journey."], [30.25, 32.276, "And so, as we celebrate the birth"], [32.276, 34.72, "of our Lord and Saviour Jesus Christ,"], [34.72, 37.297, "I pray that your families are filled"], [37.297, 40.013, "with peace, your homes are filled with"], [40.013, 42.101, "peace, and you find joy in the"], [42.101, 44.41, "time you spend with friends and family"], [44.41, 46.244, "during this season."], [46.442, 47.983, "So from my family to yours,"], [47.983, 50.458, "I wish you a wonderful Christmas celebration"], [50.458, 52.746, "and a prosperous New Year ahead."], [52.746, 53.928, "God bless you all."]], "label": "Professor Eunice Akoto", "kind": "Greeting", "sec": "9 · Calvary around the world"}, {"id": "g04", "type": "greet", "src": "../media/s04.mp4", "name": "Dr Ankie Scott Joseph", "sub": "", "place": "Barbados", "shape": "p", "dur": 36.804, "captions": [[6.81, 10.994, "Together we send you warm greetings."], [10.994, 13.412, "Merry Christmas."], [14.994, 19.456, "Sending Merry Christmas from my family in"], [19.456, 20.786, "Barbados."], [20.786, 22.506, "Merry Christmas, Calvary!"], [22.506, 23.992, "God bless all of you."], [23.992, 24.871, "Love to you,"], [24.871, 27.906, "Pastor Shade, and to the entire church"], [27.906, 29.434, "there at Calvary."], [29.434, 31.994, "We're sending you a warm,"], [31.994, 34.688, "sunny Christmas over here,"], [34.688, 36.504, "to you in the cold winter."]], "label": "Dr Ankie Scott Joseph", "kind": "Greeting", "sec": "9 · Calvary around the world"}, {"id": "g09", "type": "greet", "src": "../media/s09.mp4", "name": "Dr Jany", "sub": "", "place": "St Lucia", "shape": "p", "dur": 38.515, "captions": [[0.09, 1.893, "Hi everybody, my name is Jany,"], [1.893, 3.929, "and I live in the beautiful island"], [3.929, 5.946, "of St Lucia in the Caribbean."], [5.946, 8.142, "I would like to wish everyone at"], [8.142, 10.671, "Calvary a Merry Christmas and a Happy"], [10.671, 11.516, "New Year."], [11.516, 13.416, "I pray that God blesses you,"], [13.416, 15.496, "and I pray that He keeps you"], [15.496, 16.823, "and guards all your ways,"], [16.823, 18.406, "and takes care of you and your"], [18.406, 19.096, "families."], [19.096, 21.272, "I have wonderful memories of going to"], [21.272, 22.532, "church in Manchester."], [22.532, 24.766, "I met some wonderful people whom I"], [24.766, 26.567, "still talk to occasionally."], [26.567, 27.853, "I was also blessed,"], [27.853, 29.204, "very blessed indeed,"], [29.204, 32.381, "to have met Pastors Emmanuel and Shade"], [32.381, 33.122, "Olatoye."], [33.122, 35.323, "So again, Merry Christmas,"], [35.323, 36.449, "Happy New Year."], [36.449, 38.215, "God bless you always."]], "label": "Dr Jany", "kind": "Greeting", "sec": "9 · Calvary around the world"}, {"id": "g16", "type": "greet", "src": "../media/s16.mp4", "name": "Alvin Lawson", "sub": "", "place": "Kingston, Jamaica", "shape": "p", "dur": 42.636, "captions": [[0.09, 3.331, "Hi everyone, I'm Alvin from Kingston,"], [3.331, 4.748, "Jamaica."], [4.954, 8.229, "I want to take this opportunity to"], [8.229, 10.322, "wish Pastor Shade,"], [10.322, 13.892, "her family, the membership of Calvary across"], [13.892, 17.32, "the UK and across the diaspora a"], [17.32, 19.868, "merry, merry Christmas."], [20.17, 23.242, "And may this season find you all"], [23.242, 24.7, "in good health,"], [25.002, 29.162, "and may the blessings of Christ overflow"], [29.162, 30.498, "in our lives."], [30.498, 34.69, "I wish you all a Merry Christmas"], [34.69, 37.253, "and a very Happy New Year when"], [37.253, 39.663, "it comes, from Kingston,"], [39.663, 41.012, "Jamaica."], [41.186, 42.336, "Bless you all."]], "label": "Alvin Lawson", "kind": "Greeting", "sec": "9 · Calvary around the world"}, {"id": "g05", "type": "greet", "src": "../media/s05.mp4", "name": "Michael and Jessica Kabalu", "sub": "", "place": "Florida, USA", "shape": "p", "dur": 41.668, "captions": [[0.09, 2.322, "Merry Christmas, Calvary!"], [2.322, 4.781, "My advice to you all at the"], [4.781, 8.118, "close of this year is to continuously"], [8.118, 11.719, "look for opportunities to share the good"], [11.719, 16.307, "news, to remind people that Christ loves"], [16.307, 21.929, "them, and that only through Christ we"], [21.929, 24.094, "get peace to the world,"], [24.094, 27.175, "and everything it is that they're looking"], [27.175, 28.496, "for in the world."], [28.496, 30.551, "We get that through Christ."], [30.551, 33.119, "So don't forget that Christ is the"], [33.119, 34.106, "reason."], [34.106, 35.43, "So we miss you,"], [35.43, 36.837, "we love you all."], [36.837, 38.079, "God bless you."], [38.079, 41.368, "Merry Christmas and Happy New Year!"]], "label": "Michael and Jessica Kabalu", "kind": "Greeting", "sec": "9 · Calvary around the world"}, {"id": "g08", "type": "greet", "src": "../media/s08.mp4", "name": "Dr Wande Omidiran-Sage", "sub": "", "place": "Ohio, USA", "shape": "p", "dur": 11.863, "captions": [[1.65, 3.464, "A prosperous 2027,"], [3.464, 6.538, "filled with many blessings,"], [6.538, 9.357, "opportunities, and many reasons to celebrate,"], [9.357, 10.139, "in Jesus' name."], [10.139, 11.563, "Have a great celebration."]], "label": "Dr Wande Omidiran-Sage", "kind": "Greeting", "sec": "9 · Calvary around the world"}, {"id": "g26", "type": "greet", "src": "../media/s26.mp4", "name": "Drs Oluyemi and family", "sub": "", "place": "Atlanta, Georgia, USA", "shape": "p", "dur": 33.533, "captions": [[0.066, 1.86, "Isaiah 9:6."], [1.86, 6.376, "For unto us a child is born,"], [6.376, 9.886, "unto us a son is given,"], [9.886, 13.04, "and the government will be upon His"], [13.04, 16.642, "shoulder, and His name will be called"], [16.642, 20.232, "Wonderful Counselor, Mighty God,"], [20.232, 24.722, "Everlasting Father, Prince of Peace."], [24.722, 30.676, "From Atlanta, Georgia: Merry Christmas!"]], "label": "Drs Oluyemi and family", "kind": "Greeting", "sec": "9 · Calvary around the world"}, {"id": "g18", "type": "greet", "src": "../media/s18.mp4", "name": "Dr Valerie Dye", "sub": "", "place": "Bowmanville, Ontario, Canada", "shape": "p", "dur": 29.204, "captions": [[0.09, 1.714, "Hello, Calvary members."], [1.714, 3.047, "This is Dr Valerie Dye,"], [3.047, 5.77, "and I'm bringing you greetings from Bowmanville,"], [5.77, 7.114, "Ontario, Canada."], [7.114, 8.679, "May the peace of God be with"], [8.679, 10.675, "you all this Christmas season and in"], [10.675, 11.938, "the year ahead."], [11.938, 13.987, "I pray that in 2027 the blessings"], [13.987, 15.976, "of our Lord will overtake you in"], [15.976, 18.034, "health, prosperity."], [18.034, 20.013, "I pray that your finances will be"], [20.013, 22.458, "blessed, your families will be blessed in"], [22.458, 23.498, "every way."], [23.498, 25.93, "Merry Christmas and a prosperous New Year"], [25.93, 27.725, "to everyone at Calvary Church."], [27.725, 28.904, "God bless you."]], "label": "Dr Valerie Dye", "kind": "Greeting", "sec": "9 · Calvary around the world"}, {"id": "g21", "type": "greet", "src": "../media/s21.mp4", "name": "Dr Fred Opeyemi and family", "sub": "", "place": "Toronto, Canada", "shape": "p", "dur": 53.644, "captions": [[0.09, 3.117, "Good morning to the church in Manchester,"], [3.117, 4.836, "Calvary Hephzibah"], [12.346, 14.576, "I want to say Merry Christmas and"], [14.576, 16.741, "Happy New Year in advance to the"], [16.741, 18.626, "church, and to all the members of"], [18.626, 19.57, "the church."], [19.57, 20.999, "Remain with us forever,"], [20.999, 21.952, "in Jesus' name."], [21.952, 22.309, "Amen."], [22.309, 23.917, "I have the word of God for"], [23.917, 26.282, "you and for the church for 2027,"], [26.282, 27.763, "and it is taken from the book"], [27.763, 29.195, "of Psalms, 106,"], [29.195, 30.077, "verse 4."], [30.077, 33.42, "It says, \"Remember me.\" And I pray"], [33.42, 35.366, "that God will remember this church,"], [35.366, 37.734, "everyone, every one of us,"], [37.734, 40.338, "in 2027, in the name of Jesus."], [40.338, 42.366, "\"Remember me, O Lord,"], [42.366, 44.906, "when You show favour to Your people.\""], [44.906, 49.378, "Merry Christmas!"], [49.378, 51.917, "We love you from Canada."], [51.917, 53.344, "Thank you."]], "label": "Dr Fred Opeyemi and family", "kind": "Greeting", "sec": "9 · Calvary around the world"}, {"id": "g06", "type": "greet", "src": "../media/s06.mp4", "name": "Brother Wolfram Kagi", "sub": "", "place": "Germany, now Switzerland", "shape": "p", "dur": 44.948, "captions": [[0.09, 2.503, "Hi there, this is Wolfram,"], [2.503, 5.138, "from Germany originally."], [5.138, 8.01, "We now live here in Switzerland."], [8.01, 9.601, "It's been more than 30 years ago"], [9.601, 10.588, "that I"], [12.922, 15.156, "Manchester, and we had a wonderful time"], [15.156, 16.114, "together."], [16.114, 18.986, "A very nice surprise: we were able"], [18.986, 21.777, "to visit Shade two and a half"], [21.777, 24.216, "years ago, my son David and myself,"], [24.216, 25.954, "and this is wonderful,"], [25.954, 28.235, "that we met again after 30 years,"], [28.235, 30.383, "and I still found that Shade is"], [30.383, 32.329, "just the same as she used to"], [32.329, 34.344, "be more than 30 years ago."], [34.344, 36.724, "And I wish you all a wonderful"], [36.724, 40.082, "time together with your celebration,"], [40.082, 43.242, "and a wonderful Christmas Day."], [43.242, 43.943, "Happy New Year."], [43.943, 44.648, "Bye bye."]], "label": "Brother Wolfram Kagi", "kind": "Greeting", "sec": "9 · Calvary around the world"}, {"id": "g24", "type": "greet", "src": "../media/s24.mp4", "name": "Sister Linda Loh", "sub": "", "place": "Singapore", "shape": "p", "dur": 31.336, "captions": [[0.09, 3.357, "Hello everyone, this is Linda from Singapore."], [3.357, 5.274, "I'm so glad that I can see"], [5.274, 6.127, "you online."], [6.127, 7.973, "I want to wish all of you"], [7.973, 11.18, "Merry Christmas and Happy New Year."], [11.194, 13.337, "My New Year's wish for 2027 is"], [13.337, 16.268, "that the Gospel be spread to all"], [17.274, 19.947, "who have not heard of baby Jesus"], [19.947, 20.352, "yet."], [20.352, 22.54, "And I pray that you have a"], [22.54, 24.972, "very, very good year."], [25.114, 28.684, "Happy 2027 and Merry Christmas again."], [28.73, 29.9, "Thank you."], [30.074, 31.036, "Bye bye."]], "label": "Sister Linda Loh", "kind": "Greeting", "sec": "9 · Calvary around the world"}, {"id": "g07", "type": "greet", "src": "../media/s07.mp4", "name": "Sister Nokutenda", "sub": "", "place": "Stoke-on-Trent, UK", "shape": "p", "dur": 47.252, "captions": [[0.09, 1.428, "Hi Calvary family,"], [1.428, 3.378, "my name is Nokutenda."], [3.378, 6.162, "I graduated in 2020 from the University"], [6.162, 7.207, "of Manchester."], [7.207, 9.834, "I then moved to Stoke-on-Trent."], [9.834, 11.909, "I have found a great church called"], [11.909, 13.924, "Temple Church, where I serve as a"], [13.924, 16.162, "leader in children's ministry."], [16.162, 17.376, "I'd just like to thank you all"], [17.376, 18.551, "for your support and prayers,"], [18.551, 20.282, "as well as being under your care."], [20.282, 22.61, "And the same way that you have"], [22.61, 25.087, "blessed me, I would also like to"], [25.087, 27.94, "bless you with a reading from Numbers"], [27.94, 29.842, "6, verses 24 to 26,"], [29.842, 32.585, "which says: The Lord bless you and"], [32.585, 35.065, "keep you; the Lord make His face"], [35.065, 37.499, "shine upon you and be gracious to"], [37.499, 40.463, "you; the Lord lift up His countenance"], [40.463, 42.801, "upon you, and give you all peace."], [42.801, 43.901, "In Jesus' name,"], [43.901, 44.714, "Amen."], [44.714, 46.952, "Merry Christmas and a Happy New Year."]], "label": "Sister Nokutenda", "kind": "Greeting", "sec": "9 · Calvary around the world"}, {"id": "g22", "type": "greet", "src": "../media/s22.mp4", "name": "Brother Wolfram Kagi", "sub": "On the piano", "place": "Switzerland", "shape": "w", "dur": 71.52, "captions": [[0.09, 39.926, "A Christmas gift,"], [39.926, 71.22, "at the piano."]], "label": "Brother Wolfram Kagi, piano", "kind": "Greeting", "sec": "9 · Calvary around the world"}, {"id": "world", "type": "greet", "src": "../media/world.mp4", "name": "Calvary Around the World", "sub": "", "place": "24 voices", "shape": "v", "dur": 86.8, "captions": [], "label": "Calvary Around the World (compilation)", "kind": "Compilation", "sec": "9 · Calvary around the world", "off": true}, {"id": "y-emmanuel", "type": "yt", "sec": "10 · Pastor Emmanuel on the Holy Spirit", "title": "Pastor Emmanuel on the Holy Spirit", "who": "Pastor Emmanuel", "plan": 300, "label": "Pastor Emmanuel on the Holy Spirit", "kind": "YouTube"}, {"id": "c-closing", "type": "card", "sec": "11 · Closing prayer", "title": "Closing prayer", "who": "", "note": "", "plan": 120, "label": "Closing prayer", "kind": "Live"}, {"id": "end", "type": "end", "sec": "12 · Close", "title": "Merry Christmas", "who": "", "note": "from all of us at Calvary Hephzibah", "plan": 30, "label": "Closing slide", "kind": "Slide"}]};
+const LINK = 'https://calvaryhephzibah.co.uk/christmas/greetings/service/';
+const $ = id => document.getElementById(id);
+const store = {get(k,d){try{const v=localStorage.getItem('cacsvc-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('cacsvc-'+k,JSON.stringify(v))}catch(e){}}};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0') };
+const byId = Object.fromEntries(DATA.items.map(it => [it.id, it]));
+const defOrder = DATA.items.map(it => it.id);
+const poster = it => it && it.src ? it.src.replace('media/','poster/').replace('.mp4','.jpg') : '../build/bg.jpg';
+
+// link between control and display: Supabase Realtime broadcast (any devices, same room code),
+// plus BroadcastChannel for two windows in the same browser. Messages are de-duplicated by id.
+const SB_URL = 'https://pfycvgbrsbecznkcikwt.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBmeWN2Z2Jyc2JlY3pua2Npa3d0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUzNzY1NDgsImV4cCI6MjA5MDk1MjU0OH0.xw_DSmC0brKC7K9H-rxNG0HKKDi4I-dNSEoZKERvHcQ';
+const me = Math.random().toString(36).slice(2);
+const clean = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+let room = clean(new URLSearchParams(location.search).get('room') || store.get('room', ''));
+let bc = null; try { bc = new BroadcastChannel('cac-svc-2026') } catch (e) {}
+const handlers = [], seenIds = new Set(); let seq = 0, sb = null, rt = null, net = 'offline';
+const netHooks = [];
+function deliver(m){ if (!m || m.from === me || m.room !== room || seenIds.has(m.mid)) return; seenIds.add(m.mid); if (seenIds.size > 800) seenIds.clear(); handlers.forEach(h => h(m)) }
+function send(msg){ msg.from = me; msg.mid = me + (++seq); msg.room = room;
+  if (bc) { try { bc.postMessage(msg) } catch (e) {} }
+  if (rt && net === 'SUBSCRIBED') rt.send({type: 'broadcast', event: 'm', payload: msg}).catch?.(() => {}); }
+function listen(fn){ handlers.push(fn) }
+if (bc) bc.onmessage = e => deliver(e.data);
+function joinRoom(code){
+  room = clean(code); store.set('room', room);
+  try { if (rt && sb) sb.removeChannel(rt) } catch (e) {}
+  rt = null; net = 'offline'; netHooks.forEach(h => h(net));
+  if (!room || !window.supabase) return;
+  sb = sb || window.supabase.createClient(SB_URL, SB_KEY, {realtime: {params: {eventsPerSecond: 20}}});
+  const ch = sb.channel('cac-svc-' + room, {config: {broadcast: {self: false}}});
+  ch.on('broadcast', {event: 'm'}, ({payload}) => deliver(payload));
+  ch.subscribe(status => { if (rt !== ch) return; net = status; netHooks.forEach(h => h(net)); if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') setTimeout(() => { if (rt === ch) joinRoom(room) }, 3000) });
+  rt = ch;
+}
+function newRoom(){ const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let r = ''; for (let i = 0; i < 6; i++) r += a[Math.floor(Math.random() * a.length)]; return r }
+
+// ================================================= DISPLAY
+function startDisplay(){
+  const stage = $('stage'), scene = $('scene'), wipe = $('wipe');
+  let cur = null, holding = true, vid = null, raf = 0, busy = false, caps = true, vol = 1, queue = null, armed = false, lastRep = 0;
+  let ytUrl = '';
+  function ytEmbed(u){
+    if (!u) return '';
+    let id = '', start = 0;
+    try { const x = new URL(u.trim()); if (x.hostname.includes('youtu.be')) id = x.pathname.slice(1); else id = x.searchParams.get('v') || (x.pathname.match(/\/(embed|live|shorts)\/([\w-]+)/) || [])[2] || '';
+      const t = x.searchParams.get('t') || x.searchParams.get('start'); if (t) start = parseInt(t) || 0 } catch (e) { if (/^[\w-]{11}$/.test(u.trim())) id = u.trim() }
+    return id ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&enablejsapi=1&rel=0&modestbranding=1&playsinline=1${start ? '&start=' + start : ''}` : '';
+  }
+  function ytCmd(f){ const fr = document.getElementById('ytf'); if (fr) fr.contentWindow.postMessage(JSON.stringify({event: 'command', func: f, args: []}), '*') }
+  function fit(){ const s = Math.min(innerWidth/1920, innerHeight/1080); stage.style.transform = `translate(-50%,-50%) scale(${s})` }
+  addEventListener('resize', fit); fit();
+  const pin = '<svg viewBox="0 0 24 24"><path fill="#ffdf00" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
+  const brand = '<img class="lock" src="../build/lockup.png" alt="Christmas at Calvary"><img class="round" src="../build/roundel.png" alt="Calvary Hephzibah">';
+  function layout(it){
+    if (it.shape === 'v') return {win:[690,62,540,960], who:[52,330,520], cap:[1290,82,580,900], capw:560};
+    if (it.shape === 'p') return {win:[500,82,720,900], who:[52,330,410], cap:[1290,82,580,900], capw:560};
+    if (it.shape === 'l43') return {win:[600,62,1040,780], who:[52,330,500], cap:[560,872,1120,150], capw:1100};
+    return {win:[520,62,1344,756], who:[52,330,430], cap:[520,846,1150,170], capw:1130};
+  }
+  function render(){
+    cancelAnimationFrame(raf); if (vid) { vid.pause(); vid.removeAttribute('src'); vid.load(); vid = null }
+    const it = cur ? byId[cur] : null;
+    if (holding || !it) { scene.innerHTML = '<div class="hold"><img class="big" src="../build/lockup.png" alt="Christmas at Calvary"><img class="church" src="../build/church.png" alt="Calvary Hephzibah"></div><img class="round" src="../build/roundel.png" alt="">'; report(); return }
+    if (it.type === 'end' || it.type === 'card') {
+      scene.innerHTML = `<img class="lock" src="../build/lockup.png" alt="Christmas at Calvary"><div class="card">${it.type === 'end' ? '<img src="../build/lockup.png" alt="" style="width:620px">' : '<div class="eyebrow">Christmas Day Service</div>'}<div class="ctitle">${esc(it.title)}</div>${it.who ? `<div class="cwho"><span>${esc(it.who)}</span></div>` : ''}${it.note ? `<div class="cnote">${esc(it.note)}</div>` : ''}</div><img class="round" src="../build/roundel.png" alt="">`;
+      if (it.type === 'end') scene.querySelector('.lock').remove();
+      const t = scene.querySelector('.ctitle'); let fs = 150; while (t.scrollHeight > 330 && fs > 80) { fs -= 10; t.style.fontSize = fs + 'px' }
+      report(); return }
+    if (it.type === 'yt') {
+      const e = ytEmbed(ytUrl);
+      scene.innerHTML = brand + (e ? `<div class="win ytwin" style="left:520px;top:62px;width:1344px;height:756px"><iframe id="ytf" src="${esc(e)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>` :
+        `<div class="win" style="left:520px;top:62px;width:1344px;height:756px;display:grid;place-items:center;font:800 40px 'Inter Tight';color:#fff4df;background:#2a0a4a">Video link not set</div>`) +
+        `<div class="who" style="left:52px;top:330px;width:430px"><div class="name"><span>${esc(it.title)}</span></div>${it.who ? `<div class="place">${esc(it.who)}</div>` : ''}</div>`;
+      const nm = scene.querySelector('.name'); if (nm) { let fs = 76; while (nm.scrollWidth > 430 && fs > 40) { fs -= 4; nm.style.fontSize = fs + 'px' } }
+      report(); return }
+    if (it.type === 'full') scene.innerHTML = `<video class="full" src="${esc(it.src)}" playsinline preload="auto"></video>`;
+    else {
+      const g = layout(it), [x,y,w,h] = g.win, [wx,wy,ww] = g.who, [cx,cy,cw,ch] = g.cap;
+      scene.innerHTML = brand +
+        `<div class="win" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><video src="${esc(it.src)}" playsinline preload="auto"></video></div>` +
+        `<div class="who" style="left:${wx}px;top:${wy}px;width:${ww}px">` +
+          (it.name ? `<div class="name"><span>${esc(it.name)}</span></div>` : '') +
+          (it.sub ? `<div class="sub">${esc(it.sub)}</div>` : '') +
+          (it.place ? `<div class="place">${pin}<span>${esc(it.place)}</span></div>` : '') +
+        `</div><div class="cap" style="left:${cx}px;top:${cy}px;width:${cw}px;height:${ch}px"><div style="max-width:${g.capw}px"></div></div>`;
+      const nm = scene.querySelector('.name');
+      if (nm) { let fs = 76; while (nm.scrollWidth > ww && fs > 40) { fs -= 4; nm.style.fontSize = fs + 'px' } }
+    }
+    vid = scene.querySelector('video'); vid.volume = vol;
+    vid.addEventListener('ended', () => { report(); send({t:'ended', id: cur}) });
+    vid.addEventListener('play', () => report()); vid.addEventListener('pause', () => report());
+    tick();
+  }
+  function tick(){
+    if (!vid) return;
+    const it = byId[cur], t = vid.currentTime;
+    const box = scene.querySelector('.cap div');
+    let txt = '';
+    if (it.captions) { const c = it.captions.find(c => t >= c[0] && t < c[1]); txt = c ? c[2] : '' }
+    if (box) { const show = caps ? txt : ''; if (box.textContent !== show) box.textContent = show; box.classList.toggle('on', !!show) }
+    if (performance.now() - lastRep > 400) report(txt);
+    raf = requestAnimationFrame(tick);
+  }
+  function report(cap){
+    lastRep = performance.now();
+    send({t:'state', id: cur, holding, time: vid ? vid.currentTime : 0, dur: vid ? (vid.duration || byId[cur]?.dur || 0) : 0,
+          paused: vid ? vid.paused : true, ended: vid ? vid.ended : false, cap: cap || '', armed});
+  }
+  function play(){ if (vid) { const p = vid.play(); if (p) p.catch(() => report()) } }
+  function transition(mode, apply){
+    if (busy) { queue = [mode, apply]; return } busy = true;
+    const done = () => { busy = false; if (queue) { const q = queue; queue = null; transition(q[0], q[1]) } };
+    if (mode === 'wipe') { wipe.classList.remove('go'); void wipe.offsetWidth; wipe.classList.add('go'); setTimeout(apply, 420); setTimeout(() => { wipe.classList.remove('go'); done() }, 1050) }
+    else { scene.classList.add('out'); setTimeout(() => { apply(); scene.classList.remove('out'); setTimeout(done, 380) }, 400) }
+  }
+  listen(m => {
+    if (m.t === 'show') transition(m.mode || 'wipe', () => { cur = m.id; ytUrl = m.url || ''; holding = false; caps = m.caps !== false; render(); play() });
+    else if (m.t === 'hold') transition(m.mode || 'fade', () => { holding = m.on; render(); if (!holding) play() });
+    else if (m.t === 'play') { play(); ytCmd('playVideo') }
+    else if (m.t === 'pause') { if (vid) vid.pause(); ytCmd('pauseVideo') }
+    else if (m.t === 'restart') { if (vid) { vid.currentTime = 0; play() } else { const fr = document.getElementById('ytf'); if (fr) fr.contentWindow.postMessage(JSON.stringify({event: 'command', func: 'seekTo', args: [0, true]}), '*') } }
+    else if (m.t === 'seek') { if (vid && vid.duration) vid.currentTime = m.f * vid.duration }
+    else if (m.t === 'caps') caps = m.on;
+    else if (m.t === 'vol') { vol = m.v; if (vid) vid.volume = vol }
+    else if (m.t === 'preload') { const p = $('pre'), it = byId[m.id]; if (it && it.src && p.getAttribute('src') !== it.src) { p.src = it.src; p.load() } }
+    else if (m.t === 'ping') report();
+  });
+  $('armRoom').value = room;
+  $('armF').addEventListener('submit', e => {
+    e.preventDefault();
+    const code = clean($('armRoom').value); if (!code) { $('armRoom').focus(); return }
+    joinRoom(code); armed = true; $('arm').hidden = true;
+    const p = document.documentElement.requestFullscreen?.(); if (p && p.catch) p.catch(() => {});
+    report();
+  });
+  // small warning in the corner only while the link to the control is down after connecting
+  netHooks.push(st => { $('dnet').hidden = !armed || st === 'SUBSCRIBED' });
+  let ht = 0; addEventListener('mousemove', () => { $('display').classList.remove('nocur'); clearTimeout(ht); ht = setTimeout(() => $('display').classList.add('nocur'), 1500) });
+  addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); if (p && p.catch) p.catch(() => {}) } });
+  setInterval(() => { if (!vid) report() }, 1000);
+  render();
+}
+
+// ================================================= CONTROL
+function startControl(){
+  let order = store.get('order', defOrder).filter(id => byId[id]);
+  for (const id of defOrder) if (!order.includes(id)) order.push(id);
+  let off = new Set(store.get('off', DATA.items.filter(i => i.off).map(i => i.id)));
+  let caps = store.get('caps', true), auto = store.get('auto', false), mode = store.get('mode', 'wipe');
+  let urls = store.get('urls', {}); let clockStart = store.get('clock', 0); let shownAt = Date.now();
+  let st = {id: null, holding: true, time: 0, dur: 0, paused: true, ended: false, cap: '', armed: false}, seen = 0;
+
+  const pos = () => st.id ? order.indexOf(st.id) : -1;
+  function step(from, dir){ let p = from; do { p += dir } while (p >= 0 && p < order.length && off.has(order[p])); return (p < 0 || p >= order.length) ? -1 : p }
+  const nextId = () => { const p = step(pos(), 1); return p < 0 ? null : order[p] };
+
+  function show(id){ if (!id) return; st = {...st, id, holding: false, time: 0, paused: false, ended: false, cap: ''}; send({t:'show', id, mode, caps, url: urls[id] || ''}); shownAt = Date.now(); if (!clockStart && id !== 'ident' ? false : !clockStart) { clockStart = Date.now(); store.set('clock', clockStart) } drawList(); const n = nextId(); if (n) send({t:'preload', id: n}) }
+  function go(dir){
+    if (st.holding && st.id) { send({t:'hold', on: false, mode}); return }
+    const p = step(pos(), dir); if (p >= 0) show(order[p]);
+  }
+  function hold(){ send({t:'hold', on: !st.holding, mode: 'fade'}) }
+  function toggleCaps(){ caps = !caps; store.set('caps', caps); send({t:'caps', on: caps}); paint() }
+  function toggleAuto(){ auto = !auto; store.set('auto', auto); paint() }
+  function toggleMode(){ mode = mode === 'wipe' ? 'fade' : 'wipe'; store.set('mode', mode); paint() }
+  function playPause(){ if (!st.id || st.holding) return go(1); send({t: st.paused || st.ended ? 'play' : 'pause'}) }
+
+  listen(m => {
+    if (m.t === 'state') { const was = st.id; st = {...st, ...m}; seen = Date.now(); if (was !== st.id) drawList(); else paint(); conn() }
+    if (m.t === 'ended' && auto && m.id === st.id) setTimeout(() => { if (st.ended && st.id === m.id) go(1) }, 1400);
+  });
+  function conn(){ const ok = Date.now() - seen < 3500; const c = $('conn'); c.classList.toggle('ok', ok && st.armed); c.textContent = net !== 'SUBSCRIBED' && !ok ? 'Connecting to the internet link…' : ok ? (st.armed ? 'Display connected' : 'Display open: click Connect on it') : 'Display not connected'; $('setup').hidden = ok && st.armed }
+  setInterval(() => { conn(); if (Date.now() - seen > 2500) send({t:'ping'}) }, 1000);
+
+  function paint(){
+    const it = st.id ? byId[st.id] : null, hold = st.holding || !it;
+    const img = hold ? '../build/bg.jpg' : poster(it); if ($('nImg').getAttribute('src') !== img) $('nImg').src = img;
+    $('nName').textContent = hold ? 'Holding slide' : it.label;
+    $('nPlace').textContent = hold ? (it ? 'Paused on: ' + it.label : 'Christmas at Calvary') : (it.place || it.kind);
+    let tg = 'Ready', cls = '';
+    if (hold) { tg = 'Holding slide'; cls = 't-hold' } else if (it.type === 'card') { tg = 'Live segment'; cls = 't-live' } else if (it.type === 'yt') { tg = 'YouTube on screen'; cls = 't-live' } else if (!it.src) { tg = 'On screen'; cls = 't-live' } else if (st.ended) { tg = 'Ended'; cls = 't-ended' } else if (st.paused) { tg = 'Paused' } else { tg = 'Playing'; cls = 't-live' }
+    $('tag').textContent = tg; $('tag').className = cls;
+    const d = st.dur || (it && it.dur) || 0;
+    const onFor = (Date.now() - shownAt) / 1000;
+    $('nTime').innerHTML = !hold && it.src ? `${fmt(st.time)} <small>/ ${fmt(d)} · ${fmt(d - st.time)} left</small>` : (!hold && it.plan ? `${fmt(onFor)} <small>on screen · planned ${fmt(it.plan)}${onFor > it.plan ? ' · over time' : ''}</small>` : '–');
+    $('nProg').style.width = (!hold && d ? 100 * st.time / d : 0) + '%';
+    $('nCap').textContent = !hold && st.cap ? '“' + st.cap + '”' : '';
+    $('cPlay').textContent = st.paused || st.ended || hold ? 'Play' : 'Pause';
+    $('cHold').classList.toggle('on', st.holding); $('cCap').classList.toggle('on', caps); $('cAuto').classList.toggle('on', auto); $('cMode').textContent = mode === 'wipe' ? 'Transition: wipe' : 'Transition: fade';
+    const n = nextId(), nx = n ? byId[n] : null;
+    const xi = st.holding && it ? poster(it) : (nx ? poster(nx) : '../build/bg.jpg'); if ($('xImg').getAttribute('src') !== xi) $('xImg').src = xi;
+    $('xName').textContent = st.holding && it ? it.label + ' (back from holding)' : (nx ? nx.label : 'End of run');
+    $('xMeta').textContent = st.holding && it ? '' : (nx ? [nx.place || nx.who, nx.dur ? fmt(nx.dur) : (nx.plan ? 'about ' + fmt(nx.plan) : '')].filter(Boolean).join(' · ') : '');
+    clock();
+    document.querySelectorAll('#items li').forEach(li => { li.classList.toggle('cur', li.dataset.id === st.id && !st.holding); li.classList.toggle('nx', li.dataset.id === n) });
+  }
+  function planOf(it){ return it.dur || it.plan || 0 }
+  function clock(){
+    const c = $('clock'); if (!c) return;
+    if (!clockStart) { c.textContent = 'Service clock not started'; $('cClock').textContent = 'Start clock'; return }
+    const el = (Date.now() - clockStart) / 1000; let rest = 0; const p = pos();
+    order.forEach((id, i) => { if (off.has(id) || i < p) return; const it = byId[id]; rest += i === p ? Math.max(0, planOf(it) - (it.src ? st.time : (Date.now() - shownAt) / 1000)) : planOf(it) });
+    const fin = new Date(Date.now() + rest * 1000);
+    c.textContent = `Running ${fmt(el)} · ends about ${fin.toTimeString().slice(0, 5)} · ${Math.round((el + rest) / 60)} min total`;
+    c.style.background = el + rest > 3660 ? '#7a1028' : '#2e1245'; $('cClock').textContent = 'Reset clock';
+  }
+  $('cClock').onclick = () => { clockStart = clockStart ? 0 : Date.now(); store.set('clock', clockStart); clock() };
+  setInterval(() => { clock(); const it = st.id ? byId[st.id] : null; if (it && !it.src) paint() }, 1000);
+  function drawList(){
+    let total = 0, last = '', html = '';
+    order.forEach((id, i) => { const it = byId[id]; if (!off.has(id)) total += planOf(it);
+      if (it.sec !== last) { html += `<li class="sec">${esc(it.sec)}</li>`; last = it.sec }
+      const meta = it.type === 'card' ? `<span class="live">LIVE</span>${esc(it.who || it.note || '')} · about ${fmt(it.plan)}` : it.type === 'yt' ? `<span class="live">YOUTUBE</span>about ${fmt(it.plan)}` : esc(it.place || it.kind) + (it.dur ? ' · ' + fmt(it.dur) : '');
+      html += `<li data-i="${i}" data-id="${esc(id)}" class="${off.has(id)?'off':''}"><input type="checkbox" ${off.has(id)?'':'checked'} aria-label="Include ${esc(it.label)}" data-act="tog"><span class="n">${i+1}</span><img src="${esc(poster(it))}" alt=""><button class="go" data-act="go"><b>${esc(it.label)}</b><small>${meta}</small></button><span class="ctl"><button data-act="up" aria-label="Move up">↑</button><button data-act="dn" aria-label="Move down">↓</button></span>${it.type === 'yt' ? `<input class="yt" data-act="url" data-id="${esc(id)}" placeholder="Paste the YouTube link here" value="${esc(urls[id] || '')}">` : ''}</li>` });
+    $('items').innerHTML = html;
+    $('tot').textContent = ` ${order.filter(i => !off.has(i)).length} items · planned about ${Math.round(total/60)} min${total > 3600 ? ' (over the hour)' : ''}`;
+    $('tot').classList.toggle('warn', total > 3600);
+    paint();
+  }
+  $('items').addEventListener('input', e => { if (e.target.dataset.act !== 'url') return; urls[e.target.dataset.id] = e.target.value.trim(); store.set('urls', urls) });
+  $('items').addEventListener('change', e => { if (e.target.dataset.act === 'url') drawList() });
+  $('items').addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return; const i = +b.closest('li').dataset.i, act = b.dataset.act, id = order[i];
+    if (act === 'go') return show(id);
+    if (act === 'url') return;
+    if (act === 'tog') { b.checked ? off.delete(id) : off.add(id); store.set('off', [...off]); return drawList() }
+    const j = act === 'up' ? i - 1 : i + 1; if (j < 0 || j >= order.length) return;
+    [order[i], order[j]] = [order[j], order[i]]; store.set('order', order); drawList();
+  });
+  $('cReset').onclick = () => { order = defOrder.slice(); off = new Set(DATA.items.filter(i => i.off).map(i => i.id)); store.set('order', order); store.set('off', [...off]); drawList() };
+  $('cPrev').onclick = () => go(-1); $('cGo').onclick = () => go(1); $('cPlay').onclick = playPause;
+  $('cRestart').onclick = () => send({t:'restart'}); $('cHold').onclick = hold; $('cCap').onclick = toggleCaps; $('cAuto').onclick = toggleAuto; $('cMode').onclick = toggleMode;
+  $('cVol').value = Math.round(store.get('vol', 1) * 100);
+  $('cVol').oninput = e => { const v = e.target.value / 100; store.set('vol', v); send({t:'vol', v}) };
+  $('seek').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); send({t:'seek', f: (e.clientX - r.left) / r.width}) };
+  $('cCopy').onclick = () => { const url = LINK + '?room=' + room + '#display'; $('copied').textContent = url; const p = navigator.clipboard?.writeText(url); if (p) p.then(() => $('copied').textContent = 'Copied: ' + url).catch(() => {}) };
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') return;
+    const k = e.key.toLowerCase();
+    if (['arrowright','pagedown','n'].includes(k)) { e.preventDefault(); go(1) }
+    else if (['arrowleft','pageup','p'].includes(k)) { e.preventDefault(); go(-1) }
+    else if (k === ' ' || k === 'k') { e.preventDefault(); playPause() }
+    else if (k === 'r') send({t:'restart'});
+    else if (k === 'h') hold();
+    else if (k === 'c') toggleCaps();
+    else if (k === 'a') toggleAuto();
+    else if (k === 'w') toggleMode();
+  });
+  function setRoom(code){ joinRoom(code); $('roomTag').textContent = 'Room ' + room; $('roomBig').textContent = room; $('dLink').textContent = LINK.replace('https://','') + '?room=' + room + '#display'; seen = 0; conn() }
+  $('cRoom').onclick = () => setRoom(newRoom());
+  netHooks.push(st => { if (st === 'SUBSCRIBED') { send({t:'ping'}); send({t:'caps', on: caps}) } conn() });
+  setRoom(room || newRoom());
+  send({t:'ping'}); send({t:'caps', on: caps}); send({t:'vol', v: store.get('vol', 1)});
+  drawList(); conn();
+}
+
+const view = location.hash.replace('#', '');
+if (view === 'display') { $('display').hidden = false; document.body.style.overflow = 'hidden'; startDisplay() }
+else if (view === 'control') { $('control').hidden = false; startControl() }
+else $('landing').hidden = false;
+addEventListener('hashchange', () => location.reload());
+}
+</script>
+</body>
+</html>
