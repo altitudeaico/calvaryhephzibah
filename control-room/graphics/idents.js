@@ -291,7 +291,7 @@ export function deriveSectionCues(cues, sys) {
   };
   cues.forEach(c => {
     const f = c.fields || {};
-    if (c.type === 'song') add('Carol', f.title);
+    if (c.type === 'song') add(section.songLabel || 'Carol', f.title);
     else if (c.type === 'reading') add(f.eyebrow || 'Reading', f.title);
     else if (c.type === 'performance') add('Presentation', f.title);
     else if (c.type === 'announcement' && /sermon/i.test(f.eyebrow || '')) add('Sermon', f.title);
