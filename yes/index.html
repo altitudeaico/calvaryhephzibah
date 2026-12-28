@@ -145,7 +145,7 @@ function show(p){
  $('msg').replaceChildren(...p.msg.map(t=>{const e=document.createElement('p');e.textContent=t;return e}));
  $('verse').textContent='“'+p.verse+'”';$('ref').textContent=p.ref;$('prayer').textContent=p.prayer;$('word').textContent=p.word;
  $('intro').textContent='We made a song and a film about all of you. Turn it up, and look out for your moment.';
- $('jump').textContent='Jump to '+(/ and /.test(p.name)?'your moment together':'your moment');
+ $('jump').textContent='Jump to '+(p.team?'your team':/ and /.test(p.name)?'your moment together':'your moment');
  $('stage').classList.remove('in');$('ask').hidden=$('fill').hidden=$('tap').hidden=false;
  for(const i of['name','role','down','letter','film'])$(i).hidden=true;
  scrollTo(0,0);
