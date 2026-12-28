@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>You Said Yes</title>
+<meta name="description" content="A thank you from your Calvary family.">
+<link rel="canonical" href="https://calvaryhephzibah.co.uk/yes/">
+<link rel="icon" href="/favicon-32.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Calvary Hephzibah">
+<meta property="og:title" content="You Said Yes"><meta property="og:description" content="There’s something here for you, with love from your Calvary family.">
+<meta property="og:url" content="https://calvaryhephzibah.co.uk/yes/"><meta property="og:image" content="https://calvaryhephzibah.co.uk/yes/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="You Said Yes, in big paper cut-out letters">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#7d1a1e"><meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<style>
+@font-face{font-family:Alfa;src:url(alfa.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Elite;src:url(elite.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Marker;src:url(marker.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Bitter;src:url(bitter.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--bg:#7d1a1e;--disc:#c8322b;--paper:#fffaf0;--cream:#f3e6cf;--ink:#1d1718;--red:#c8322b;--must:#eeb02f;--teal:#1f7a78}
+*{box-sizing:border-box;margin:0;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:400 1.125rem/1.6 Bitter,Georgia,serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,select:focus-visible,h1:focus-visible{outline:4px solid #fff;outline-offset:4px}
+.slip{display:inline-block;background:var(--paper);box-shadow:4px 5px 0 rgba(30,12,10,.3)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:.34;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .2 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas><div class="grain" aria-hidden="true"></div>
+
+<style>
+.stage{position:relative;height:100vh;height:100svh;min-height:560px;max-height:1100px;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:20px 16px 0;text-align:center}
+.rays{position:absolute;left:50%;top:52%;width:260vmax;height:260vmax;margin:-130vmax;background:repeating-conic-gradient(rgba(255,255,255,.09) 0 9deg,transparent 9deg 18deg);animation:turn 90s steps(720) infinite}
+@keyframes turn{to{transform:rotate(1turn)}}
+.lights{position:absolute;left:0;top:-6px;width:100%;height:64px}
+.head{position:relative;z-index:3;padding-top:44px;min-height:150px;display:grid;justify-items:center;align-content:start;gap:12px}
+h1{font:400 clamp(2.1rem,10.5vw,4.6rem)/1.05 Alfa,Rockwell,serif;outline-offset:8px}
+h1 .slip{padding:.16em .42em .2em;background:var(--red);color:var(--paper);transform:rotate(-2.5deg);max-width:92vw;text-wrap:balance}
+.ask{font:400 clamp(1.25rem,5.6vw,1.9rem)/1.3 Elite,monospace;padding:.35em .7em;transform:rotate(1deg);max-width:23em}
+.role{font:400 clamp(1.05rem,4.6vw,1.5rem)/1.25 Elite,monospace;padding:.35em .7em;transform:rotate(1.2deg)}
+.fig{position:relative;z-index:2;width:100%;height:100%;display:grid;place-items:end center}
+.disc{position:absolute;left:50%;bottom:16%;width:min(96vw,82svh,860px);aspect-ratio:1;translate:-50% 0;fill:var(--disc);filter:drop-shadow(7px 9px 0 rgba(30,12,10,.25));animation:tick 9s steps(9) infinite}
+@keyframes tick{to{rotate:16deg}}
+.fig button{position:absolute;inset:0;width:100%;background:none;border:0;padding:0}
+.fig img{position:absolute;left:50%;bottom:-2px;translate:-50% 0;height:100%;max-width:min(100%,1240px);object-fit:contain;object-position:50% 100%}
+#yes{position:absolute;left:50%;bottom:-20px;width:min(74vw,46svh,430px);translate:-50% 0;transform-origin:50% 100%;animation:wave 1.7s ease-in-out infinite}
+#yes b{position:relative;z-index:1;display:block;border:clamp(9px,2.4vw,15px) solid var(--paper);background:var(--yes,var(--teal));color:var(--paper);font:400 min(23vw,14.4svh,134px)/1 Alfa,Rockwell,serif;padding:.24em 0 .3em;box-shadow:8px 10px 0 rgba(30,12,10,.3)}
+#yes:after{content:'';display:block;width:clamp(20px,5vw,30px);height:min(26svh,240px);margin:-4px auto 0;background:#a8693c;box-shadow:7px 8px 0 rgba(30,12,10,.3)}
+@keyframes wave{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(3.5deg)}}
+#me{opacity:0;filter:drop-shadow(10px 10px 0 rgba(30,12,10,.3));transform-origin:50% 100%}
+.in #me{opacity:1;animation:drop .5s cubic-bezier(.2,1.5,.4,1) both}
+.in #yes{animation:off .42s cubic-bezier(.5,-.3,.8,.6) both}
+@keyframes off{0%{opacity:1}99%{opacity:1}100%{transform:translate(70vw,-90%) rotate(38deg);opacity:0;visibility:hidden}}
+@keyframes drop{0%{transform:translateY(-70%) rotate(-7deg) scale(1.12)}100%{transform:none}}
+.foot{position:absolute;z-index:4;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;display:grid;justify-items:center}
+.big{border:0;font:400 1.35rem/1.1 Marker,cursive;color:var(--ink);background:var(--must);padding:18px 30px;min-height:60px;box-shadow:5px 6px 0 rgba(30,12,10,.4);transform:rotate(-1.5deg)}
+.big:disabled{opacity:.75;cursor:default}
+.big:active{transform:rotate(-1.5deg) translate(3px,3px);box-shadow:2px 3px 0 rgba(30,12,10,.4)}
+</style>
+<section class="stage" id="stage" aria-labelledby="name">
+ <div class="rays" aria-hidden="true"></div>
+ <svg class="lights" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14Q50 44 100 14T200 14T300 14T400 14" transform="translate(0 4)" fill="none" stroke="#1d1718" stroke-width="2"/></svg>
+ <div class="head">
+  <p class="slip ask" id="ask">Just a moment</p>
+  <h1 id="name" tabindex="-1" hidden><span class="slip" id="plate"></span></h1>
+  <p class="slip role" id="role" hidden></p>
+ </div>
+ <div class="fig" id="fig">
+  <svg class="disc" id="disc" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+  <div id="yes" aria-hidden="true"><b>YES</b></div><img id="me" alt="">
+  <button id="tap" hidden aria-label="Open your card"></button>
+ </div>
+ <div class="foot"><button class="big" id="fill" hidden>Open your card</button><button class="big" id="down" hidden>Read your letter</button></div>
+</section>
+
+<style>
+.letter{position:relative;z-index:2;background:var(--bg);padding:clamp(28px,7vw,72px) 14px clamp(40px,8vw,80px)}
+.sheet{position:relative;max-width:680px;margin:auto;background:var(--paper);padding:clamp(34px,7vw,60px) clamp(22px,6vw,58px) clamp(30px,6vw,52px);box-shadow:9px 11px 0 rgba(30,12,10,.32);clip-path:none}
+.tape{position:absolute;left:50%;top:-18px;width:150px;height:38px;margin-left:-75px;background:rgba(250,222,140,.86);transform:rotate(-2deg)}
+.msg p+p{margin-top:1em}
+.msg p:first-child{font-size:1.3rem;line-height:1.5;font-weight:600}
+blockquote{margin:34px 0;font:400 clamp(1.3rem,5.6vw,1.7rem)/1.75 Elite,monospace}
+blockquote span{background:var(--must);padding:.14em .3em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+cite{display:block;margin-top:12px;font:400 1.15rem/1.3 Marker,cursive;color:var(--red)}
+h2{font:400 1.7rem/1.2 Marker,cursive;color:var(--teal);margin:30px 0 8px}
+.sign{margin-top:36px;font:400 1.6rem/1.3 Marker,cursive;color:var(--red)}
+.sign small{display:block;font:400 1.125rem/1.4 Bitter,serif;color:var(--ink)}
+</style>
+<article class="letter" id="letter" hidden>
+ <div class="sheet"><div class="tape" aria-hidden="true"></div>
+  <div class="msg" id="msg"></div>
+  <blockquote><span id="verse"></span><cite id="ref"></cite></blockquote>
+  <h2>Our prayer</h2><p id="prayer"></p>
+  <h2>A word for you</h2><p id="word"></p>
+  <p class="sign"><small>With love,</small>your Calvary family</p>
+ </div>
+</article>
+
+<style>
+.film{position:relative;z-index:2;background:#1c2b4a;color:var(--paper);padding:clamp(44px,8vw,84px) 12px clamp(48px,8vw,90px);text-align:center}
+.film h2{font:400 clamp(1.9rem,8vw,3.2rem)/1.1 Alfa,serif;color:var(--paper);margin:0 0 10px}
+.film>p{max-width:32em;margin:0 auto 26px}
+.tv{position:relative;max-width:980px;margin:0 auto;background:#8a5230;border-radius:clamp(18px,3vw,38px);padding:clamp(10px,2vw,24px);box-shadow:9px 11px 0 rgba(0,0,0,.35)}
+.tv video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:clamp(8px,1.6vw,20px)}
+.knobs{display:flex;justify-content:flex-end;gap:14px;padding:12px 8px 2px}
+.knobs i{width:26px;height:26px;border-radius:50%;background:var(--cream);position:relative}
+.knobs i:after{content:'';position:absolute;left:12px;top:3px;width:3px;height:11px;background:var(--ink);transform-origin:50% 10px;transform:rotate(var(--r))}
+.legs{display:flex;justify-content:space-between;width:60%;max-width:560px;margin:0 auto}
+.legs i{width:12px;height:44px;background:#1d1718;transform:skewX(20deg)}.legs i+i{transform:skewX(-20deg)}
+.go{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin-top:24px}
+.go .alt{background:var(--red);color:var(--paper);transform:rotate(1.2deg)}
+</style>
+<section class="film" id="film" hidden>
+ <h2>You’re in the show</h2>
+ <p id="intro"></p>
+ <div class="tv"><video id="v" controls playsinline preload="metadata" poster="preview.jpg" aria-label="You Said Yes, the music video"></video><div class="knobs" aria-hidden="true"><i style="--r:-40deg"></i><i style="--r:50deg"></i></div></div>
+ <div class="legs" aria-hidden="true"><i></i><i></i></div>
+ <div class="go"><button class="big" id="play" disabled>Getting the film ready</button><button class="big alt" id="jump" hidden></button></div>
+</section>
+
+<noscript><p style="padding:24px;background:#fff">Please turn on JavaScript to open this card.</p></noscript>
+
+<script>
+{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const API='https://gbkkrhkwqkdfbhfcxbwy.supabase.co/rest/v1/rpc/yes_card',KEY='sb_publishable_xCSUsN0zEkIRgJwTUWp5Ow_gV7PNOkt';
+let me=null,open=false;
+
+// star-edged disc behind the person
+$('disc').innerHTML='<polygon points="'+Array.from({length:56},(_,i)=>{const r=i%2?100:93,a=i*Math.PI/28;return (r*Math.cos(a)).toFixed(1)+','+(r*Math.sin(a)).toFixed(1)}).join(' ')+'"/>';
+// string of bulbs
+document.querySelector('.lights').insertAdjacentHTML('beforeend',Array.from({length:12},(_,i)=>`<ellipse cx="${i*36+4}" cy="${26+9*Math.sin(i*2.1)}" rx="4" ry="7" fill="${i%2?'#ffe08a':'#eeb02f'}"/>`).join(''));
+
+function show(p){
+ me=p;open=false;$('v').pause();
+ document.documentElement.style.setProperty('--bg',p.bg);document.documentElement.style.setProperty('--disc',p.disc);
+ const team=!!p.general;
+ $('ask').textContent=team?'There was a need, and you said yes.':p.name+', there was a need, and you said yes.';
+ $('plate').textContent=p.plate;$('role').textContent=p.role;
+ $('fill').textContent=team?'See who said yes':'Open your card';document.documentElement.style.setProperty('--yes',p.disc==='#1f7a78'||p.bg==='#194b4f'?'#c8322b':'#1f7a78');if(team){$('me').src='team.webp';$('me').alt='Five smiling paper people holding up signs that say yes'}else{$('me').alt='A photo of '+p.name;unlock('f/'+p.photo+'.bin',p.film.key,'image/webp').then(b=>{if(me===p)$('me').src=URL.createObjectURL(b)}).catch(()=>{})}
+ $('msg').replaceChildren(...p.msg.map(t=>{const e=document.createElement('p');e.textContent=t;return e}));
+ $('verse').textContent='“'+p.verse+'”';$('ref').textContent=p.ref;$('prayer').textContent=p.prayer;$('word').textContent=p.word;
+ $('intro').textContent='We made a song and a film about all of you. Turn it up, and look out for your moment.';
+ $('jump').textContent='Jump to '+(/ and /.test(p.name)?'your moment together':'your moment');
+ $('stage').classList.remove('in');$('ask').hidden=$('fill').hidden=$('tap').hidden=false;
+ for(const i of['name','role','down','letter','film'])$(i).hidden=true;
+ scrollTo(0,0);
+}
+// photos and film are stored scrambled; the key only comes back with a right private code
+async function unlock(url,key,type,tick){
+ const r=await fetch(url);if(!r.ok)throw 0;const rd=r.body.getReader(),parts=[];let n=0;
+ for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;tick&&tick(n)}
+ const d=await new Blob(parts).arrayBuffer(),k=await crypto.subtle.importKey('raw',Uint8Array.from(atob(key),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+ return new Blob([await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(d,0,12)},k,new Uint8Array(d,12))],{type});
+}
+// the film arrives while the letter is being read, so both buttons can start it straight away
+let film=null,ready=false;
+function getFilm(){
+ if(film||!me.film)return;const f=me.film;
+ film=unlock('f/'+f.file+'.bin',f.key,'video/mp4',n=>$('play').textContent='Getting the film ready, '+Math.min(99,Math.round(n/f.size*100))+'%').then(b=>{
+  $('v').src=URL.createObjectURL(b);ready=true;$('play').textContent='Play from the start';$('play').disabled=false;$('jump').hidden=false;
+ }).catch(()=>{film=null;$('play').textContent='Try the film again';$('play').disabled=false});
+}
+function fill(){
+ if(open)return;open=true;getFilm();
+ $('stage').classList.add('in');$('ask').hidden=$('fill').hidden=$('tap').hidden=true;
+ for(const i of['name','role','down','letter'])$(i).hidden=false;$('film').hidden=!me.film;
+ $('name').focus({preventScroll:true});setTimeout(party,still?0:200);
+}
+$('fill').onclick=$('tap').onclick=fill;
+$('down').onclick=()=>$('letter').scrollIntoView({behavior:still?'auto':'smooth'});
+function play(at){const v=$('v');v.currentTime=at;const r=v.play();if(r&&r.catch)r.catch(()=>{});v.scrollIntoView({behavior:still?'auto':'smooth',block:'center'})}
+$('play').onclick=()=>{if(ready)return play(0);$('play').disabled=true;getFilm()};$('jump').onclick=()=>play(me.at);
+
+// paper confetti
+const cv=$('fx'),c=cv.getContext('2d');let bits=[],on=false,last=0;
+function party(){
+ if(still)return;const W=innerWidth,H=innerHeight,D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;c.setTransform(D,0,0,D,0,0);
+ for(let i=0;i<130;i++){const a=Math.random()*6.28,s=260+Math.random()*620;bits.push({x:W/2,y:H*.5,u:Math.cos(a)*s,v:Math.sin(a)*s-320,r:Math.random()*6,q:Math.random()*8-4,l:0,k:['#eeb02f','#fffaf0','#f0a89a','#1f7a78','#c8322b'][i%5]})}
+ if(!on){on=true;last=performance.now();requestAnimationFrame(step)}
+}
+function step(n){
+ const d=Math.min(.05,(n-last)/1000);last=n;c.clearRect(0,0,innerWidth,innerHeight);
+ bits=bits.filter(b=>(b.l+=d)<4&&b.y<innerHeight+30);
+ for(const b of bits){b.u*=1-1.6*d;b.v+=(520-b.v*1.3)*d;b.x+=b.u*d;b.y+=b.v*d;b.r+=b.q*d;c.save();c.translate(b.x,b.y);c.rotate(b.r);c.scale(1,Math.abs(Math.cos(b.l*5+b.q)));c.fillStyle=b.k;c.fillRect(-8,-5,16,10);c.restore()}
+ if(bits.length)requestAnimationFrame(step);else{on=false;c.clearRect(0,0,innerWidth,innerHeight)}
+}
+
+// the private code is the end of the link, after the last dash; a missing or mistyped one opens the general card
+let turn=0;
+async function load(){
+ const mine=++turn,code=decodeURIComponent(location.hash.slice(1)).split('-').pop().replace(/[^0-9a-z]/gi,'');
+ for(let go=0;go<3;go++){
+  try{
+   const r=await fetch(API,{method:'POST',headers:{apikey:KEY,'content-type':'application/json'},body:JSON.stringify({p_code:code}),referrerPolicy:'no-referrer'});
+   if(!r.ok)throw 0;const p=await r.json();if(!p||!p.msg)throw 0;if(mine===turn)show(p);return;
+  }catch{await new Promise(d=>setTimeout(d,700*(go+1)))}
+ }
+ if(mine===turn)$('ask').textContent='This card didn’t load. Please refresh the page.';
+}
+load();addEventListener('hashchange',load);
+}
+</script>
+</body>
+</html>
