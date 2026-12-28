@@ -141,7 +141,7 @@ function show(p){
  const team=!!p.general;
  $('ask').textContent=team?'There was a need, and you said yes.':p.name+', there was a need, and you said yes.';
  $('plate').textContent=p.plate;$('role').textContent=p.role;
- $('fill').textContent=team?'See who said yes':'Open your card';document.documentElement.style.setProperty('--yes',p.disc==='#1f7a78'||p.bg==='#194b4f'?'#c8322b':'#1f7a78');if(team){$('me').src='team.webp';$('me').alt='Five smiling paper people holding up signs that say yes'}else{$('me').alt='A photo of '+p.name;unlock('f/'+p.photo+'.bin',p.film.key,'image/webp').then(b=>{if(me===p)$('me').src=URL.createObjectURL(b)}).catch(()=>{})}
+ $('fill').textContent=team||p.team?'See who said yes':'Open your card';document.documentElement.style.setProperty('--yes',p.disc==='#1f7a78'||p.bg==='#194b4f'?'#c8322b':'#1f7a78');if(team){$('me').src='team.webp';$('me').alt='Five smiling paper people holding up signs that say yes'}else{$('me').alt=(p.team?'Photos of the ':'A photo of ')+p.name;unlock('f/'+p.photo+'.bin',p.key||p.film.key,'image/webp').then(b=>{if(me===p)$('me').src=URL.createObjectURL(b)}).catch(()=>{})}
  $('msg').replaceChildren(...p.msg.map(t=>{const e=document.createElement('p');e.textContent=t;return e}));
  $('verse').textContent='“'+p.verse+'”';$('ref').textContent=p.ref;$('prayer').textContent=p.prayer;$('word').textContent=p.word;
  $('intro').textContent='We made a song and a film about all of you. Turn it up, and look out for your moment.';
