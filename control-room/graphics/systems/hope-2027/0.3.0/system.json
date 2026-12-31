@@ -120,7 +120,11 @@
    "media": {
     "asset": "clipOpening",
     "audio": true,
-    "fallback": "clipOpeningMp4"
+    "fallback": "clipOpeningMp4",
+    "loop": [
+     300,
+     9000
+    ]
    },
    "status": "provisional",
    "note": "Church first, then HOPE lands letter by letter with the characters. Turn Sound on for the drum music."
@@ -287,7 +291,11 @@
    "media": {
     "asset": "connectOpener",
     "audio": true,
-    "fallback": "connectOpenerMp4"
+    "fallback": "connectOpenerMp4",
+    "loop": [
+     400,
+     13950
+    ]
    },
    "status": "provisional",
    "note": "Calvary Connect app launch, into the announcement. Turn Sound on for the music."

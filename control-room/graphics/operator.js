@@ -93,6 +93,7 @@ textarea.gx-input{min-height:84px;resize:vertical}
 .gx-id-btns{display:flex;gap:6px;margin-left:auto}
 .gx-id-btns button{padding:8px 12px;border-radius:100px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);font:inherit;font-size:12px;font-weight:800;cursor:pointer}
 .gx-id-btns button.play{background:var(--red);border-color:var(--red);color:#fff}
+.gx-id-btns button.loop{background:#A855F7;border-color:#A855F7;color:#fff}
 .gx-id-btns button.stop{background:#fff;color:#000}
 .gx-appr{font-size:10px;color:#fde68a}
 .gx-film{flex-basis:100%;font-size:12.5px;line-height:1.45;color:var(--text-muted)}
@@ -584,6 +585,19 @@ export async function mountGraphics(bridge) {
     }).filter(c => c.def);
   }
   // ---- films: Cue loads the video on the overlay, Play starts it ----
+  // Videos (not transitions) can repeat until Stop, or until Loop is switched off.
+  const canLoop = (d) => d.renderer === 'media' && d.kind !== 'stinger';
+  const loopOn = new Set();
+  const isLooping = (c, on) => on ? !!(identLive && identLive.loop) : loopOn.has(c.id);
+  async function toggleLoop(c) {
+    const on = !!(identLive && identLive.play && identLive.cue === c.id);
+    const next = !isLooping(c, on);
+    if (next) loopOn.add(c.id); else loopOn.delete(c.id);
+    if (!on) { renderIdents(); return; }
+    const state = { ...identLive, loop: next };
+    applyIdentLive(state);
+    await pushIdent(state);
+  }
   const lenOf = (d) => (d.media && d.media.length) || d.duration;
   const isFilm = (d) => !!(d.media && d.media.length);
   const mmss = (ms) => Math.floor(ms / 60000) + ' min ' + Math.round(ms % 60000 / 1000) + ' s';
@@ -628,7 +642,7 @@ export async function mountGraphics(bridge) {
           <div class="gx-row-s">${isFilm(d) ? mmss(lenOf(d)) : (d.duration / 1000).toFixed(1) + ' s'}${d.renderer === 'media' ? ' · video' : ''}${d.cut ? ' · cut at ' + (d.cut / 1000).toFixed(1) + ' s' : ''} <span class="gx-appr">${d.status === 'approved' ? '' : '· awaiting approval'}</span></div></div>
         ${fields}
         ${isFilm(d) ? `<div class="gx-film ${filmLoad.cls}"><span data-film>${esc(filmLoad.text)}</span>${d.media.backup ? ` Backup: <a href="${esc(d.media.backup)}" target="_blank" rel="noopener">YouTube</a>` : ''}</div>` : ''}
-        <div class="gx-id-btns"><button data-act="prev">Preview</button>${isFilm(d) && !on ? '<button data-act="cue">Cue</button>' : ''}${on ? '<button class="stop" data-act="stop">Stop</button><button data-act="play">Replay</button>' : '<button class="play" data-act="play">Play</button>'}</div>
+        <div class="gx-id-btns">${canLoop(d) ? `<button data-act="loop" class="${isLooping(c, on) ? 'loop' : ''}" aria-pressed="${isLooping(c, on)}">Loop ${isLooping(c, on) ? 'on' : 'off'}</button>` : ''}<button data-act="prev">Preview</button>${isFilm(d) && !on ? '<button data-act="cue">Cue</button>' : ''}${on ? '<button class="stop" data-act="stop">Stop</button><button data-act="play">Replay</button>' : '<button class="play" data-act="play">Play</button>'}</div>
       </div>`;
     }).join('') || '';
     void sys;
@@ -646,6 +660,7 @@ export async function mountGraphics(bridge) {
     if (b.dataset.act === 'play') playIdent(c);
     if (b.dataset.act === 'stop') stopIdent();
     if (b.dataset.act === 'cue') cueFilm(c);
+    if (b.dataset.act === 'loop') toggleLoop(c);
   });
   const soundState = () => ({ on: $('gx-snd').checked, volume: +$('gx-vol').value });
 
@@ -662,7 +677,7 @@ export async function mountGraphics(bridge) {
   async function playIdent(c) {
     const sys = prodSys();
     const state = { play: true, play_id: uid(), started_at: new Date().toISOString(), by: (bridge.user() || {}).name || null,
-      system: sys.key, ident: c.def.id, cue: c.id, texts: c.texts, sound: isFilm(c.def) ? { ...soundState(), on: true } : soundState() };   // a film always has its sound
+      system: sys.key, ident: c.def.id, cue: c.id, texts: c.texts, loop: canLoop(c.def) && loopOn.has(c.id), sound: isFilm(c.def) ? { ...soundState(), on: true } : soundState() };   // a film always has its sound
     identLocalId = state.play_id;
     await pushIdent(state);
     applyIdentLive(state);
@@ -687,15 +702,19 @@ export async function mountGraphics(bridge) {
     if (!def) return;
     if (state.play_id !== prevPlay) {
       identDur = lenOf(def); identStart = performance.now();
-      progIdent.play(def, sys, { texts: state.texts || {}, sound: { on: false } });
-    }
-    $('gx-id-status').textContent = 'Playing: ' + (def.kind === 'section' ? (state.texts && state.texts.eyebrow) || def.label : def.label);
+      progIdent.play(def, sys, { texts: state.texts || {}, sound: { on: false }, loop: !!state.loop });
+    } else progIdent.setLoop(!!state.loop);
+    // where we are in the current round
+    const pos = () => { const e = performance.now() - identStart, r = (def.media && def.media.loop) || [0, identDur]; return e < r[1] ? e : r[0] + (e - r[1]) % (r[1] - r[0]); };
+    const looped = performance.now() - identStart > identDur;
+    $('gx-id-status').textContent = (state.loop ? 'Looping: ' : 'Playing: ') + (def.kind === 'section' ? (state.texts && state.texts.eyebrow) || def.label : def.label);
     const tick = () => {
-      const p = Math.min(1, (performance.now() - identStart) / identDur);
+      const p = Math.min(1, (state.loop || looped ? pos() : performance.now() - identStart) / identDur);
       $('gx-id-prog').style.width = (p * 100) + '%';
       if (p < 1) identRaf = requestAnimationFrame(tick);
     };
     tick();
+    if (state.loop) { renderIdents(); return; }   // repeats until Stop
     identTimer = setTimeout(async () => {
       // automatic completion: the overlay clears itself; record it so every device returns to idle
       if (identLive && identLive.play_id === state.play_id) {
@@ -703,7 +722,7 @@ export async function mountGraphics(bridge) {
         if (identLocalId === state.play_id) { identLocalId = null; await pushIdent(done); }
         applyIdentLive(done);
       }
-    }, Math.max(0, identDur - (performance.now() - identStart)) + 250);
+    }, Math.max(0, identDur - pos()) + (looped ? 1200 : 250));
     renderIdents();
   }
 

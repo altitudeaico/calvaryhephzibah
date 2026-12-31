@@ -42,7 +42,7 @@ export async function attachLiveGraphics({ client, container, identContainer, ba
     if (state === undefined || !idents) return;
     const sig = state && state.play ? 'play:' + state.play_id : 'stop:' + ((state && (state.stopped_at || state.completed_at)) || '');
     const initial = firstIdent; firstIdent = false;
-    if (sig === lastIdent) return;
+    if (sig === lastIdent) { if (state && state.play) idents.setLoop(!!state.loop); return; }
     lastIdent = sig;
     if (!state || !state.play) { if (!(state && state.completed_at && !state.stopped_at)) idents.stop(); if (state && state.load) loadAhead(state.load); return; }
     // Never start an ident just because the overlay was (re)loaded: only live plays run.
@@ -50,7 +50,7 @@ export async function attachLiveGraphics({ client, container, identContainer, ba
     const sys = lib.get(state.system);
     const def = findIdent(sys, state.ident);
     if (!def) { console.warn('[idents] not found', state.system, state.ident); return; }
-    idents.play(def, sys, { texts: state.texts || {}, sound: state.sound || { on: false, volume: 0.8 } });
+    idents.play(def, sys, { texts: state.texts || {}, sound: state.sound || { on: false, volume: 0.8 }, loop: !!state.loop });
   }
 
   // Fallback channel (operator broadcasts the same state object here).

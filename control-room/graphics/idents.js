@@ -47,6 +47,7 @@ export function validateIdents(m) {
       need(d.media && assets[d.media.asset], `${p}.media.asset must name an asset`);
       need(!d.media || d.media.fallback == null || assets[d.media.fallback], `${p}.media.fallback must name an asset`);
       need(!d.media || d.media.poster == null || assets[d.media.poster], `${p}.media.poster must name an asset`);
+      need(!d.media || d.media.loop == null || (Array.isArray(d.media.loop) && d.media.loop.length === 2 && d.media.loop[0] < d.media.loop[1]), `${p}.media.loop: [from, to] in ms`);
       need(!d.media || d.media.length == null || num(d.media.length, 1000, 1800000), `${p}.media.length: up to 30 minutes`);
     } else {
       need(d.renderer === 'timeline', `${p}.renderer: timeline | media`);
@@ -145,6 +146,9 @@ export class IdentPlayer {
     } finally { this.loading = null; }
   }
 
+  // Turn repeating on or off while it plays. Off: this round plays to its end, then clears.
+  setLoop(on) { if (this.cur) this.cur.loop = !!on; }
+
   stop() {
     if (!this.cur) return;
     const c = this.cur; this.cur = null;
@@ -156,7 +160,7 @@ export class IdentPlayer {
   }
 
   // def = ident definition, sys = its design system, texts = {eyebrow,title,sub}
-  play(def, sys, { texts = {}, sound = this.sound, onProgress } = {}) {
+  play(def, sys, { texts = {}, sound = this.sound, onProgress, loop = false } = {}) {
     this.stop();
     const doc = this.doc;
     const el = doc.createElement('div');
@@ -169,18 +173,18 @@ export class IdentPlayer {
       a.volume = Math.max(0, Math.min(1, (s.gain == null ? 1 : s.gain) * (sound.volume == null ? 0.8 : sound.volume)));
       a.muted = !sound.on; return { a, at: s.at, done: false };
     });
-    const cur = { el, def, raf: 0, timer: 0, audios: audios.map(x => x.a), video: null, resolve: null };
+    const cur = { el, def, raf: 0, timer: 0, audios: audios.map(x => x.a), video: null, resolve: null, loop: !!loop, looped: false };
     const done = new Promise(res => { cur.resolve = res; });
 
     if (def.renderer === 'media' && this.monitor && def.media.length && def.media.poster) {
       const im = doc.createElement('img'); im.className = 'bgi-video'; im.src = asset(def.media.poster); im.alt = '';
       el.appendChild(im); this.container.appendChild(el); this.cur = cur;
-      cur.timer = setTimeout(() => { if (this.cur === cur) this.stop(); cur.resolve('completed'); }, def.media.length);
+      cur.timer = setTimeout(() => { if (cur.loop) return; if (this.cur === cur) this.stop(); cur.resolve('completed'); }, def.media.length);
       return done;
     }
 
     if (def.renderer === 'media') {
-      const film = def.media.length || 0;
+      const film = def.media.length || 0, range = def.media.loop;
       const v = doc.createElement('video');
       v.className = 'bgi-video'; v.src = this.loaded.get(asset(def.media.asset)) || asset(def.media.asset);
       if (def.media.fallback) v.addEventListener('error', () => { if (v.src !== asset(def.media.fallback)) { v.src = asset(def.media.fallback); v.play().catch(() => {}); } }, { once: true });
@@ -191,6 +195,10 @@ export class IdentPlayer {
       const t0 = performance.now();
       const tick = () => {
         if (this.cur !== cur) return;
+        if (cur.loop) {   // repeat between the loop points, so the picture never drops out between rounds
+          cur.looped = true;
+          if (range && v.currentTime * 1000 >= range[1]) v.currentTime = range[0] / 1000;
+        }
         onProgress && onProgress(Math.min(1, film ? v.currentTime * 1000 / film : (performance.now() - t0) / def.duration));
         cur.raf = requestAnimationFrame(tick);
       };
@@ -198,8 +206,11 @@ export class IdentPlayer {
       cur.raf = requestAnimationFrame(tick);
       const finish = () => { if (this.cur === cur) this.stop(); cur.resolve('completed'); };
       // a film runs to its real end, even if it had to wait for the network; the timer is only a safety net
-      if (film) v.addEventListener('ended', finish, { once: true });
-      cur.timer = setTimeout(finish, film ? film + 120000 : def.duration);
+      v.addEventListener('ended', () => {
+        if (cur.loop) { v.currentTime = range ? range[0] / 1000 : 0; v.play().catch(() => {}); return; }
+        if (film || cur.looped) finish();
+      });
+      cur.timer = setTimeout(() => { if (!cur.loop && !cur.looped) finish(); }, film ? film + 120000 : def.duration);
       return done;
     }
 
