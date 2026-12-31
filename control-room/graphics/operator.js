@@ -95,6 +95,10 @@ textarea.gx-input{min-height:84px;resize:vertical}
 .gx-id-btns button.play{background:var(--red);border-color:var(--red);color:#fff}
 .gx-id-btns button.stop{background:#fff;color:#000}
 .gx-appr{font-size:10px;color:#fde68a}
+.gx-film{flex-basis:100%;font-size:12.5px;line-height:1.45;color:var(--text-muted)}
+.gx-film.ready{color:#6ee7a0;font-weight:700}
+.gx-film.warn{color:#fcd58a}
+.gx-film a{color:#C9A2FF;font-weight:700}
 .gx-tx-note{font-size:12.5px;color:var(--text-muted);margin:0 0 10px}
 .gx-tx-note code{font-size:12px}
 .gx-tx-row{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
@@ -196,8 +200,8 @@ export async function mountGraphics(bridge) {
   const prevLayer = new E.Layer($('gx-mon-prev').querySelector('.bg-layer'), lib);
   let prevText = null;   // text-treatment preview (lyrics & scripture)
   const progLayer = new E.Layer($('gx-mon-prog').querySelector('.bg-layer'), lib);
-  const prevIdent = new IdentPlayer($('gx-mon-prev').querySelector('.ident-layer'), lib);
-  const progIdent = new IdentPlayer($('gx-mon-prog').querySelector('.ident-layer'), lib);
+  const prevIdent = new IdentPlayer($('gx-mon-prev').querySelector('.ident-layer'), lib, { monitor: true });
+  const progIdent = new IdentPlayer($('gx-mon-prog').querySelector('.ident-layer'), lib, { monitor: true });
 
   // ---- monitor scaling
   const fitMon = (mon) => { const f = mon.querySelector('.gx-frame'); f.style.transform = `scale(${mon.clientWidth / 1920})`; };
@@ -222,6 +226,7 @@ export async function mountGraphics(bridge) {
   // Fallback channel echoes (e.g. a second operator device while the column is missing)
   gch.on('broadcast', { event: 'state' }, ({ payload }) => applyLive(payload));
   gch.on('broadcast', { event: 'ident' }, ({ payload }) => applyIdentLive(payload));
+  gch.on('broadcast', { event: 'ident-load' }, ({ payload }) => onFilmLoad(payload));
   try { gch.subscribe(); } catch (_) {}
 
   // ---- production persistence
@@ -578,6 +583,35 @@ export async function mountGraphics(bridge) {
       return { ...c, def, texts: { ...base, ...c.texts, ...((o && o.texts) || {}) } };
     }).filter(c => c.def);
   }
+  // ---- films: Cue loads the video on the overlay, Play starts it ----
+  const lenOf = (d) => (d.media && d.media.length) || d.duration;
+  const isFilm = (d) => !!(d.media && d.media.length);
+  const mmss = (ms) => Math.floor(ms / 60000) + ' min ' + Math.round(ms % 60000 / 1000) + ' s';
+  let filmLoad = { text: 'Press Cue a few minutes before you need it.', cls: '' }, filmTimer = null;
+  function setFilm(text, cls = '') {
+    filmLoad = { text, cls };
+    document.querySelectorAll('#gx-id-list .gx-film').forEach(n => { n.className = 'gx-film ' + cls; n.querySelector('[data-film]').textContent = text; });
+  }
+  async function cueFilm(c) {
+    setFilm('Asking the overlay to load the film…');
+    clearTimeout(filmTimer);
+    filmTimer = setTimeout(() => setFilm('No answer from the overlay. Refresh it in OBS, then press Cue again.', 'warn'), 15000);
+    identLocalId = null;
+    const st = { play: false, stopped_at: new Date().toISOString(), by: (bridge.user() || {}).name || null, load: { system: prodSys().key, ident: c.def.id } };
+    await pushIdent(st);
+    applyIdentLive(st);
+  }
+  function onFilmLoad(p) {
+    if (!p) return;
+    clearTimeout(filmTimer);
+    const where = p.obs ? 'in OBS' : 'on the overlay page';
+    if (p.error) setFilm(p.error === 'not-found' ? 'The overlay has an older version. Refresh it in OBS, then press Cue again.' : 'The film did not load. Press Cue again, or use the backup.', 'warn');
+    else if (p.progress >= 1) setFilm('Ready ' + where + '. Press Play.', 'ready');
+    else {
+      setFilm('Loading ' + where + ': ' + Math.round(p.progress * 100) + '%');
+      filmTimer = setTimeout(() => setFilm('Loading has stalled at ' + Math.round(p.progress * 100) + '%. Press Cue again, or use the backup.', 'warn'), 45000);
+    }
+  }
   function renderIdents() {
     if (!production) return;
     const liveId = identLive && identLive.play ? identLive.cue : null;
@@ -591,9 +625,10 @@ export async function mountGraphics(bridge) {
       return `<div class="gx-id-row ${on ? 'live' : ''}" data-cue="${esc(c.id)}">
         <span class="gx-tag">${esc(d.kind)}</span>
         <div class="gx-row-txt"><div class="gx-row-t">${esc(d.kind === 'section' ? (c.texts.eyebrow || 'Section') : d.label)}</div>
-          <div class="gx-row-s">${(d.duration / 1000).toFixed(1)} s${d.renderer === 'media' ? ' · video' : ''}${d.cut ? ' · cut at ' + (d.cut / 1000).toFixed(1) + ' s' : ''} <span class="gx-appr">${d.status === 'approved' ? '' : '· awaiting approval'}</span></div></div>
+          <div class="gx-row-s">${isFilm(d) ? mmss(lenOf(d)) : (d.duration / 1000).toFixed(1) + ' s'}${d.renderer === 'media' ? ' · video' : ''}${d.cut ? ' · cut at ' + (d.cut / 1000).toFixed(1) + ' s' : ''} <span class="gx-appr">${d.status === 'approved' ? '' : '· awaiting approval'}</span></div></div>
         ${fields}
-        <div class="gx-id-btns"><button data-act="prev">Preview</button>${on ? '<button class="stop" data-act="stop">Stop</button><button data-act="play">Replay</button>' : '<button class="play" data-act="play">Play</button>'}</div>
+        ${isFilm(d) ? `<div class="gx-film ${filmLoad.cls}"><span data-film>${esc(filmLoad.text)}</span>${d.media.backup ? ` Backup: <a href="${esc(d.media.backup)}" target="_blank" rel="noopener">YouTube</a>` : ''}</div>` : ''}
+        <div class="gx-id-btns"><button data-act="prev">Preview</button>${isFilm(d) && !on ? '<button data-act="cue">Cue</button>' : ''}${on ? '<button class="stop" data-act="stop">Stop</button><button data-act="play">Replay</button>' : '<button class="play" data-act="play">Play</button>'}</div>
       </div>`;
     }).join('') || '';
     void sys;
@@ -610,6 +645,7 @@ export async function mountGraphics(bridge) {
     if (b.dataset.act === 'prev') { prevLayer.clear({ animate: false }); prevIdent.play(c.def, prodSys(), { texts: c.texts, sound: soundState() }).then(() => renderPreview()); }
     if (b.dataset.act === 'play') playIdent(c);
     if (b.dataset.act === 'stop') stopIdent();
+    if (b.dataset.act === 'cue') cueFilm(c);
   });
   const soundState = () => ({ on: $('gx-snd').checked, volume: +$('gx-vol').value });
 
@@ -626,7 +662,7 @@ export async function mountGraphics(bridge) {
   async function playIdent(c) {
     const sys = prodSys();
     const state = { play: true, play_id: uid(), started_at: new Date().toISOString(), by: (bridge.user() || {}).name || null,
-      system: sys.key, ident: c.def.id, cue: c.id, texts: c.texts, sound: soundState() };
+      system: sys.key, ident: c.def.id, cue: c.id, texts: c.texts, sound: isFilm(c.def) ? { ...soundState(), on: true } : soundState() };   // a film always has its sound
     identLocalId = state.play_id;
     await pushIdent(state);
     applyIdentLive(state);
@@ -650,7 +686,7 @@ export async function mountGraphics(bridge) {
     const sys = lib.get(state.system); const def = findIdent(sys, state.ident);
     if (!def) return;
     if (state.play_id !== prevPlay) {
-      identDur = def.duration; identStart = performance.now();
+      identDur = lenOf(def); identStart = performance.now();
       progIdent.play(def, sys, { texts: state.texts || {}, sound: { on: false } });
     }
     $('gx-id-status').textContent = 'Playing: ' + (def.kind === 'section' ? (state.texts && state.texts.eyebrow) || def.label : def.label);

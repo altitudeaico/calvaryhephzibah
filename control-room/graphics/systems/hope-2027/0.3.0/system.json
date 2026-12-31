@@ -90,9 +90,27 @@
   "clipOpeningMp4": "idents/opening.mp4",
   "connectOpener": "connect/opener.webm",
   "connectOpenerMp4": "connect/opener.mp4",
-  "connectStinger": "connect/stinger.webm"
+  "connectStinger": "connect/stinger.webm",
+  "film2026": "film/2026-year-in-review.mp4",
+  "film2026Poster": "film/poster.jpg"
  },
  "idents": [
+  {
+   "id": "film-2026",
+   "kind": "opening",
+   "label": "FILM · 2026: our year in review",
+   "duration": 30000,
+   "renderer": "media",
+   "media": {
+    "asset": "film2026",
+    "length": 323000,
+    "poster": "film2026Poster",
+    "backup": "https://youtu.be/RRoIcg3tWOs",
+    "audio": true
+   },
+   "status": "provisional",
+   "note": "The year film. Press Cue first so it loads fully, then Play with Sound on."
+  },
   {
    "id": "opening",
    "kind": "opening",

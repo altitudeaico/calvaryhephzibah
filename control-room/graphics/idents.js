@@ -10,6 +10,8 @@
 //                        (or at 60 fps with no boil for clean systems).
 //                        Text can split into letters that animate one by one.
 //   renderer "media":    a pre-rendered video (MP4, or WebM with alpha).
+//                        A film (longer than 30 s) sets media.length in ms; it can be
+//                        loaded ahead (preload) and ends when the video ends.
 //
 // Kinds: opening, closing, stinger, section (section takes editable text).
 // New themes add new animations by adding data; this file does not change.
@@ -44,6 +46,8 @@ export function validateIdents(m) {
     if (d.renderer === 'media') {
       need(d.media && assets[d.media.asset], `${p}.media.asset must name an asset`);
       need(!d.media || d.media.fallback == null || assets[d.media.fallback], `${p}.media.fallback must name an asset`);
+      need(!d.media || d.media.poster == null || assets[d.media.poster], `${p}.media.poster must name an asset`);
+      need(!d.media || d.media.length == null || num(d.media.length, 1000, 1800000), `${p}.media.length: up to 30 minutes`);
     } else {
       need(d.renderer === 'timeline', `${p}.renderer: timeline | media`);
       need(num(d.fps, 4, 60), `${p}.fps: 4-60`);
@@ -105,13 +109,40 @@ function fill(texts, s) { return clean(s).replace(/\{(eyebrow|title|sub)\}/g, (_
 // ---- player ---------------------------------------------------------------
 // One ident at a time on a container (a 1920x1080 frame). play() resolves on completion.
 export class IdentPlayer {
-  constructor(container, library) {
+  // monitor: true = operator monitors and embedded previews; films show their poster there
+  constructor(container, library, { monitor = false } = {}) {
+    this.monitor = monitor;
+    this.loaded = new Map();       // asset url -> blob url, for films loaded ahead
     this.container = container;
     this.lib = library;
     this.doc = container.ownerDocument;
     this.cur = null;
     this.sound = { on: false, volume: 0.8 };
     injectCss(this.doc);
+  }
+
+  // Load a film completely before it's needed, so playing it doesn't depend on the network.
+  async preload(def, sys, onProgress = () => {}) {
+    if (this.monitor || !def || !def.media) return false;
+    const url = sys.assets[def.media.asset];
+    if (this.loaded.has(url)) { onProgress(1); return true; }
+    if (this.loading === url) return false;
+    this.loading = url;
+    try {
+      const r = await fetch(url);
+      if (!r.ok || !r.body) throw new Error('HTTP ' + r.status);
+      const total = +r.headers.get('content-length') || 0, parts = [], rd = r.body.getReader();
+      let got = 0, last = 0;
+      for (;;) {
+        const { done, value } = await rd.read(); if (done) break;
+        parts.push(value); got += value.length;
+        const p = total ? Math.min(0.99, got / total) : 0;
+        if (p - last >= 0.05) { last = p; onProgress(p); }
+      }
+      this.loaded.set(url, URL.createObjectURL(new Blob(parts, { type: 'video/mp4' })));
+      onProgress(1);
+      return true;
+    } finally { this.loading = null; }
   }
 
   stop() {
@@ -141,9 +172,17 @@ export class IdentPlayer {
     const cur = { el, def, raf: 0, timer: 0, audios: audios.map(x => x.a), video: null, resolve: null };
     const done = new Promise(res => { cur.resolve = res; });
 
+    if (def.renderer === 'media' && this.monitor && def.media.length && def.media.poster) {
+      const im = doc.createElement('img'); im.className = 'bgi-video'; im.src = asset(def.media.poster); im.alt = '';
+      el.appendChild(im); this.container.appendChild(el); this.cur = cur;
+      cur.timer = setTimeout(() => { if (this.cur === cur) this.stop(); cur.resolve('completed'); }, def.media.length);
+      return done;
+    }
+
     if (def.renderer === 'media') {
+      const film = def.media.length || 0;
       const v = doc.createElement('video');
-      v.className = 'bgi-video'; v.src = asset(def.media.asset);
+      v.className = 'bgi-video'; v.src = this.loaded.get(asset(def.media.asset)) || asset(def.media.asset);
       if (def.media.fallback) v.addEventListener('error', () => { if (v.src !== asset(def.media.fallback)) { v.src = asset(def.media.fallback); v.play().catch(() => {}); } }, { once: true });
       v.playsInline = true; v.autoplay = true; v.muted = !sound.on || def.media.audio === false;
       v.volume = sound.volume == null ? 0.8 : sound.volume;
@@ -152,12 +191,15 @@ export class IdentPlayer {
       const t0 = performance.now();
       const tick = () => {
         if (this.cur !== cur) return;
-        onProgress && onProgress(Math.min(1, (performance.now() - t0) / def.duration));
+        onProgress && onProgress(Math.min(1, film ? v.currentTime * 1000 / film : (performance.now() - t0) / def.duration));
         cur.raf = requestAnimationFrame(tick);
       };
       v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
       cur.raf = requestAnimationFrame(tick);
-      cur.timer = setTimeout(() => { if (this.cur === cur) { this.stop(); } cur.resolve('completed'); }, def.duration);
+      const finish = () => { if (this.cur === cur) this.stop(); cur.resolve('completed'); };
+      // a film runs to its real end, even if it had to wait for the network; the timer is only a safety net
+      if (film) v.addEventListener('ended', finish, { once: true });
+      cur.timer = setTimeout(finish, film ? film + 120000 : def.duration);
       return done;
     }
 

@@ -25,7 +25,18 @@ export async function attachLiveGraphics({ client, container, identContainer, ba
   }
 
   // ---- idents & transitions (control_room_live.ident) ----
-  const idents = identContainer ? new IdentPlayer(identContainer, lib) : null;
+  let framed = false; try { framed = window.self !== window.top; } catch (_) { framed = true; }
+  const idents = identContainer ? new IdentPlayer(identContainer, lib, { monitor: framed }) : null;
+  let ch = null;
+  // The operator pressed Cue: load the film here and report back how far it's got.
+  function loadAhead(l) {
+    if (framed) return;
+    const sys = lib.get(l.system), def = findIdent(sys, l.ident);
+    const say = (p, error) => { try { ch && ch.send({ type: 'broadcast', event: 'ident-load', payload: { ident: l.ident, progress: p, error: error || null, obs: !!window.obsstudio } }); } catch (_) {} };
+    if (!def) { say(0, 'not-found'); return; }
+    say(0);
+    idents.preload(def, sys, say).catch(e => { console.warn('[idents] load failed', e); say(0, 'failed'); });
+  }
   let lastIdent = null, firstIdent = true;
   function applyIdent(state) {
     if (state === undefined || !idents) return;
@@ -33,7 +44,7 @@ export async function attachLiveGraphics({ client, container, identContainer, ba
     const initial = firstIdent; firstIdent = false;
     if (sig === lastIdent) return;
     lastIdent = sig;
-    if (!state || !state.play) { if (!(state && state.completed_at && !state.stopped_at)) idents.stop(); return; }
+    if (!state || !state.play) { if (!(state && state.completed_at && !state.stopped_at)) idents.stop(); if (state && state.load) loadAhead(state.load); return; }
     // Never start an ident just because the overlay was (re)loaded: only live plays run.
     if (initial) return;
     const sys = lib.get(state.system);
@@ -44,7 +55,8 @@ export async function attachLiveGraphics({ client, container, identContainer, ba
 
   // Fallback channel (operator broadcasts the same state object here).
   try {
-    client.channel('control-room-graphics')
+    ch = client.channel('control-room-graphics');
+    ch
       .on('broadcast', { event: 'state' }, ({ payload }) => apply(payload))
       .on('broadcast', { event: 'ident' }, ({ payload }) => applyIdent(payload))
       .subscribe();
