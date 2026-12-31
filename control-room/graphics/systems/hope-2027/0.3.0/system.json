@@ -88,9 +88,9 @@
   "clipAnchor": "idents/anchor.webm",
   "clipPraise": "idents/praise.webm",
   "clipOpeningMp4": "idents/opening.mp4",
-  "connectOpener": "connect/opener.webm",
-  "connectOpenerMp4": "connect/opener.mp4",
-  "connectStinger": "connect/stinger.webm",
+  "connectOpener": "connect/launch-opener.webm",
+  "connectOpenerMp4": "connect/launch-opener.mp4",
+  "connectStinger": "connect/launch-stinger.webm",
   "film2026": "film/2026-year-in-review.mp4",
   "film2026Poster": "film/poster.jpg"
  },
@@ -282,7 +282,7 @@
    "id": "connect-opener",
    "kind": "opening",
    "label": "Calvary Connect opener",
-   "duration": 9300,
+   "duration": 14500,
    "renderer": "media",
    "media": {
     "asset": "connectOpener",
@@ -290,7 +290,7 @@
     "fallback": "connectOpenerMp4"
    },
    "status": "provisional",
-   "note": "Into the Calvary Connect announcement. Turn Sound on for the drums."
+   "note": "Calvary Connect app launch, into the announcement. Turn Sound on for the music."
   },
   {
    "id": "connect-stinger",
@@ -304,7 +304,7 @@
     "audio": false
    },
    "status": "provisional",
-   "note": "Two sheets of paper join to make CONNECT. Use at the end of the announcement."
+   "note": "Clean colour sweep with the CONNECT logo. Use at the end of the announcement."
   },
   {
    "id": "section",
