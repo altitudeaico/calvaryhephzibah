@@ -73,9 +73,25 @@ a{color:inherit}:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 <div class="wat torn" style="--p:url(../pap-blue.webp);--c:var(--b2);--h:15svh;--z:5;animation-delay:-3s"></div>
 <div class="wrap"><button class="card" id="card" aria-label="Open the card: a thank you from Pastor Shade's Desk">
 <img src="../logo.webp" alt=""><h1>Thank you</h1><span class="to" id="to"></span><span class="hand">From Pastor Shade's Desk</span><span class="btn">Open the card</span></button></div>
-<div class="slip"><div><b id="nm"></b><span id="ct"></span></div><br><a class="btn" href="#letter">Read the letter</a></div>
+<div class="slip"><div><b id="nm"></b><span id="ct"></span></div><br><a class="btn" id="bl" href="#letter">Read the letter</a> <a class="btn alt" id="bw" href="#film">Watch the film</a></div>
 <canvas id="conf" aria-hidden="true"></canvas>
 </header>
+<style>
+.film{z-index:6;background:var(--red);color:#fff;padding:34px 20px 90px;text-align:center}
+.yt{border:10px solid var(--paper);box-shadow:0 18px 44px #0006;background:#000;aspect-ratio:16/9;box-sizing:content-box;width:calc(100% - 20px)}.yt iframe{display:block;width:100%;height:100%;border:0}.film .ytl{margin:22px 0 0;font-size:17px;font-weight:700}.ytl a{display:inline-block;padding:10px;text-underline-offset:4px}
+.alt{background:var(--paper);color:var(--ink);box-shadow:0 5px 0 #b9b2a4}.slip .btn{margin:0 3px;padding:17px 18px;font-size:min(4.4vw,18px)}
+.film h2{font-size:clamp(36px,7vw,72px);margin-bottom:12px}.film p{font-size:19px;margin-bottom:28px}
+.film video{display:block;box-sizing:content-box;width:calc(100% - 20px);aspect-ratio:16/9;background:#000;border:10px solid var(--paper);box-shadow:0 18px 44px #0006;rotate:.6deg}
+.hope{z-index:6;background:#f8f5ee;padding:80px 20px 60px;text-align:center}
+.hope .mk{display:flex;justify-content:center;align-items:center;margin:auto;width:min(92%,660px)}.hope .mk img{width:100%}
+.hope h2{font-size:clamp(40px,8vw,84px);margin:24px 0 18px}
+.hope blockquote{margin:0 auto;max-width:30ch;font-size:21px;font-weight:600;line-height:1.45}.hope cite{display:block;font-style:normal;font-size:16px;margin-top:8px}
+.crew{display:flex;justify-content:center;align-items:flex-end;gap:2%;margin:44px auto 0;max-width:680px}.crew .pup{position:static;width:22%}
+.foot{border-top:2px solid var(--ink);max-width:680px;margin:0 auto;padding-top:24px;font-size:16px}.foot img{width:76px;display:block;margin:0 auto 6px}
+</style>
+<section class="film torn" id="film" style="--p:url(../pap-red.webp)"><div class="in"><h2>See the whole year</h2><p>You are in this. Our 2026, in about five minutes.</p>
+<div class="yt"><iframe src="https://www.youtube.com/embed/RRoIcg3tWOs?rel=0&amp;playsinline=1" title="2026: Our year in review" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+<p class="ytl"><a href="https://youtu.be/RRoIcg3tWOs">Open it on YouTube</a></p></div></section>
 
 <style>
 .letter{background:var(--b2);padding:40px 16px 120px;z-index:6}
@@ -115,21 +131,8 @@ a{color:inherit}:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 <section class="riv torn" style="--p:url(../pap-yellow.webp)"><div class="in"><h2>Where you took us deeper</h2><p>This was our year, from the ankles to the river. The parts that stand out are yours. Tap a message to watch it again.</p><div id="river"></div></div></section>
 <section class="far torn" style="--p:none"><div class="in"><h2>It did not stay inside four walls</h2><div class="rip"><div class="pond" aria-hidden="true"><i></i><i></i><img id="face2" alt=""></div>
 <dl><dt style="--d:#4191c9">In our church</dt><dd id="r"></dd><dt style="--d:#256a9b">In our homes</dt><dd id="h"></dd><dt style="--d:#1a527e">Around the world, online</dt><dd id="w"></dd></dl></div></div></section>
-<style>
-.film{z-index:6;background:var(--red);color:#fff;padding:70px 20px 120px;text-align:center}
-.yt{border:10px solid var(--paper);box-shadow:0 18px 44px #0006;background:#000;aspect-ratio:16/9;box-sizing:content-box;width:calc(100% - 20px)}.yt iframe{display:block;width:100%;height:100%;border:0}.film .ytl{margin:22px 0 0;font-size:17px;font-weight:700}.ytl a{display:inline-block;padding:10px;text-underline-offset:4px}
-.film h2{font-size:clamp(36px,7vw,72px);margin-bottom:12px}.film p{font-size:19px;margin-bottom:28px}
-.film video{display:block;box-sizing:content-box;width:calc(100% - 20px);aspect-ratio:16/9;background:#000;border:10px solid var(--paper);box-shadow:0 18px 44px #0006;rotate:.6deg}
-.hope{z-index:6;background:#f8f5ee;padding:80px 20px 60px;text-align:center}
-.hope .mk{display:flex;justify-content:center;align-items:center;margin:auto;width:min(92%,660px)}.hope .mk img{width:100%}
-.hope h2{font-size:clamp(40px,8vw,84px);margin:24px 0 18px}
-.hope blockquote{margin:0 auto;max-width:30ch;font-size:21px;font-weight:600;line-height:1.45}.hope cite{display:block;font-style:normal;font-size:16px;margin-top:8px}
-.crew{display:flex;justify-content:center;align-items:flex-end;gap:2%;margin:44px auto 0;max-width:680px}.crew .pup{position:static;width:22%}
-.foot{border-top:2px solid var(--ink);max-width:680px;margin:0 auto;padding-top:24px;font-size:16px}.foot img{width:76px;display:block;margin:0 auto 6px}
-</style>
-<section class="film torn" style="--p:url(../pap-red.webp)"><div class="in"><h2>See the whole year</h2><p>You are in this. Our 2026, in about five minutes.</p>
-<div class="yt"><iframe src="https://www.youtube.com/embed/RRoIcg3tWOs?rel=0&amp;playsinline=1" title="2026: Our year in review" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
-<p class="ytl"><a href="https://youtu.be/RRoIcg3tWOs">Open it on YouTube</a></p></div></section>
+
+
 <section class="hope torn" style="--p:url(../pap-bone.webp)">
 <div class="mk"><img src="../hope-word.svg" alt="HOPE"></div>
 <h2>2027, a year of hope</h2>
@@ -173,6 +176,7 @@ const show=async()=>{const slug=decodeURIComponent(location.hash.slice(1)),t=++t
  document.title='Thank you, '+d.g};
 addEventListener('hashchange',show);show();
 $('back').onclick=()=>{location.hash=home;scrollTo({top:0,behavior:'instant'})};
-st.querySelector('.slip a').onclick=e=>{e.preventDefault();$('letter').scrollIntoView()};
+for(const[b,s]of[['bl','letter'],['bw','film']])$(b).onclick=e=>{e.preventDefault();$(s).scrollIntoView()};
+
 $('card').onclick=()=>{st.classList.add('open');if(!still)setTimeout(conf,700);setTimeout(()=>st.querySelector('.slip a').focus({preventScroll:true}),2300)};
 }</script></body></html>
