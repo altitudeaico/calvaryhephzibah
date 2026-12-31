@@ -92,7 +92,8 @@
   "connectOpenerMp4": "connect/launch-opener.mp4",
   "connectStinger": "connect/launch-stinger.webm",
   "film2026": "film/2026-year-in-review.mp4",
-  "film2026Poster": "film/poster.jpg"
+  "film2026Poster": "film/poster.jpg",
+  "clipNewYear": "idents/new-year.webm"
  },
  "idents": [
   {
@@ -110,6 +111,19 @@
    },
    "status": "provisional",
    "note": "The year film. Press Cue first so it loads fully, then Play with Sound on."
+  },
+  {
+   "id": "new-year",
+   "kind": "opening",
+   "label": "HAPPY NEW YEAR confetti and fanfare",
+   "duration": 14000,
+   "renderer": "media",
+   "media": {
+    "asset": "clipNewYear",
+    "audio": true
+   },
+   "status": "provisional",
+   "note": "Confetti over whatever is on screen, with a brass fanfare. Turn Sound on."
   },
   {
    "id": "opening",
