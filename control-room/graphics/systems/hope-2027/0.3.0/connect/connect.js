@@ -1,0 +1,10 @@
+// Calvary Connect lockup, same proportions as the app header (experience.css: .connect-wordmark / .connect-o / .connect-byline)
+function connectLogo(F,x,y,z=6,p=S){const e=mk(`<div style="font-weight:900;font-size:${F}px;letter-spacing:-.057em;line-height:1;white-space:nowrap;height:${F*1.55}px;color:#0B0B0E"><span class="st cw" style="display:inline-flex;align-items:center;white-space:nowrap"><i>C</i><span class=st style="position:relative;display:inline-block;width:.91em;height:.79em;flex:none;margin-inline:.025em .015em;letter-spacing:normal"></span>${[...'NNECT'].map(c=>`<i>${c}</i>`).join('')}</span><div class=by style="left:.03em;top:3.78em;font-size:${F*.3}px;font-weight:750;letter-spacing:.16em;line-height:1.15;color:#5C554E">CALVARY HEPHZIBAH</div></div>`,`left:${x}px;top:${y}px;z-index:${z}`,p);
+ e.L=[...e.querySelectorAll('.cw>i')];e.gap=e.querySelector('.cw>span');e.by=e.querySelector('.by');const D=F*1.045;
+ e.at=()=>({x:x+e.gap.offsetLeft+e.gap.offsetWidth/2,y:y+e.gap.offsetTop+e.gap.offsetHeight/2});
+ e.o=mk(`<img src="${A}connect/calvary-logo.webp" alt="" style="width:${D}px;height:${D}px">`,`left:0;top:0;z-index:${z+15}`,p);e.D=D;
+ e.put=(X,Y,s=1,r=0)=>e.o.style.transform=`translate(${(X-D/2).toFixed(1)}px,${(Y-D/2).toFixed(1)}px) rotate(${r.toFixed(2)}deg) scale(${s})`;e.w=()=>e.querySelector('.cw').offsetWidth;return e}
+// the line that joins everyone
+function joinLine(z){const e=mk(`<svg width=1920 height=1080 style="overflow:visible"><path class=a fill=none stroke="#FFFDF8" stroke-width=24 stroke-linecap=round /><path class=b fill=none stroke="#F0B73A" stroke-width=12 stroke-linecap=round /></svg>`,`left:0;top:0;z-index:${z};filter:drop-shadow(0 5px 5px rgba(0,0,0,.25))`);
+ e.go=(xs,y,t,k)=>{let d=`M-60 ${y-20}`,px=-60;for(const x of[...xs,1980]){const sag=66+Math.sin(t*2.2+x)*10;d+=`Q${(px+x)/2} ${y+sag} ${x} ${y+Math.sin(t*3+x)*4}`;px=x}e.querySelectorAll('path').forEach(p=>{p.setAttribute('d',d);const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L*(1-cl(k))})};return e}
+const DEP={auntie:86,man:128,girl:52,anchor:58,eagle:70};

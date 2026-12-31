@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><title>Calvary Connect screen · Calvary Hephzibah</title>
+<!-- OBS Browser Source, 1920x1080. &sub= changes the line under the logo. &calm=1 takes the characters away. -->
+<link rel="stylesheet" href="../stage.css"></head><body><div id="s"></div><script src="../stage.js"></script><script src="../cast.js"></script><script src="connect.js"></script><script>
+document.fonts.load('900 80px IT').then(()=>document.fonts.load('750 80px IT')).then(async()=>{
+ const calm=Q.get('calm')==='1',Y=calm?200:58,F=calm?300:264;paper('bone','left:-190px;top:-110px;width:2300px;height:1300px');let l=connectLogo(F,0,Y,6);const lx=(1920-l.w())/2;l.remove();l.o.remove();l=connectLogo(F,lx,Y,6);l.o.style.zIndex=6;
+ const h=mk(`<div class=hand style="font-size:68px;color:#A83216">${esc(Q.get('sub')||'Coming in the new year')}</div>`,`left:${lx+6}px;top:${Y+F*1.477}px;z-index:6`),w=water(8),j=joinLine(7),P=calm?[]:[['auntie',250],['girl',610],['anchor',960],['man',1310],['eagle',1665]].map(([n,x])=>({n,x,q:new Pup(n,S,w[1],'z-index:8;')}));if(calm)j.style.display='none';
+ await assetsReady();const T0=performance.now(),still=Q.get('still')==='1'||matchMedia('(prefers-reduced-motion:reduce)').matches,g=l.at();let last=-1;
+ const go=()=>{const t=still?1.3:(performance.now()-T0)/1000,f=Math.floor(t*12);if(f==last)return;last=f;const b=beat(f/12,2),W=905;w.go(W,t,b);if(!calm)j.go(P.map(p=>p.x),W-118,t,1);l.put(g.x,g.y);bounce(l.querySelector('.cw'),b,.02,F);const turn=Math.floor(t/3.6)%5;P.forEach((p,i)=>p.q.put(p.x,W+DEP[p.n],.93,0,O(b,t,i,i==turn?'wave':'')))};
+ const size=()=>{const z=Math.min(innerWidth/1920,innerHeight/1080);S.style.transform=`translate(${(innerWidth-1920*z)/2}px,${(innerHeight-1080*z)/2}px) scale(${z})`};addEventListener('resize',size);size();go();setInterval(go,still?500:1000/24);window.ready=true});
+</script></body></html>
