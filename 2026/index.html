@@ -50,17 +50,19 @@ a{color:inherit}:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 #anc{left:calc(50% + min(26vw,150px));bottom:40%;width:min(30vw,170px)}#eag{left:calc(50% - min(50vw,360px));bottom:44%;width:min(36vw,220px)}
 .open #anc{transform:translate(12vw,14vh)}.open #eag{transform:translate(-3vw,4vh)}
 #conf{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
+#crew{position:absolute;left:50%;bottom:19svh;width:min(112vw,760px);transform:translate(-50%,60svh);z-index:auto}.open #crew{transform:translate(-50%,0);transition:transform 1s cubic-bezier(.25,1.3,.5,1) .85s}
+.open #eag{z-index:1;transform:translate(-9vw,-2vh)}.open #anc{opacity:0;transition:opacity .4s}@media(max-width:799px){.open #eag{transform:translate(2vw,-15vh) scale(.9)}#crew{bottom:25svh;width:108vw}}
 </style>
 <header class="stage" id="stage">
 <div class="rays"></div>
 <div class="wat torn" style="--p:url(pap-blue2.webp);--c:var(--b1);--h:30svh;--z:1"></div>
 <svg class="pup" id="eag" viewBox="-200 -400 400 420" data-c="eagle" data-m="wave" aria-hidden="true"></svg>
 <svg class="pup" id="anc" viewBox="-170 -390 340 410" data-c="anchor" data-m="dance" aria-hidden="true"></svg>
-<div class="reveal"><h2 id="ty">Thank you</h2><img src="sh-pink.webp" alt="Pastor Shade Olatoye, smiling"></div>
+<div class="reveal"><h2 id="ty">Thank you</h2><svg id="crew" class="pup" viewBox="-60 -500 920 520" role="img" aria-label="Church members, drawn in paper, waving and dancing"></svg></div>
 <div class="wat torn" style="--p:url(pap-blue.webp);--c:var(--b2);--h:15svh;--z:5;animation-delay:-3s"></div>
 <div class="wrap"><button class="card" id="card" aria-label="Open the card: Reflecting on 2026, a message from Pastor Shade's Desk">
 <img src="logo.webp" alt=""><h1>Reflecting on 2026</h1><span class="hand">A message from<br>Pastor Shade's Desk</span><span class="btn">Open the card</span></button></div>
-<div class="slip"><div><b>Pastor Shade Olatoye</b><span>General Overseer, Calvary Hephzibah</span></div><br><a class="btn" id="bl" href="#letter">Read the letter</a> <a class="btn alt" id="bw" href="#film">Watch the film</a></div>
+<div class="slip"><div><b>To every Calvarian</b><span>In Manchester and in the diaspora</span></div><br><a class="btn" id="bl" href="#letter">Read the letter</a> <a class="btn alt" id="bw" href="#film">Watch the film</a></div>
 <canvas id="conf" aria-hidden="true"></canvas>
 </header>
 <style>
@@ -145,13 +147,16 @@ details ul{margin:4px 0 0;padding:0;list-style:none}details a{display:block;padd
 <script src="cast.js"></script>
 <script>{
 const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches,st=$('stage');
-const pups=[...document.querySelectorAll('.pup')].map((e,n)=>({e,n,on:true}));
+const pups=[...document.querySelectorAll('.pup[data-c]')].map((e,n)=>({e,n,on:true}));
 const vis=new IntersectionObserver(es=>es.forEach(x=>pups.find(p=>p.e===x.target).on=x.isIntersecting));pups.forEach(p=>vis.observe(p.e));
 const draw=t=>pups.forEach(({e,n,on})=>{if(!on)return;const b=t/620+n*.5;e.innerHTML=CAST[e.dataset.c]({i:Math.floor(b),p:b%1,v:n,mood:e.dataset.m,look:0,sing:e.dataset.m=='dance'?arc(b%1)*.6:0,blink:(b%7)<.2})});
 draw(300);let last=0;const loop=t=>{if(t-last>40){last=t;draw(t)}requestAnimationFrame(loop)};if(!still)requestAnimationFrame(loop);
 const conf=()=>{const c=$('conf'),x=c.getContext('2d'),W=c.width=c.clientWidth,H=c.height=c.clientHeight,k=['#d0441c','#2c72a5','#fffdf8','#2a8a62','#1b1512'];
  const P=Array.from({length:130},()=>({x:W/2,y:H*.55,a:(Math.random()-.5)*W/38,b:-Math.random()*H/42-5,r:Math.random()*6,s:7+Math.random()*10,c:k[Math.random()*5|0]}));let f=0;
  const go=()=>{x.clearRect(0,0,W,H);for(const p of P){p.b+=.32;p.a*=.985;p.x+=p.a;p.y+=Math.min(p.b,4.5);p.r+=.09;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66*Math.cos(p.r*2));x.restore()}if(f++<260)requestAnimationFrame(go);else x.clearRect(0,0,W,H)};go()};
+const P=(c,x,y,s,m,t,v)=>{const b=t/620+v*.5;return `<g transform="translate(${x} ${y}) scale(${s})">${CAST[c]({i:Math.floor(b),p:b%1,v,mood:m,look:0,sing:m=='dance'?arc(b%1)*.6:0,blink:(b%7)<.2})}</g>`};
+const crew=t=>{$('crew').innerHTML=P('auntie',90,0,.95,'wave',t,0)+P('girl',290,0,1,'dance',t,1)+P('man',500,0,.95,'dance',t,2)+P('anchor',710,0,.95,'wave',t,3)};
+let lc=0;const lp=t=>{if(t-lc>40&&scrollY<innerHeight){lc=t;crew(t)}requestAnimationFrame(lp)};crew(300);if(!still)requestAnimationFrame(lp);
 for(const[b,s]of[['bl','letter'],['bw','film']])$(b).onclick=e=>{e.preventDefault();$(s).scrollIntoView()};
 $('card').onclick=()=>{st.classList.add('open');if(!still)setTimeout(conf,700);setTimeout(()=>st.querySelector('.slip a').focus({preventScroll:true}),2300)};
 }</script></body></html>
