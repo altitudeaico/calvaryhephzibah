@@ -1,0 +1,7 @@
+@font-face{font-family:IT;src:url(fonts/InterTight.woff2);font-weight:100 900}@font-face{font-family:SH;src:url(fonts/Shantell.woff2);font-weight:300 800}
+*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#0B0B0E}html.clear,html.clear body{background:transparent}
+#s{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;font-family:IT,'Inter Tight',system-ui,sans-serif;color:#F4EFE6}
+#s div,#s img,#s svg{position:absolute}#s .st{position:static}
+.hand{font-family:SH,cursive;font-weight:700;line-height:1.16}#s i{font-style:normal;position:relative;display:inline-block;white-space:pre}
+.big{font-weight:900;letter-spacing:-.045em;line-height:.92;white-space:nowrap}
+.tag{background:#FFFDF8;color:#0B0B0E;font-weight:800;padding:12px 26px;box-shadow:0 10px 18px rgba(0,0,0,.35);white-space:nowrap;line-height:1.15}

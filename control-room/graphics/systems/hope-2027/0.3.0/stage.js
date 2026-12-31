@@ -1,0 +1,23 @@
+// HOPE 2027 paper stage: one small engine behind the live screens and the transitions. 1920x1080, movement at 12 steps a second.
+const A=new URL('.',document.currentScript.src).href,S=document.getElementById('s'),Q=new URLSearchParams(location.search);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,k)=>a+(b-a)*k,eo=x=>1-Math.pow(1-cl(x),3),ei=x=>Math.pow(cl(x),3),io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},eb=x=>{x=cl(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const rnd=n=>{const x=Math.sin(n*127.1+3.3)*43758.5;return x-Math.floor(x)},arc=p=>{p=((p%1)+1)%1;return 4*p*(1-p)},hit=p=>{p=((p%1)+1)%1;return Math.exp(-p*8)+.35*Math.exp(-(1-p)*16)};
+const mk=(h,css,p=S)=>{const d=document.createElement('div');d.innerHTML=h.trim();const e=d.firstElementChild;e.style.cssText+=';'+css;p.appendChild(e);return e};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const letters=s=>String(s).split('\n').map(l=>l.split(' ').map(w=>`<span class=st style="white-space:nowrap;display:inline-block">${[...w].map(c=>`<i>${esc(c)}</i>`).join('')}</span>`).join('<span class=st style="display:inline-block;width:.25em"></span>')).join('<br>');
+const paper=(c,css,p=S)=>mk(`<img src="${A}paper/${c}.webp" alt="">`,css,p);
+const BPM=116.16,beat=(t,slow=1)=>{const b=t*BPM/60/slow;return{i:Math.floor(b),p:b-Math.floor(b),k:1}};
+const CR=['auntie','man','girl','anchor','eagle'],HD={auntie:304,man:366,girl:221,anchor:296,eagle:304};
+const O=(b,t,v,m)=>({i:b.i,p:b.p,v,mood:m,blink:((t+v*1.37)%3.1)<.13,look:Math.round(Math.sin(t*.9+v*2)*1.4),sing:m=='dance'?Math.max(0,Math.sin(Math.PI*b.p)):0});
+const bounce=(el,b,amp,size)=>el.querySelectorAll('i').forEach((l,n)=>{const p=b.p-n*.055,alt=((b.i+(p<0?-1:0)+n)%2)?1:.55;l.style.top=(-arc(p)*size*amp*alt).toFixed(1)+'px'});
+const fit=(e,w,h,max,min=36)=>{let s=max;do{e.style.fontSize=s+'px';s-=4}while((e.scrollWidth>w+2||e.scrollHeight>h+2)&&s>min);return s+4};
+// the HOPE word, cut from paper, with the anchor as the O
+function hope(w,tone,css,p=S){const H=w*.414,e=mk(`<div style="width:${w}px;height:${H*.8}px;filter:drop-shadow(0 ${w*.012}px ${w*.012}px rgba(0,0,0,.32))"></div>`,css,p);
+ e.L=[[0,.262],[.548,.767],[.767,1]].map(([a,b])=>{const c=mk(`<div style="left:0;top:0;width:${w}px;height:${H}px;clip-path:inset(0 ${(1-b)*100}% 24% ${a*100}%)"><img src="${A}paper/letters.svg" alt="" style="width:${w}px;${tone=='bone'?'filter:invert(1) brightness(.96) sepia(.12)':''}"></div>`,'',e);return c});
+ e.O=mk(`<img src="${A}paper/emblem.svg" alt="HOPE">`,`left:${w*.283}px;top:${w*.022}px;width:${w*.261}px;filter:drop-shadow(${w*.006}px 0 0 #FFFDF8) drop-shadow(-${w*.006}px 0 0 #FFFDF8) drop-shadow(0 ${w*.006}px 0 #FFFDF8) drop-shadow(0 -${w*.006}px 0 #FFFDF8)`,e);return e}
+function water(z=3,top=760){const a=['blue2','blue'].map(c=>paper(c,`left:-420px;width:2800px;height:1500px;z-index:${z};filter:drop-shadow(0 -10px 14px rgba(0,0,0,.3))`));
+ a.go=(y,t,b)=>a.forEach((e,i)=>{const[o,s,m]=[[-44,.55,38],[0,.8,52]][i];e.style.transform=`translate(${(Math.sin(t*s+i*1.7)*m).toFixed(1)}px,${(y-52+o+Math.sin(t*s*2+i*2)*7-arc(b.p+(i?0:.5))*7).toFixed(1)}px)`});return a}
+function brand(tone,ring){const e=mk(`<div style="width:760px;height:120px;z-index:8">${ring?'<div style="left:-11px;top:-13px;width:134px;height:134px;border-radius:50%;background:#FFFDF8;box-shadow:0 5px 10px rgba(0,0,0,.3)"></div>':''}<img src="${A}paper/logo.webp" alt="" style="width:112px;left:0;top:0"><div style="left:138px;top:20px;font-weight:900;font-size:42px;letter-spacing:-.02em;white-space:nowrap">Calvary Hephzibah</div><div style="left:138px;top:70px;font-weight:600;font-size:25px;white-space:nowrap">Full Gospel Church, Manchester</div></div>`,`left:92px;top:64px;color:${tone}`);return e}
+function confetti(n=70){const C=['#D0441C','#F0B73A','#2C72A5','#F4EFE6','#4F7A4A'],a=[...Array(n)].map((_,i)=>mk(`<div style="background:${C[i%5]};width:${16+rnd(i)*20}px;height:${22+rnd(i+9)*26}px;box-shadow:0 3px 5px rgba(0,0,0,.25)"></div>`,'left:0;top:0;z-index:2'));
+ a.go=t=>a.forEach((e,i)=>{const v=120+rnd(i+3)*150,y=((t*v+rnd(i+77)*1300)%1300)-90;e.style.transform=`translate(${(rnd(i+5)*1920+Math.sin(t*1.4+i)*46).toFixed(0)}px,${y.toFixed(0)}px) rotate(${(t*70*(i%2?1:-1)+i*40).toFixed(0)}deg) scaleX(${Math.cos(t*3+i).toFixed(2)})`});return a}
+const assetsReady=async()=>{await Promise.all(['900 80px IT','600 80px IT','800 80px IT','700 80px SH'].map(f=>document.fonts.load(f)));await Promise.all([...document.images].map(i=>i.decode().catch(()=>console.error('missing '+i.src))))};

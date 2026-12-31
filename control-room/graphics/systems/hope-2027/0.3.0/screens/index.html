@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HOPE 2027 paper screens · Calvary Hephzibah</title>
+<!-- OBS Browser Source, 1920x1080. ?screen=welcome | starting | thanksgiving | midnight | newyear | back | thanks
+     starting: &to=21:30 (UK time).  midnight: counts to 00:00 UK time and turns into newyear by itself.
+     Any screen: &title= &sub= change the words (use | for a new line).  &still=1 stops the movement. -->
+<link rel="stylesheet" href="../stage.css"></head><body><div id="s"></div>
+<script src="../stage.js"></script><script src="../cast.js"></script>
+<script>
+const SC={
+ welcome:{bg:'yellow',ink:'#0B0B0E',t:'Welcome',s:'It’s good to have you with us.',hope:'ink'},
+ starting:{bg:'green',ink:'#F4EFE6',t:'We start in',s:'',hope:'bone',clock:1},
+ thanksgiving:{bg:'dark',ink:'#F4EFE6',t:'Thank\nYOU, LORD',s:'for seeing us through 2026',hi:'#F0B73A'},
+ midnight:{bg:'dark',ink:'#F4EFE6',t:'2027 begins in',s:'',clock:1,hope:'bone'},
+ newyear:{bg:'red',ink:'#FFFDF8',t:'Happy New Year',s:'2027: a year of hope',conf:1,hope:'bone',party:1},
+ back:{bg:'red',ink:'#FFFDF8',t:'Back in\na moment',s:'Stay with us.',hope:'bone'},
+ thanks:{bg:'bone',ink:'#0B0B0E',t:'Thank you for\njoining us',s:'Sundays 10:30am, in Manchester and online',hope:'ink'}};
+let k=SC[Q.get('screen')]?Q.get('screen'):'welcome',X,T0=performance.now(),still=Q.get('still')==='1'||matchMedia('(prefers-reduced-motion:reduce)').matches;
+const nl=s=>s.replace(/\|/g,'\n');
+function build(){S.innerHTML='';const c=SC[k];X={c};
+ if(c.bg=='dark')paper('wall','left:-80px;top:-60px;width:2080px;height:1200px;object-fit:cover;filter:brightness(.34)');else paper(c.bg,'left:-190px;top:-110px;width:2300px;height:1300px');
+ brand(c.ink,c.bg=='red');if(c.conf)X.cf=confetti();
+ X.w=water(4);X.p=(c.party?[['auntie',250],['girl',600],['anchor',950],['man',1290],['eagle',1640]]:k=='starting'||k=='midnight'?[['girl',1300],['anchor',1540],['auntie',1770]]:k=='thanksgiving'?[['man',1330],['auntie',1575],['girl',1795]]:k=='back'?[['anchor',1250],['girl',1500],['eagle',1755]]:k=='thanks'?[['auntie',1270],['girl',1510],['eagle',1755]]:[['auntie',1250],['girl',1505],['anchor',1750]]).map(([n,x],i)=>({n,x,i,q:new Pup(n,S,X.w[1],'z-index:4;')}));
+ const T=nl(Q.get('title')&&k!='newyear'?Q.get('title'):c.t),U=nl(Q.get('sub')&&k!='newyear'?Q.get('sub'):c.s);
+ X.t=mk(`<div class=big style="color:${c.ink}">${letters(T)}</div>`,`left:88px;top:226px;z-index:6`);
+ X.ts=c.clock?fit(X.t,1000,110,96):fit(X.t,c.party?1730:k=='thanks'?1130:1240,430,c.party?250:T.includes('\n')?(k=='thanks'?176:210):250);
+ if(c.hi){const w=[...X.t.querySelectorAll('span')];w.slice(2).forEach(x=>x.style.color=c.hi)}
+ if(c.clock){X.k=mk('<div class=big style="font-variant-numeric:tabular-nums;line-height:.86"></div>',`left:78px;top:338px;color:${c.ink};z-index:6`)}
+ X.s=mk(`<div class=hand style="color:${c.hi||c.ink};white-space:nowrap">${esc(U).replace(/\n/g,'<br>')}</div>`,'left:92px;z-index:6;transform-origin:0 0');if(c.party){X.s.className='hand tag';X.s.style.color='#0B0B0E'}fit(X.s,c.party?900:k=='thanks'?900:1000,150,c.party?74:62);
+ X.s.style.top=(c.clock?704:226+X.t.offsetHeight+34)+'px';
+ if(c.hope){const W=c.party?330:470;X.h=hope(W,c.hope,`left:${1920-W-96}px;top:${c.party?52:k=='thanks'||k=='thanksgiving'?150:214}px;z-index:3`)}
+ if(k=='starting'){const to=/^\d{1,2}:\d{2}$/.test(Q.get('to')||'')?Q.get('to'):'10:30';X.to=to.split(':').map(Number);const[h,m]=X.to;if(!Q.get('sub'))X.s.textContent=`Service begins at ${(h%12||12)}:${String(m).padStart(2,'0')}${h<12?'am':'pm'}`}
+ if(k=='midnight'&&!Q.get('sub'))X.s.textContent='Let’s thank GOD together'}
+const uk=()=>{const o=Q.get('now');if(o){const[a,b,c]=o.split(':').map(Number);return a*3600+b*60+c+(performance.now()-T0)/1000}const n=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date()).split(':').map(Number);return n[0]*3600+n[1]*60+n[2]};
+function clock(){const n=uk();let l;
+ if(k=='midnight'){if(n<12*3600||n>=86400){k='newyear';build();assetsReady();return}l=86400-n}else l=X.to[0]*3600+X.to[1]*60-n;
+ l=Math.ceil(l);if(l==X.l)return;X.l=l;
+ if(k=='starting'&&l<=0){if(!X.done){X.done=1;X.k.remove();X.t.innerHTML=letters('We’re about\nto start');X.ts=fit(X.t,1120,430,190);X.s.textContent='Come and find a seat'}return}
+ const H=Math.floor(l/3600),M=Math.floor(l%3600/60),s=String(l%60).padStart(2,'0');
+ if(k=='midnight'&&l<=10){if(!X.ten){X.ten=1;X.t.style.display=X.s.style.display='none';X.k.style.top='170px';X.k.style.color='#F0B73A'}X.k.style.fontSize='760px';X.k.style.left='0';X.k.style.width='1280px';X.k.style.textAlign='center';X.k.textContent=l;X.pop=performance.now();return}
+ X.k.style.fontSize=(H?250:380)+'px';X.k.textContent=(H?H+':'+String(M).padStart(2,'0'):M)+':'+s}
+let last=-1;
+function draw(t){if(X.k||k=='starting')clock();const b=beat(t,X.c.party||X.ten?1:2),W=X.c.party?905:k=='thanksgiving'?890:900;X.w.go(W,t,b);if(X.cf)X.cf.go(t);
+ bounce(X.t,b,X.c.party?.12:.035,X.ts);
+ X.p.forEach(({n,x,i,q})=>{const party=X.c.party||X.ten,turn=Math.floor(t/4.2)%X.p.length==i,m=party?'dance':k=='thanksgiving'?(turn?'dance':'pray'):turn?'wave':'',sc=X.c.party?.93:party?1.02:1.12,dep={auntie:86,man:128,girl:52,anchor:58,eagle:70}[n]*sc,j=party?arc(b.p)*22:0;q.put(x,W+dep-j,sc,0,O(b,t,i,m))});
+ if(X.h){const s=Math.sin(Math.PI*(b.i+b.p));X.h.style.rotate=(s*.9).toFixed(2)+'deg';X.h.O.style.rotate=(-s*3.4).toFixed(2)+'deg'}
+ if(X.pop&&X.ten){const u=(performance.now()-X.pop)/1000;X.k.style.transformOrigin='50% 50%';X.k.style.transform=`scale(${(1.22-.22*eo(u/.3)).toFixed(3)})`}}
+const size=()=>{const z=Math.min(innerWidth/1920,innerHeight/1080);S.style.transform=`translate(${(innerWidth-1920*z)/2}px,${(innerHeight-1080*z)/2}px) scale(${z})`};addEventListener('resize',size);size();
+build();assetsReady().then(()=>{window.ready=true;const go=()=>{const t=still?1.3:(performance.now()-T0)/1000,f=Math.floor(t*12);if(f!=last||still){last=f;draw(f/12)}};go();setInterval(go,still?500:1000/24)});
+</script></body></html>
