@@ -93,7 +93,8 @@
   "connectStinger": "connect/launch-stinger.webm",
   "film2026": "film/2026-year-in-review.mp4",
   "film2026Poster": "film/poster.jpg",
-  "clipNewYear": "idents/new-year.webm"
+  "clipNewYear": "idents/new-year.webm",
+  "clipCountdown": "idents/countdown.webm"
  },
  "idents": [
   {
@@ -111,6 +112,19 @@
    },
    "status": "provisional",
    "note": "The year film. Press Cue first so it loads fully, then Play with Sound on."
+  },
+  {
+   "id": "new-year-countdown",
+   "kind": "opening",
+   "label": "COUNTDOWN 10 to Happy New Year",
+   "duration": 24000,
+   "renderer": "media",
+   "media": {
+    "asset": "clipCountdown",
+    "audio": true
+   },
+   "status": "provisional",
+   "note": "See-through, over the camera. Press Play with 10 seconds to go. Turn Sound on."
   },
   {
    "id": "new-year",
