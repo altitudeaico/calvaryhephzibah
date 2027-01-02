@@ -251,6 +251,7 @@
               <div class="pv-arr-name" id="pv-arr-name">Arrangement</div>
               <div class="pv-meta" id="pv-meta"></div>
             </div>
+            <a class="pv-back" id="pv-performance-btn" href="#" title="Performance Mode" style="width:auto;padding:0 12px;border-radius:12px;font-size:12px;font-weight:700;">Stage</a>
           </div>
 
           <!-- Stem loading progress bar — shown while audio is downloading.
@@ -317,6 +318,7 @@
               <div class="pv-mixer-title">Stem mixer</div>
               <button class="pv-mixer-reset" onclick="resetMix()">Reset mix</button>
             </div>
+            <div class="pv-parts" id="pv-presets" style="margin-bottom:10px;"></div>
             <div id="pv-stems"></div>
           </div>
 
@@ -337,6 +339,8 @@
 
 <script src="../shell.js"></script>
 <script src="lib/lame.min.js"></script>
+<script src="lib/chart.js"></script>
+<script src="lib/backing-engine.js"></script>
 <script>
 
 // ── CONSTANTS ────────────────────────────────────────────────
@@ -413,6 +417,8 @@ const state = {
   clickEnabled: false,
   clickVolume: 0.6,
   _click: null,
+  synthMode: false,
+  backing: null,
 
   // UI state
   currentSlotIdx: -1,
@@ -498,7 +504,19 @@ async function loadArrangement(){
   state.parts = {};
   (parts || []).forEach(p => { state.parts[p.part] = p.notes || ''; });
 
-  // Stems (metadata only — audio is loaded lazily in the background)
+  state.synthMode = !(stems || []).length;
+  if(state.synthMode){
+    state.slots = state.slots.map(s => {
+      const meta = RSChart.decodeMeta(s.chop && s.chop.notes);
+      s.bars = meta.bars || 4;
+      s.repeats = meta.repeats || 1;
+      s.chords = meta.chords || '';
+      s.energy = meta.energy || '';
+      return s;
+    });
+  }
+
+  // Stems (metadata only). Audio is loaded lazily in the background.
   STEMS.forEach(s => {
     const stemRow = (stems || []).find(x => x.stem_type === s.key);
     state.stems[s.key] = {
@@ -600,6 +618,8 @@ function renderUI(){
   document.getElementById('pv-back-btn').href = state.song
     ? `song.html?id=${state.song.id}`
     : 'index.html';
+  const perfBtn = document.getElementById('pv-performance-btn');
+  if(perfBtn) perfBtn.href = `performance.html?arrangement_id=${state.arrangement.id}`;
 
   // Parts
   renderParts();
@@ -707,6 +727,33 @@ function renderRibbon(){
 
 function renderStems(){
   const el = document.getElementById('pv-stems');
+  const presets = document.getElementById('pv-presets');
+  if(presets){
+    presets.innerHTML = [
+      ['full','Full backing'],
+      ['drums_live','Drums live'],
+      ['drums_keys_live','Drums + keys live'],
+      ['vocals','Vocals only']
+    ].map(p => `<button class="pv-part" onclick="applyStagePreset('${p[0]}')">${p[1]}</button>`).join('');
+  }
+  if(state.synthMode){
+    if(!state.backing) state.backing = new RSBacking();
+    el.innerHTML = ['keys','pad','bass','drums'].map(k => {
+      const mix = state.backing.mix[k];
+      return `<div class="pv-stem-row">
+        <div class="pv-stem-head">
+          <div class="pv-stem-name">${k}</div>
+          <div class="pv-stem-btns">
+            <button class="pv-stem-btn solo ${mix.solo?'active':''}" onclick="toggleSynthSolo('${k}')">S</button>
+            <button class="pv-stem-btn mute ${mix.muted?'active':''}" onclick="toggleSynthMute('${k}')">M</button>
+          </div>
+        </div>
+        <input type="range" class="pv-stem-slider" min="0" max="1" step="0.01" value="${mix.volume}"
+               oninput="state.backing.setChannel('${k}', {volume: parseFloat(this.value)})">
+      </div>`;
+    }).join('');
+    return;
+  }
   el.innerHTML = STEMS.map(s => {
     const stem = state.stems[s.key];
     if(!stem.exists){
@@ -1938,6 +1985,11 @@ function updateHeaderLoadBar(priorityPct, overallPct, playReady){
 // downloads in parallel — priority stems started first in the same tick
 // so they tend to get the earliest network slots, others follow.
 function startParallelStemLoading(){
+  if(state.synthMode){
+    const bar = document.getElementById('pv-load-bar');
+    if(bar) bar.classList.add('hidden');
+    return;
+  }
   const partStemKey = PARTS.find(p => p.key === state.currentPart)?.stem;
   const priorityKeys = [partStemKey, 'vocals'].filter(Boolean);
   const priority = new Set(priorityKeys);
@@ -2009,9 +2061,68 @@ async function togglePlay(){
   }
 }
 
+function applyStagePreset(name){
+  if(state.synthMode){
+    if(!state.backing) state.backing = new RSBacking();
+    state.backing.applyPreset(name);
+    renderStems();
+    return;
+  }
+  const presets = {
+    full: { vocals:0.7, drums:1, bass:0.9, keys:0.85, guitar:0.8, strings:0.7, other:0.7 },
+    drums_live: { vocals:0.7, drums:0, bass:0.9, keys:0.85, guitar:0.8, strings:0.7, other:0.7 },
+    drums_keys_live: { vocals:0.7, drums:0, bass:0.9, keys:0, guitar:0.8, strings:0.7, other:0.7 },
+    vocals: { vocals:1, drums:0.35, bass:0.35, keys:0.35, guitar:0.3, strings:0.3, other:0.3 }
+  };
+  const p = presets[name] || presets.full;
+  STEMS.forEach(s => {
+    if(!state.stems[s.key]) return;
+    state.stems[s.key].volume = p[s.key];
+    state.stems[s.key].muted = p[s.key] === 0;
+    state.stems[s.key].solo = false;
+    if(state.stems[s.key].gain) state.stems[s.key].gain.gain.value = p[s.key];
+  });
+  renderStems();
+}
+
+function toggleSynthMute(key){
+  if(!state.backing) state.backing = new RSBacking();
+  state.backing.setChannel(key, { muted: !state.backing.mix[key].muted });
+  renderStems();
+}
+function toggleSynthSolo(key){
+  if(!state.backing) state.backing = new RSBacking();
+  state.backing.setChannel(key, { solo: !state.backing.mix[key].solo });
+  renderStems();
+}
+
 async function play(){
   const ctx = ensureAudioContext();
   if(ctx.state === 'suspended') await ctx.resume();
+
+  if(state.synthMode){
+    if(!state.backing) state.backing = new RSBacking();
+    const bpm = state.arrangement.bpm || (state.song && state.song.default_bpm) || 120;
+    const timeSig = (state.song && state.song.default_time_sig) || '4/4';
+    const original = (state.reference && state.reference.detected_key) || (state.song && state.song.default_key) || 'C';
+    const target = state.arrangement.key || original;
+    const backingCtx = state.backing.ensure();
+    if(backingCtx.state === 'suspended') await backingCtx.resume();
+    state.audioCtx = backingCtx;
+    state.startedAt = backingCtx.currentTime;
+    state.startOffset = state.arrTime;
+    state.backing.playSlots(state.slots, {
+      bpm,
+      timeSig,
+      keyShift: RSChart.signedSemitones(original, target) + (state.transposeSemitones || 0),
+      startIdx: Math.max(0, slotIndexAtArrTime(state.arrTime))
+    });
+    state.playing = true;
+    document.getElementById('pv-play').textContent = '❚❚';
+    if(state.clickEnabled) startClick();
+    tickPlayback();
+    return;
+  }
 
   // Make sure at least the selected-part stem + vocals are loaded before starting
   const partStem = PARTS.find(p => p.key === state.currentPart)?.stem;
@@ -2033,6 +2144,7 @@ async function play(){
 }
 
 function pause(){
+  if(state.backing) state.backing.stop();
   stopAllSources();
   stopClick();
   state.playing = false;
@@ -2076,7 +2188,7 @@ function stopAllSources(){
 // Main playback tick — runs via RAF while playing
 function tickPlayback(){
   if(!state.playing) return;
-  const ctx = state.audioCtx;
+  const ctx = state.audioCtx || (state.backing && state.backing.ctx);
   if(!ctx){ return; }
 
   // Current arrangement time = startOffset + (audioTime - startedAt) * playbackRate
@@ -2152,8 +2264,12 @@ function updateCurrentSlotUI(){
 function seek(arrT){
   state.arrTime = Math.max(0, Math.min(state.totalDuration, arrT));
   if(state.playing){
-    stopAllSources();
-    startAllSources(state.arrTime);
+    if(state.synthMode){
+      play();
+    } else {
+      stopAllSources();
+      startAllSources(state.arrTime);
+    }
   }
   state.currentSlotIdx = slotIndexAtArrTime(state.arrTime);
   updateCurrentSlotUI();

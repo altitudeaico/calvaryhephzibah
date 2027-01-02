@@ -681,6 +681,7 @@ function renderSetItems(){
         </div>
         <div class="set-item-actions">
           <a class="set-item-btn set-item-btn-practice" href="practice.html?arrangement_id=${arr.id}" title="Open in Practice View">▶</a>
+          <a class="set-item-btn set-item-btn-practice" href="performance.html?arrangement_id=${arr.id}" title="Performance Mode">Stage</a>
           <button class="set-item-btn" onclick="moveSetItem(${i}, -1)" title="Move up" ${i === 0 ? 'disabled' : ''}>↑</button>
           <button class="set-item-btn" onclick="moveSetItem(${i}, 1)" title="Move down" ${i === state.items.length - 1 ? 'disabled' : ''}>↓</button>
           <button class="set-item-btn set-item-btn-del" onclick="removeSetItem(${i})" title="Remove">×</button>

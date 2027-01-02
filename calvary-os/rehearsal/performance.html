@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Calvary OS: Performance Mode</title>
+<meta name="theme-color" content="#0B0B0E">
+<link rel="stylesheet" href="../shell.css">
+<style>
+  :root{ --obsidian:#0B0B0E; --calvary:#D0441C; --bone:#F4EFE6; }
+  body,#app.visible{background:#0B0B0E;color:#F4EFE6;}
+  .topbar,.sidebar,.mobile-nav{display:none !important;}
+  .app-body,.main,.page-body{background:#0B0B0E;height:100%;}
+  .pf{min-height:100dvh;padding:16px 16px 28px;display:flex;flex-direction:column;gap:12px;background:#0B0B0E;color:#F4EFE6;}
+  .pf-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;}
+  .pf-kicker{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:rgba(244,239,230,0.55);font-weight:700;}
+  .pf-title{font-family:'Lora',serif;font-size:28px;line-height:1.15;margin-top:4px;}
+  .pf-meta{font-size:14px;color:rgba(244,239,230,0.7);margin-top:6px;}
+  .pf-now{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;}
+  .pf-stat{background:#15151A;border:1px solid rgba(244,239,230,0.1);border-radius:16px;padding:14px 16px;}
+  .pf-stat span{display:block;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:rgba(244,239,230,0.5);font-weight:700;}
+  .pf-stat strong{display:block;font-size:28px;margin-top:6px;line-height:1.1;}
+  .pf-pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;}
+  .pf-pad{min-height:92px;border:1px solid rgba(244,239,230,0.12);background:#1F1F23;color:#F4EFE6;border-radius:16px;padding:12px;text-align:left;font-family:inherit;cursor:pointer;}
+  .pf-pad.current{background:#D0441C;border-color:#D0441C;}
+  .pf-pad.queued{outline:3px solid #F4EFE6;}
+  .pf-pad.looping{box-shadow:inset 0 0 0 2px #F4EFE6;}
+  .pf-pad .n{font-size:11px;opacity:0.7;font-weight:700;}
+  .pf-pad .l{font-size:18px;font-weight:700;margin-top:6px;}
+  .pf-pad .c{font-size:12px;opacity:0.8;margin-top:6px;}
+  .pf-controls,.pf-mix{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .pf-btn{min-height:48px;padding:0 16px;border-radius:12px;border:1px solid rgba(244,239,230,0.16);background:#1F1F23;color:#F4EFE6;font-family:inherit;font-weight:700;cursor:pointer;}
+  .pf-btn.primary{background:#D0441C;border-color:#D0441C;}
+  .pf-btn.active{background:#F4EFE6;color:#0B0B0E;}
+  .pf-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .pf-row label{font-size:12px;color:rgba(244,239,230,0.7);}
+  .pf-row input[type=range]{width:120px;}
+  .pf-keys{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;}
+  .pf-key{min-width:44px;min-height:40px;border-radius:10px;border:1px solid rgba(244,239,230,0.14);background:#15151A;color:#F4EFE6;font-family:inherit;font-weight:700;cursor:pointer;}
+  .pf-key.active{background:#F4EFE6;color:#0B0B0E;}
+  .pf-mixer{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;}
+  .pf-ch{background:#15151A;border:1px solid rgba(244,239,230,0.1);border-radius:12px;padding:10px;}
+  .pf-ch strong{display:block;margin-bottom:6px;}
+  .pf-error{padding:24px;background:#15151A;border-radius:16px;}
+  @media(max-width:720px){ .pf-now{grid-template-columns:1fr;} .pf-title{font-size:22px;} }
+</style>
+</head>
+<body>
+<div id="auth-screen"><div class="auth-wrap"></div></div>
+<div id="app">
+  <div class="topbar"><div class="topbar-section">Performance</div><div class="topbar-user"><div class="topbar-user-av" id="tb-av">?</div><div class="topbar-user-name" id="tb-name"></div></div></div>
+  <div class="app-body"><nav class="sidebar" id="sidebar"></nav>
+    <div class="main"><div class="page-body" style="padding:0;max-width:none;">
+      <div class="pf" id="pf-root">
+        <div class="pf-top">
+          <div>
+            <div class="pf-kicker">Performance Mode</div>
+            <div class="pf-title" id="pf-title">Loading…</div>
+            <div class="pf-meta" id="pf-meta"></div>
+          </div>
+          <div class="pf-controls">
+            <a class="pf-btn" id="pf-back" href="index.html">Leave stage</a>
+            <button class="pf-btn" onclick="engine && engine.setSplit(!engine.split)" id="pf-split">Stereo mix</button>
+            <button class="pf-btn" onclick="exportPack(false)">Sunday Pack</button>
+            <button class="pf-btn" onclick="exportPack(true)">Split L/R pack</button>
+          </div>
+        </div>
+        <div id="pf-error" class="pf-error" style="display:none;"></div>
+        <div id="pf-loading" class="pf-error">Loading arrangement, key, and instruments…</div>
+        <div id="pf-main" style="display:none;">
+          <div class="pf-now">
+            <div class="pf-stat"><span>Now</span><strong id="pf-now">Intro</strong></div>
+            <div class="pf-stat"><span>Next</span><strong id="pf-next">None</strong></div>
+            <div class="pf-stat"><span>Bar and beat</span><strong id="pf-bar">1.1</strong></div>
+          </div>
+          <div class="pf-pads" id="pf-pads"></div>
+          <div class="pf-controls">
+            <button class="pf-btn primary" id="pf-play" onclick="togglePlay()">Play</button>
+            <button class="pf-btn" id="pf-loop" onclick="toggleLoop()">Loop section</button>
+            <button class="pf-btn" id="pf-click" onclick="toggleClick()">Click on</button>
+            <button class="pf-btn" id="pf-cues" onclick="toggleCues()">Cues on</button>
+          </div>
+          <div class="pf-row">
+            <label>Click <input id="pf-click-vol" type="range" min="0" max="1" step="0.01" value="0.7" oninput="setClickVol(this.value)"></label>
+            <label>Cues <input id="pf-cue-vol" type="range" min="0" max="1" step="0.01" value="0.85" oninput="setCueVol(this.value)"></label>
+            <label>Vocal range <strong id="pf-range">not set</strong></label>
+          </div>
+          <div>
+            <div class="pf-kicker" style="margin-bottom:8px;">Key range</div>
+            <div class="pf-keys" id="pf-keys"></div>
+          </div>
+          <div class="pf-controls" id="pf-presets"></div>
+          <div class="pf-mixer" id="pf-mixer"></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+</div>
+<script src="../shell.js"></script>
+<script src="lib/chart.js"></script>
+<script src="lib/studio-store.js"></script>
+<script src="lib/backing-engine.js"></script>
+<script src="lib/lame.min.js"></script>
+<script src="lib/performance-engine.js"></script>
+<script>
+let engine = null;
+
+async function pageInit(){
+  const params = new URLSearchParams(location.search);
+  const arrId = params.get('arrangement_id') || params.get('id');
+  if(!arrId){ showErr('No arrangement specified.'); return; }
+  engine = new RSPerformance();
+  engine.onUpdate = renderState;
+  try{
+    const bundle = await engine.load(arrId);
+    document.getElementById('pf-title').textContent = (bundle.song && bundle.song.title) || bundle.arrangement.name;
+    document.getElementById('pf-back').href = 'practice.html?arrangement_id=' + arrId;
+    document.getElementById('pf-loading').style.display = 'none';
+    document.getElementById('pf-main').style.display = 'block';
+    renderPads();
+    renderKeys();
+    renderPresets();
+    renderMixer();
+    engine.emit();
+  }catch(err){
+    console.error(err);
+    showErr(err.message || 'Could not load Performance Mode');
+  }
+}
+
+function showErr(msg){
+  const loading = document.getElementById('pf-loading');
+  if(loading) loading.style.display = 'none';
+  const el = document.getElementById('pf-error');
+  el.style.display = 'block';
+  el.textContent = msg;
+}
+
+function renderPads(){
+  document.getElementById('pf-pads').innerHTML = engine.slots.map((s,i) => `
+    <button class="pf-pad" data-idx="${i}" onclick="tapPad(${i})">
+      <div class="n">Section ${i+1}</div>
+      <div class="l">${escapeHtml(s.label)}</div>
+      <div class="c">${escapeHtml(RSChart.transposeChordLine(s.chords || '', engine.keyShift) || (s.bars + ' bars'))}</div>
+    </button>`).join('');
+}
+
+function renderKeys(){
+  document.getElementById('pf-keys').innerHTML = RSChart.KEYS.map(k =>
+    `<button class="pf-key${k===engine.targetKey.replace(/m$/,'')?' active':''}" onclick="changeKey('${k}')">${k}</button>`
+  ).join('');
+}
+
+function renderPresets(){
+  const presets = [
+    ['full','Full backing'],
+    ['drums_live','Drums live'],
+    ['drums_keys_live','Drums and keys live'],
+    ['vocals','Vocals only']
+  ];
+  document.getElementById('pf-presets').innerHTML = presets.map(p =>
+    `<button class="pf-btn" onclick="engine.applyPreset('${p[0]}'); renderMixer();">${p[1]}</button>`
+  ).join('');
+}
+
+function renderMixer(){
+  const box = document.getElementById('pf-mixer');
+  if(engine.mode === 'synth'){
+    box.innerHTML = ['keys','pad','bass','drums'].map(k => channelRow(k, engine.backing.mix[k], true)).join('');
+  } else {
+    box.innerHTML = RSPerformance.STEM_KEYS.map(k => channelRow(k, engine.mix[k], false)).join('');
+  }
+}
+
+function channelRow(key, mix, synth){
+  mix = mix || { volume:0.7, muted:false, solo:false };
+  return `<div class="pf-ch">
+    <strong>${key}</strong>
+    <input type="range" min="0" max="1" step="0.01" value="${mix.volume}" oninput="setVol('${key}', this.value, ${synth})">
+    <div class="pf-controls" style="margin-top:6px;">
+      <button class="pf-btn${mix.muted?' active':''}" onclick="toggleMute('${key}', ${synth})">Mute</button>
+      <button class="pf-btn${mix.solo?' active':''}" onclick="toggleSolo('${key}', ${synth})">Solo</button>
+    </div>
+  </div>`;
+}
+
+function setVol(key, value, synth){
+  if(synth) engine.backing.setChannel(key, { volume: Number(value) });
+  else engine.setStem(key, { volume: Number(value) });
+}
+function toggleMute(key, synth){
+  if(synth) engine.backing.setChannel(key, { muted: !engine.backing.mix[key].muted });
+  else engine.setStem(key, { muted: !engine.mix[key].muted });
+  renderMixer();
+}
+function toggleSolo(key, synth){
+  if(synth) engine.backing.setChannel(key, { solo: !engine.backing.mix[key].solo });
+  else engine.setStem(key, { solo: !engine.mix[key].solo });
+  renderMixer();
+}
+
+function renderState(s){
+  document.getElementById('pf-now').textContent = s.label || 'None';
+  document.getElementById('pf-next').textContent = s.queued >= 0 ? ('Queued: ' + s.nextLabel) : (s.nextLabel || 'End');
+  document.getElementById('pf-bar').textContent = s.bar + '.' + s.beat;
+  document.getElementById('pf-meta').textContent = [s.key, s.bpm + ' BPM', s.mode === 'stems' ? 'Stem tracks' : 'Synth backing', s.chords].filter(Boolean).join(' · ');
+  document.getElementById('pf-range').textContent = s.vocalRange || 'not set';
+  document.getElementById('pf-play').textContent = s.playing ? 'Pause' : 'Play';
+  document.getElementById('pf-loop').classList.toggle('active', s.loop);
+  document.getElementById('pf-split').textContent = s.split ? 'Split L/R stage' : 'Stereo mix';
+  document.getElementById('pf-split').classList.toggle('active', s.split);
+  document.querySelectorAll('.pf-pad').forEach(pad => {
+    const i = Number(pad.dataset.idx);
+    pad.classList.toggle('current', i === s.current);
+    pad.classList.toggle('queued', i === s.queued);
+    pad.classList.toggle('looping', s.loop && i === s.current);
+  });
+}
+
+async function togglePlay(){
+  if(!engine) return;
+  if(engine.playing) engine.pause();
+  else await engine.play();
+}
+function toggleLoop(){ if(engine) engine.toggleLoop(); }
+function toggleClick(){
+  if(!engine) return;
+  engine.clickOn = !engine.clickOn;
+  engine.route();
+  document.getElementById('pf-click').textContent = engine.clickOn ? 'Click on' : 'Click off';
+  document.getElementById('pf-click').classList.toggle('active', engine.clickOn);
+}
+function toggleCues(){
+  if(!engine) return;
+  engine.cuesOn = !engine.cuesOn;
+  document.getElementById('pf-cues').textContent = engine.cuesOn ? 'Cues on' : 'Cues off';
+}
+function setClickVol(v){ if(engine){ engine.clickVol = Number(v); engine.route(); } }
+function setCueVol(v){ if(engine) engine.cueVol = Number(v); }
+function tapPad(i){
+  if(!engine) return;
+  if(!engine.playing){ engine.play(i); return; }
+  if(i === engine.current){ engine.toggleLoop(); return; }
+  engine.queueJump(i);
+}
+async function changeKey(k){
+  if(!engine) return;
+  await engine.setKey(k);
+  renderKeys();
+  renderPads();
+}
+
+async function exportPack(split){
+  if(!engine) return;
+  COS.toast('Rendering Sunday Pack…');
+  try{
+    const buffer = await engine.exportPack(split);
+    const wav = audioBufferToWav(buffer);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(wav);
+    a.download = ((engine.bundle.song && engine.bundle.song.title) || 'sunday-pack') + (split ? '-split-lr.wav' : '-stereo.wav');
+    a.click();
+    COS.toast('Sunday Pack ready');
+  }catch(err){
+    console.error(err);
+    COS.toast('Export failed');
+  }
+}
+
+function audioBufferToWav(buffer){
+  const ch = buffer.numberOfChannels;
+  const sr = buffer.sampleRate;
+  const len = buffer.length;
+  const bytes = 44 + len * ch * 2;
+  const view = new DataView(new ArrayBuffer(bytes));
+  function writeStr(off, s){ for(let i=0;i<s.length;i++) view.setUint8(off+i, s.charCodeAt(i)); }
+  writeStr(0,'RIFF'); view.setUint32(4, bytes-8, true); writeStr(8,'WAVE');
+  writeStr(12,'fmt '); view.setUint32(16,16,true); view.setUint16(20,1,true); view.setUint16(22,ch,true);
+  view.setUint32(24,sr,true); view.setUint32(28,sr*ch*2,true); view.setUint16(32,ch*2,true); view.setUint16(34,16,true);
+  writeStr(36,'data'); view.setUint32(40, len*ch*2, true);
+  let off = 44;
+  for(let i=0;i<len;i++){
+    for(let c=0;c<ch;c++){
+      let sample = buffer.getChannelData(c)[i];
+      sample = Math.max(-1, Math.min(1, sample));
+      view.setInt16(off, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+      off += 2;
+    }
+  }
+  return new Blob([view], { type:'audio/wav' });
+}
+
+function escapeHtml(s){
+  return (s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+COS.init('rehearsal');
+</script>
+</body>
+</html>
