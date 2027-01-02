@@ -65,7 +65,7 @@
 <script>
 const _orig = COS._launchApp.bind(COS);
 COS._launchApp = function(){
-  sessionStorage.setItem('cos_session', JSON.stringify(this.currentUser));
+  this._persistSession();
   window.location.href = 'sunday.html';
 };
 COS.init();
