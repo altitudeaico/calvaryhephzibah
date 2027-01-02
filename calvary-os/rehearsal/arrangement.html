@@ -292,6 +292,7 @@
           <div class="actions-btns">
             <button class="rs-btn" onclick="window.location.href='index.html'">Cancel</button>
             <button class="rs-btn" id="btn-practice" onclick="openInPractice()" title="Open in Practice View (requires slots)">▶ Practice</button>
+            <button class="rs-btn" id="btn-performance" onclick="openInPerformance()" title="Open Performance Mode">Performance</button>
             <button class="rs-btn" id="btn-save-draft" onclick="saveArrangement('draft')">Save draft</button>
             <button class="rs-btn rs-btn-primary" id="btn-save-ready" onclick="saveArrangement('ready')">Save &amp; publish</button>
           </div>
@@ -309,6 +310,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="../shell.js"></script>
+<script src="lib/chart.js"></script>
 <script>
 
 // ── CONFIG ───────────────────────────────────────────────────
@@ -531,7 +533,7 @@ function renderChops(){
   if(!state.reference){
     container.style.display = 'none';
     empty.style.display = 'block';
-    empty.innerHTML = 'This arrangement has no reference linked. <a href="reference.html?arrangement_id=' + state.arrangement.id + '">Add a reference →</a>';
+    empty.innerHTML = 'This arrangement has no reference linked. <a href="ingest.html">Ingest a chart or idea</a> or <a href="reference.html?arrangement_id=' + state.arrangement.id + '">add a stem reference</a>.';
     count.textContent = '';
     searchWrap.style.display = 'none';
     noMatch.style.display = 'none';
@@ -607,6 +609,8 @@ function renderChops(){
     const c = entry.chop;
     const i = entry.origIdx;  // original index for stable numbering
     const dur = formatDuration(c.end_seconds - c.start_seconds);
+    const meta = (window.RSChart ? RSChart.decodeMeta(c.notes) : {}) || {};
+    const chartBits = [meta.bars ? meta.bars + ' bars' : '', meta.chords || '', meta.energy || ''].filter(Boolean).join(' · ');
     const isPlaying = state._preview && state._preview.chopId === c.id && !state._preview.isLoading;
     const isLoading = state._preview && state._preview.chopId === c.id && state._preview.isLoading;
     const previewClasses = ['chop-preview-btn'];
@@ -618,7 +622,7 @@ function renderChops(){
         <div class="chop-card-icon">${i + 1}</div>
         <div class="chop-card-body">
           <div class="chop-card-label">${escapeHtml(c.label || 'Unnamed')}</div>
-          <div class="chop-card-meta">${formatTime(c.start_seconds)}–${formatTime(c.end_seconds)} · ${dur}</div>
+          <div class="chop-card-meta">${chartBits || (formatTime(c.start_seconds) + ' to ' + formatTime(c.end_seconds) + ' · ' + dur)}</div>
         </div>
         <div class="chop-card-btns">
           <button class="${previewClasses.join(' ')}" onclick="togglePreview('${c.id}')" title="${previewTitle}" ${canPreview ? '' : 'disabled'}>${previewIcon}</button>
@@ -1131,13 +1135,28 @@ function updateSlotNotes(idx, value){
 
 let _saving = false;
 
+function openInPerformance(){
+  if(!state.arrangement || !state.arrangement.id){
+    COS.toast('Save the arrangement first');
+    return;
+  }
+  if(!state.slots || state.slots.length === 0){
+    COS.toast('Add at least one slot first');
+    return;
+  }
+  if(state._loaded && state._dirtyVersion !== state._savedVersion && !_saving){
+    saveArrangement({ silent: true });
+  }
+  window.location.href = `performance.html?arrangement_id=${state.arrangement.id}`;
+}
+
 function openInPractice(){
   if(!state.arrangement || !state.arrangement.id){
     COS.toast('Save the arrangement first');
     return;
   }
   if(!state.arrangement.reference_id){
-    COS.toast('Link a reference first');
+    COS.toast('Link a reference or ingest a chart first');
     return;
   }
   if(!state.slots || state.slots.length === 0){

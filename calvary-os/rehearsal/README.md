@@ -1,114 +1,79 @@
-# Calvary OS — Rehearsal Studio
+# Calvary OS: Rehearsal Studio
 
-**Phase 2 is live.** This folder contains the foundation + reference importer of the Rehearsal Studio module.
-
----
+Worship team workflow for ingesting songs and ideas, building arrangements, rehearsing, and running Sunday Performance Mode.
 
 ## What's here
 
-| File | Purpose | Phase |
-|------|---------|-------|
-| `index.html` | Rehearsal Studio landing page — Sets tab, Arrangements tab, Song Library | 1 |
-| `reference.html` | Manual reference importer (reference MP3 + 7 stems + sections) | 2 |
-| `rehearsal-schema.sql` | Supabase schema for all 11 tables, RLS policies, seed data | 1 |
-| `README.md` | This file | — |
+| File | Purpose |
+|------|---------|
+| `index.html` | Rehearsal Studio landing page: sets, arrangements, song library |
+| `ingest.html` | Fast intake for song ideas, chord charts, and single audio clips |
+| `reference.html` | Manual reference importer (reference MP3 + 7 stems + sections) |
+| `arrangement.html` | Arrangement builder for stem songs and chart songs |
+| `practice.html` | Musician practice view with stems or synth backing |
+| `performance.html` | Stage-ready Performance Mode for iPad or laptop |
+| `song.html` | Song hub |
+| `set.html` / `set-view.html` | Set builder and team view |
+| `lib/chart.js` | Chart parsing, key transposition, bar timing |
+| `lib/backing-engine.js` | Browser synth backing for chart and idea songs |
+| `lib/performance-engine.js` | Looping, queued section jumps, click, cues, split L/R |
+| `lib/studio-store.js` | Schema-aware save and load helpers |
+| `rehearsal-schema.sql` | Original Supabase schema |
+| `migrations/` | Additive SQL migrations |
 
-Still to build in later phases:
-- `arrangement.html` — drag-and-drop arrangement builder (Phase 4)
-- `practice.html` — musician-facing practice view with stems (Phase 5)
-- `set.html` — set builder (Phase 6)
-- `rehearsal.js` / `rehearsal.css` — shared utilities (created as needed)
+## Sunday workflow
 
----
+1. **Ingest.** Open Rehearsal Studio and tap **Ingest song or idea**. Paste a chart, add key, BPM, time signature, and vocal range. A voice memo is optional. Full Moises stem import stays on **Import stems**.
+2. **Arrange.** Open the new arrangement, order sections, add repeats and energy notes, then save.
+3. **Hear the band.** Chart songs play a browser backing: keys, pad, bass, and light drums. Stem songs keep the 7-stem mixer and stage presets.
+4. **Change key.** Use the key chips. Synth parts transpose immediately. Stem songs use the existing SoundTouch variant pipeline.
+5. **Performance Mode.** Open Stage from practice, the arrangement builder, or the set view. Tap a pad to queue the next section on the bar. Tap Loop to hold the current section. Use Split L/R when click and cues should go to in-ears and backing to the room.
+6. **Sunday Pack.** Export a stereo mix or a split L/R WAV for offline backup.
 
-## Workflow (as of Phase 2)
+## Chart paste format
 
-The tool now supports a complete reference-import workflow using Moises's consumer web app:
+```
+Intro | 4 | C G Am F | soft
+Verse 1 | 8 | C G Am F | steady
+Chorus | 8 | F C G Am | lift
+Bridge | 8 | Am F C G | build
+```
 
-### Step A — in Moises (once per song)
+You can also paste:
 
-1. Sign in to https://moises.ai as `calvaryhfgc@gmail.com`
-2. Upload the reference MP3 (from YouTube or wherever you source it)
-3. Run stem separation — pick the 7-stem Hi-Fi option
-4. Note the detected key, BPM, and section timestamps
-5. Download all 7 stems as MP3s
+```
+[Verse 1]
+C G Am F
+[Chorus]
+F C G Am
+```
 
-### Step B — in Calvary OS
+## Setup
 
-1. Go to Rehearsal Studio → find the song in the library
-2. Click `+ Reference` on the song row
-3. Drag in the reference MP3 and the 7 stem MP3s
-4. Fill in key, BPM, duration
-5. List the sections (label + start + end timestamps)
-6. Click **Save reference**
+### 1. Original schema
 
-The tool uploads everything to Supabase Storage, creates the database records (references + stems + sections), and links back to any pending arrangement.
+If this is a new project, run `rehearsal-schema.sql` in the Supabase SQL editor for project `pfycvgbrsbecznkcikwt`, then run any later files in `migrations/` in date order.
 
----
+### 2. Song ideas and Performance Mode migration
 
-## Setup (one-time, do this first)
+Run `migrations/2027-01-02-song-ideas-performance.sql`.
 
-### 1. Run the schema in Supabase
+This adds optional columns on `rs_songs`, `rs_arrangements`, and `rs_arrangement_sections`. The pages still work if the migration has not been run: chart data is stored in song lyrics, section notes, and the browser.
 
-1. Open the Supabase dashboard: https://supabase.com/dashboard/project/pfycvgbrsbecznkcikwt
-2. Go to **SQL Editor** → **New query**
-3. Paste the contents of `rehearsal-schema.sql` (run Parts A and B separately if you hit the `DO $$` block parser issue)
-4. Click **Run**
+### 3. Storage bucket
 
-This creates 11 tables (prefixed `rs_`), sets permissive RLS policies, and seeds 7 starter songs including Trading My Sorrows.
+Bucket name: `rehearsal-studio`. Public for v1. Used by stem import, voice memos, and pitch variants.
 
-### 2. Create the storage bucket
+## Access
 
-1. In Supabase dashboard → **Storage** → **New bucket**
-2. Name: `rehearsal-studio`
-3. Public bucket: **Yes**
-4. File size limit: **50 MB**
-5. Click **Create bucket**
+Admin and lead users can ingest, arrange, and export. Team members with worship access can rehearse and open Performance Mode.
 
-### 3. Visit the module
+## Existing stem path
 
-- Dashboard: `https://calvaryhfgc.github.io/calvaryhephzibah/calvary-os/dashboard.html` → **🎶 Rehearsal Studio**
-- Direct: `https://calvaryhfgc.github.io/calvaryhephzibah/calvary-os/rehearsal/`
+The Moises workflow is unchanged:
 
----
+1. Separate 7 stems in Moises
+2. Upload them on `reference.html`
+3. Chop sections, build the arrangement, practise, then open Stage
 
-## What works in Phase 2
-
-- Everything from Phase 1 (landing page, create songs/sets/arrangements)
-- **Upload a reference** (MP3) and its 7 stems via drag-and-drop
-- **Manual section editor** — list start/end timestamps and labels
-- **Auto-detect duration** from the reference MP3 once uploaded
-- **Progress UI** during upload (8 files × several MB each can take 30-60s)
-- **Linked to arrangement** — if you created an arrangement first, clicking its card with status "draft" (no reference yet) drops you into the reference importer, and on save it links the reference back to the arrangement
-
-## What doesn't work yet
-
-- Opening an arrangement with a linked reference goes to `arrangement.html` which is Phase 4 — 404 expected
-- No YouTube URL import — you grab the MP3 yourself
-- No waveform visualisation — Phase 3
-- No practice view — Phase 5
-
----
-
-## Access model
-
-- **Admin** (Bolaji, Pastor Shade) — full access to everything
-- **Lead** (Caster, Scott, Auntie Pauline, Pastor Gbenga, Pastor Kayode) — full read/write within the module
-- **Team** (Morayo, Laolu, Tosin, BJ, Esther, etc.) — read-only access
-
-Access is controlled by the `worship` section on each user.
-
----
-
-## Phase 3+ roadmap
-
-1. **Phase 3 — Waveform viewer.** Render the reference as a scrollable waveform with draggable section boundaries. Replaces the manual timestamp input with a visual editor.
-2. **Phase 4 — Arrangement Builder.** Drag reference sections into "Our Version" sequence with per-slot notes, per-part notes, status.
-3. **Phase 5 — Practice View.** Stem mixing in the browser via Web Audio API. Solo a part, loop a section, slow down for learning. The feature that raises the team's game.
-4. **Phase 6 — Set Builder + Team View.** Compose arrangements into a set, share via WhatsApp link.
-
-See `../../../calvary-os-rehearsal-studio.md` in the project for the full spec.
-
----
-
-*Built: April 2026 · Bolaji Olatoye*
+*Updated: January 2027*

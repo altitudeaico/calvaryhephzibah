@@ -434,9 +434,14 @@ function renderItems(){
           ${practiceChip}
           ${item.transition_note ? `<div class="sv-item-transition">${escapeHtml(item.transition_note)}</div>` : ''}
         </div>
-        <a class="sv-rehearse" href="practice.html?arrangement_id=${arr.id}">
-          <span class="sv-rehearse-icon">▶</span> Rehearse
-        </a>
+        <div style="display:flex;flex-direction:column;gap:6px;align-self:center;">
+          <a class="sv-rehearse" href="practice.html?arrangement_id=${arr.id}">
+            <span class="sv-rehearse-icon">▶</span> Rehearse
+          </a>
+          <a class="sv-rehearse" href="performance.html?arrangement_id=${arr.id}" style="background:#0B0B0E;">
+            Stage
+          </a>
+        </div>
       </div>`;
   }).join('');
 }

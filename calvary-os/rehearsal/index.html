@@ -151,7 +151,11 @@
         <div style="margin-bottom:24px;">
           <div class="page-eyebrow">🎶 Worship Team</div>
           <div class="page-title">Rehearsal Studio</div>
-          <div class="page-sub">Reference tracks, arrangements, and sets. Everything the worship team needs to prepare.</div>
+          <div class="page-sub">Ingest songs and ideas, build arrangements, and run Performance Mode for Sunday.</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+            <a class="rs-btn rs-btn-primary" href="ingest.html" id="btn-ingest" style="display:none;text-decoration:none;">+ Ingest song or idea</a>
+            <a class="rs-btn" href="reference.html" style="text-decoration:none;" title="Open a song first, then import stems">Import stems</a>
+          </div>
         </div>
 
         <!-- Tabs -->
@@ -336,6 +340,8 @@ function pageInit(){
     document.getElementById('btn-new-set').style.display='inline-flex';
     document.getElementById('btn-new-arr').style.display='inline-flex';
     document.getElementById('btn-new-song').style.display='inline-flex';
+    const ingestBtn = document.getElementById('btn-ingest');
+    if(ingestBtn) ingestBtn.style.display='inline-flex';
   }
 
   // Load data
@@ -528,6 +534,7 @@ function renderSongs(){
         ${(COS.currentUser.level==='admin'||COS.currentUser.level==='lead')
           ? `<div style="display:flex;gap:4px;" onclick="event.stopPropagation();">
                <a href="reference.html?song_id=${s.id}" class="rs-song-action" style="text-decoration:none;">+ Reference</a>
+               <a href="ingest.html?song_id=${s.id}" class="rs-song-action" style="text-decoration:none;">+ Chart</a>
                <button class="rs-song-action" onclick="event.stopPropagation();newArrangementFor('${s.id}')">+ Arrangement</button>
                ${COS.currentUser.level==='admin'
                  ? `<button class="rs-song-action rs-song-action-danger" title="Archive this song" onclick="event.stopPropagation();archiveSong('${s.id}')">Archive</button>`
@@ -573,7 +580,7 @@ function newArrangementFor(songId){
   populateSongDropdown();
   document.getElementById('arr-song').value = songId;
   const song = state.songs.find(s => s.id === songId);
-  document.getElementById('arr-name').value = song ? `${song.title} — v${countArrangementsForSong(songId)+1}` : '';
+  document.getElementById('arr-name').value = song ? `${song.title} v${countArrangementsForSong(songId)+1}` : '';
   document.getElementById('arr-key').value='';
   document.getElementById('arr-bpm').value='';
   document.getElementById('modal-arr').classList.add('open');

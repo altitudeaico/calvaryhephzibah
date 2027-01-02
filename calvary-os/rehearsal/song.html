@@ -179,8 +179,9 @@
           </div>
 
           <div class="sg-hero-actions">
-            <a href="#" id="btn-add-reference" class="rs-btn">➕ Add reference</a>
-            <a href="#" id="btn-new-arrangement" class="rs-btn rs-btn-primary">＋ Create arrangement</a>
+            <a href="#" id="btn-add-reference" class="rs-btn">Add reference</a>
+            <a href="ingest.html" class="rs-btn">Ingest chart or idea</a>
+            <a href="#" id="btn-new-arrangement" class="rs-btn rs-btn-primary">Create arrangement</a>
           </div>
         </div>
 
@@ -487,7 +488,7 @@ function renderHero(){
   // Tags
   const tags = s.tags || [];
   document.getElementById('hero-tags').innerHTML = tags.length
-    ? tags.map(t => `<span class="sg-tag">${escapeHtml(t)}</span>`).join('')
+    ? tags.map(t => `<span class="sg-tag">${escapeHtml(String(t).indexOf('range:')===0 ? 'Vocal range ' + String(t).slice(6) : t)}</span>`).join('')
     : '';
 }
 
@@ -503,7 +504,7 @@ function renderFormFields(){
   // Tags (stored as text[])
   const tagsInput = document.getElementById('f-tags');
   if(tagsInput){
-    tagsInput.value = (s.tags || []).join(', ');
+    tagsInput.value = (s.tags || []).filter(t => String(t).indexOf('range:') !== 0).join(', ');
   }
   // Calvary keys (stored as text[])
   const ckInput = document.getElementById('f-calvary_keys');
@@ -614,7 +615,8 @@ function renderArrangements(){
           </div>
           <div class="sg-item-actions">
             ${preferBtn}
-            ${hasRef && slotCount > 0 ? `<a href="practice.html?arrangement_id=${a.id}" class="rs-btn rs-btn-sm" title="Open in Practice View">▶ Practice</a>` : ''}
+            ${hasRef && slotCount > 0 ? `<a href="practice.html?arrangement_id=${a.id}" class="rs-btn rs-btn-sm" title="Open in Practice View">Practice</a>` : ''}
+            ${hasRef && slotCount > 0 ? `<a href="performance.html?arrangement_id=${a.id}" class="rs-btn rs-btn-sm">Stage</a>` : ''}
             <a href="${href}" class="rs-btn rs-btn-sm rs-btn-primary">Open</a>
           </div>
         </div>
@@ -624,7 +626,7 @@ function renderArrangements(){
 
 // ── CREATE ARRANGEMENT ───────────────────────────────────────
 async function createArrangement(){
-  const defaultName = `${state.song.title} — v${state.arrangements.length + 1}`;
+  const defaultName = `${state.song.title} v${state.arrangements.length + 1}`;
   const name = prompt('Name this arrangement:', defaultName);
   if(!name || !name.trim()) return;
   const row = {
@@ -702,8 +704,10 @@ async function persistChanges(){
   // Tags
   const tagsRaw = document.getElementById('f-tags').value.trim();
   const tagsArr = tagsRaw ? tagsRaw.split(',').map(t => t.trim()).filter(Boolean) : [];
-  if(JSON.stringify(tagsArr) !== JSON.stringify(state.song.tags || [])){
-    patch.tags = tagsArr;
+  const rangeTags = (state.song.tags || []).filter(t => String(t).indexOf('range:') === 0);
+  const mergedTags = tagsArr.concat(rangeTags);
+  if(JSON.stringify(mergedTags) !== JSON.stringify(state.song.tags || [])){
+    patch.tags = mergedTags;
   }
   // Calvary keys
   const ckRaw = document.getElementById('f-calvary_keys').value.trim();
