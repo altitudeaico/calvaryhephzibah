@@ -78,7 +78,8 @@
       <div class="page-body">
 
         <div class="page active" id="pg-users">
-          <div class="page-header"><div class="page-eyebrow">Admin</div><div class="page-title">Users & access</div><div class="page-sub">All users and their section access.</div></div>
+          <div class="page-header"><div class="page-eyebrow">Admin</div><div class="page-title">Users & access</div><div class="page-sub">All users, section access, and magic-link emails.</div></div>
+          <div id="admin-email-note" style="display:none;background:var(--amber-light);border:1px solid var(--amber-mid);border-radius:var(--r12);padding:12px 14px;margin-bottom:16px;font-size:13px;color:var(--ink-2);line-height:1.5;"></div>
           <div id="admin-users"></div>
         </div>
 
@@ -121,24 +122,67 @@ const DEFAULT_PINS = {
   18:'7171',  // Edmund
 };
 
-function pageInit(){
+function escapeHtml(s){
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function saveAdminEmail(userId){
+  const input = document.getElementById('email-'+userId);
+  const msg = document.getElementById('email-msg-'+userId);
+  if(!input) return;
+  if(msg) msg.textContent = 'Saving…';
+  const result = await COS.saveUserEmail(userId, input.value);
+  if(msg) msg.textContent = result.ok ? 'Saved' : (result.error || 'Could not save');
+  if(result.ok) COS.toast('Email updated');
+}
+
+async function pageInit(){
   if(COS.currentUser?.level !== 'admin'){
     document.getElementById('pg-users').innerHTML = '<div style="font-size:14px;color:var(--ink-3);padding:20px 0;">Admin access required.</div>';
     return;
   }
 
+  const mapping = await COS.loadEmailMappings();
+  const byId = {};
+  (mapping.rows || []).forEach(r => { byId[r.user_id] = r.email; });
+  const note = document.getElementById('admin-email-note');
+  if(note){
+    note.style.display = 'block';
+    if(mapping.needsMagicLink){
+      note.textContent = 'Sign in with your magic link to save email changes. PIN login still works for everyone while emails are being set up.';
+    } else if(!mapping.tableReady){
+      note.textContent = 'The email table is not in Supabase yet. Run calvary-os/migrations/2026-01-02-magic-link-emails.sql, then refresh. Until then, only fallback emails in shell.js can use magic links.';
+    } else if(mapping.error){
+      note.textContent = 'Could not load email mappings. Check that you signed in with a magic link as an admin.';
+    } else {
+      note.textContent = 'Add the email each person will use for magic-link sign-in. Leave blank and save to remove access by email.';
+    }
+  }
+
+  const canEdit = !mapping.needsMagicLink && mapping.tableReady && !mapping.error;
+
   // Users
-  document.getElementById('admin-users').innerHTML = COS.users.map(u=>`
-    <div class="list-item" style="cursor:default;">
+  document.getElementById('admin-users').innerHTML = COS.users.map(u=>{
+    const email = byId[u.id] || u.email || '';
+    return `
+    <div class="list-item" style="cursor:default;align-items:flex-start;">
       <div class="li-bar" style="background:${u.level==='admin'?'var(--red)':u.level==='lead'?'var(--blue)':'var(--ink-4)'};"></div>
       <div style="width:32px;height:32px;border-radius:50%;background:var(--bg-3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--ink-4);flex-shrink:0;">${u.name.split(' ').slice(0,2).map(n=>n[0]).join('')}</div>
       <div class="li-content">
-        <div class="li-title">${u.name} <code style="font-size:11px;color:var(--ink-4);font-family:monospace;font-weight:500;margin-left:6px;">${u.username || ''}</code></div>
-        <div class="li-sub">${u.role}</div>
-        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">${u.sections.map(s=>`<span style="font-size:9px;padding:1px 6px;border-radius:100px;background:var(--ink-5);color:var(--ink-4);">${s}</span>`).join('')}</div>
+        <div class="li-title">${escapeHtml(u.name)} <code style="font-size:11px;color:var(--ink-4);font-family:monospace;font-weight:500;margin-left:6px;">${escapeHtml(u.username || '')}</code></div>
+        <div class="li-sub">${escapeHtml(u.role)}</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">${u.sections.map(s=>`<span style="font-size:9px;padding:1px 6px;border-radius:100px;background:var(--ink-5);color:var(--ink-4);">${escapeHtml(s)}</span>`).join('')}</div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;">
+          <input id="email-${u.id}" type="email" value="${escapeHtml(email)}" placeholder="email for magic link"
+                 ${canEdit ? '' : 'disabled'}
+                 style="flex:1;min-width:180px;min-height:40px;padding:8px 10px;border:1.5px solid var(--ink-5);border-radius:8px;font-family:Poppins,sans-serif;font-size:16px;">
+          <button class="btn btn-ghost btn-sm" ${canEdit ? `onclick="saveAdminEmail(${u.id})"` : 'disabled'} style="min-height:40px;">Save email</button>
+          <span id="email-msg-${u.id}" style="font-size:12px;color:var(--ink-4);"></span>
+        </div>
       </div>
       <span class="badge ${u.level==='admin'?'b-red':u.level==='lead'?'b-blue':'b-grey'}">${u.level}</span>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 
   // PIN table
   document.getElementById('pin-table').innerHTML = `
